@@ -95,7 +95,7 @@
   font-size:11px;
   line-height:1.35;
 }
-body.mws-achievement-modal-open{overflow:hidden!important}
+html:has(body.mws-achievement-modal-open),body.mws-achievement-modal-open{overflow:hidden!important}
 .achievement-detail-modal{
   position:fixed;
   inset:0;
@@ -117,8 +117,8 @@ body.mws-achievement-modal-open{overflow:hidden!important}
   overflow:hidden;
   border:1px solid color-mix(in srgb,var(--border) 88%,transparent);
   border-radius:22px;
-  background:color-mix(in srgb,var(--sidebar) 96%,#05070d);
-  box-shadow:0 30px 90px rgba(0,0,0,.58);
+  background:linear-gradient(120deg,color-mix(in srgb,var(--panel) 91%,var(--accent) 9%),color-mix(in srgb,var(--sidebar) 96%,#05070d) 53%);
+  box-shadow:0 24px 64px rgba(0,0,0,.46),inset 0 1px 0 color-mix(in srgb,var(--text) 10%,transparent);
 }
 .achievement-detail-close{
   position:absolute;
@@ -138,11 +138,8 @@ body.mws-achievement-modal-open{overflow:hidden!important}
   line-height:1;
   cursor:var(--mws-cursor-pointer,pointer);
 }
-.achievement-detail-close:hover,
-.achievement-detail-close:focus-visible{
-  border-color:var(--accent);
-  outline:none;
-}
+.achievement-detail-close:hover{border-color:var(--accent)}
+.achievement-detail-close:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .achievement-detail-layout{
   display:grid;
   grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
@@ -294,9 +291,9 @@ body.mws-achievement-modal-open{overflow:hidden!important}
   align-items:center;
   justify-content:space-between;
   gap:10px;
-  color:var(--muted);
-  font-size:10px;
-  line-height:1.35;
+  color:color-mix(in srgb,var(--text) 74%,var(--muted));
+  font-size:12px;
+  line-height:1.45;
 }
 .achievement-detail-hint{min-width:0}
 .achievement-detail-hint-touch{display:none}
@@ -306,16 +303,14 @@ body.mws-achievement-modal-open{overflow:hidden!important}
   border-radius:9px;
   background:var(--panel);
   color:var(--text);
-  padding:7px 9px;
+  min-height:36px;
+  padding:7px 12px;
   font:inherit;
-  font-weight:850;
+  font-weight:750;
   cursor:var(--mws-cursor-pointer,pointer);
 }
-.achievement-detail-reset:hover,
-.achievement-detail-reset:focus-visible{
-  border-color:var(--accent);
-  outline:none;
-}
+.achievement-detail-reset:hover{border-color:var(--accent)}
+.achievement-detail-reset:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .achievement-detail-info{
   min-width:0;
   min-height:0;
@@ -337,41 +332,45 @@ body.mws-achievement-modal-open{overflow:hidden!important}
 .achievement-detail-info h2{
   margin:7px 44px 22px 0;
   color:var(--text);
-  font-size:28px;
-  line-height:1.2;
+  font-size:clamp(25px,2.5vw,38px);
+  line-height:1.18;
   overflow-wrap:anywhere;
 }
 .achievement-detail-fields{
   display:grid;
-  gap:14px;
+  gap:0;
   margin:0;
+  border-top:1px solid color-mix(in srgb,var(--border) 75%,var(--accent));
 }
 .achievement-detail-fields>div{
   display:grid;
-  gap:6px;
-  padding:14px 15px;
-  border:1px solid var(--border);
-  border-radius:13px;
-  background:color-mix(in srgb,var(--panel) 78%,transparent);
+  gap:8px;
+  padding:16px 0;
+  border:0;
+  border-bottom:1px solid var(--border);
+  border-radius:0;
+  background:transparent;
 }
+.achievement-detail-fields>div[hidden]{display:none!important}
 .achievement-detail-fields dt{
-  color:var(--muted);
-  font-size:10px;
-  font-weight:900;
+  color:color-mix(in srgb,var(--text) 68%,var(--muted));
+  font-size:12px;
+  font-weight:700;
 }
 .achievement-detail-fields dd{
   margin:0;
   color:var(--text);
-  font-size:15px;
-  font-weight:850;
-  line-height:1.45;
+  font-size:16px;
+  font-weight:750;
+  line-height:1.5;
   overflow-wrap:anywhere;
 }
 .achievement-detail-description-row dd{
   min-height:0;
   white-space:pre-wrap;
-  font-size:13px;
-  font-weight:650;
+  font-size:14px;
+  font-weight:500;
+  line-height:1.7;
 }
 
 body.mws-achievement-manager-open{overflow:hidden!important}
@@ -897,7 +896,10 @@ body.mws-achievement-manager-open{overflow:hidden!important}
     align-items:flex-start;
   }
   .achievement-detail-info{max-height:none;overflow:visible;padding:0}
-  .achievement-detail-info h2{font-size:23px;margin-right:42px}
+  .achievement-detail-info h2{font-size:25px;margin-right:42px}
+  .achievement-detail-fields>div{padding:12px 0}
+  .achievement-detail-reset{min-height:44px}
+  .achievement-detail-close{width:44px;height:44px}
 }
 @media(pointer:coarse){
   .achievement-detail-modal{

@@ -102,9 +102,12 @@ try{
   const geometry=await browser.evaluate(`(()=>{
     const modal=document.querySelector('.achievement-detail-modal'),dialog=document.querySelector('.achievement-detail-dialog'),stage=document.querySelector('.achievement-detail-stage'),controls=document.querySelector('.achievement-detail-controls'),info=document.querySelector('.achievement-detail-info');
     const b=e=>e.getBoundingClientRect(),d=b(dialog),c=b(controls),st=b(stage);
-    return {dialogScroll:dialog.scrollHeight-dialog.clientHeight,modalScroll:modal.scrollHeight-modal.clientHeight,dialogBottom:d.bottom,dialogRight:d.right,controlsBottom:c.bottom,ratio:st.width/st.height,stageHeight:st.height,infoKeyboard:info.tabIndex===0,infoOverflow:getComputedStyle(info).overflowY,dialogOverflow:getComputedStyle(dialog).overflowY};
+    const content=info.querySelector('[data-achievement-detail="content"]'),desc=info.querySelector('[data-achievement-detail="description"]'),title=info.querySelector('#achievementDetailTitle');
+    return {dialogScroll:dialog.scrollHeight-dialog.clientHeight,modalScroll:modal.scrollHeight-modal.clientHeight,dialogBottom:d.bottom,dialogRight:d.right,controlsBottom:c.bottom,ratio:st.width/st.height,stageHeight:st.height,infoKeyboard:info.tabIndex===0,infoOverflow:getComputedStyle(info).overflowY,dialogOverflow:getComputedStyle(dialog).overflowY,duplicateHidden:content.parentElement.hidden&&getComputedStyle(content.parentElement).display==='none'&&content.textContent===title.textContent,descriptionFont:parseFloat(getComputedStyle(desc).fontSize),rootLocked:getComputedStyle(document.documentElement).overflowY==='hidden',resetHeight:b(modal.querySelector('.achievement-detail-reset')).height,closeHeight:b(modal.querySelector('.achievement-detail-close')).height};
   })()`);
   assert(Math.abs(geometry.ratio-2/3)<.015&&geometry.stageHeight>100&&geometry.infoKeyboard,JSON.stringify({width,geometry}));
+  assert(geometry.duplicateHidden&&geometry.descriptionFont>=14&&geometry.rootLocked,'Detail document hierarchy '+JSON.stringify({width,geometry}));
+  if(width<=760)assert(geometry.resetHeight>=44&&geometry.closeHeight>=44,'Touch targets '+JSON.stringify({width,geometry}));
   assert(geometry.dialogRight<=width+1&&geometry.controlsBottom<=height+1&&(width<=760||geometry.dialogBottom<=height+1),JSON.stringify({width,geometry}));
   if(width>760){
     assert(geometry.dialogScroll<=2&&geometry.modalScroll<=2&&geometry.dialogOverflow==='hidden',JSON.stringify({width,geometry}));

@@ -455,7 +455,11 @@ function openDetail(id){
   root.querySelector('[data-achievement-detail="game"]').textContent=text(card.gameName,'게임 이름 없음');
   root.querySelector('[data-achievement-detail="content"]').textContent=text(card.contentName,'컨텐츠 이름 없음');
   root.querySelector('[data-achievement-detail="description"]').textContent=text(card.description,'등록된 설명이 없습니다.');
-  root.querySelector('#achievementDetailTitle').textContent=text(card.contentName,'업적 카드');
+  const title=root.querySelector('#achievementDetailTitle');
+  title.textContent=text(card.contentName,'업적 카드');
+  const contentField=root.querySelector('[data-achievement-detail="content"]');
+  // Preserve the original field but do not display the same name twice.
+  contentField.parentElement.hidden=contentField.textContent===title.textContent;
   root.hidden=false;
   document.body.classList.add('mws-achievement-modal-open');
   resetDetailRotation();
