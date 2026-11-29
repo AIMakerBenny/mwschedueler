@@ -164,7 +164,7 @@ try{
   const {mkdirSync}=await import('node:fs');mkdirSync(captureDir,{recursive:true});
   const capture=async label=>{
    await pause(550);
-   const shot=await browser.captureScreenshot();
+   const shot=await browser.captureScreenshot(90);
    writeFileSync(path.join(captureDir,label+'-'+viewport[0]+'x'+viewport[1]+'.jpg'),Buffer.from(shot,'base64'));
   };
   await browser.setFocusEmulation(true);
@@ -406,7 +406,14 @@ try{
    geom.groupInteraction.apiRequests=calls.slice(beforeGroup).filter(x=>String(x.path||x.url||'').includes('/api/')).length;
    assert.equal(geom.groupInteraction.apiRequests,0,'Group interaction must not request API data');
   }
+  // Intentional validation errors must not obscure the normal-state dashboard.
+  await until(()=>browser.evaluate("getComputedStyle(document.getElementById('toast')).display==='none'"),'Prior test notification expired');
   await nav(['dashboard']);await capture('dashboard');
+  if(viewport[0]>=901){
+   const brand=await browser.evaluate(`(()=>{const full=document.querySelector('.sidebar .logo-full'),mini=document.querySelector('.sidebar .logo-mini'),pin=document.getElementById('sidebarPinBtn'),f=full.getBoundingClientRect(),p=pin.getBoundingClientRect();return {mark:getComputedStyle(full,'::before').maskImage.includes('data:image/svg+xml'),miniMark:getComputedStyle(mini,'::before').maskImage.includes('data:image/svg+xml'),fits:full.scrollWidth<=full.clientWidth+1&&f.right<=p.left+1}})()`);
+   assert(brand.mark&&brand.miniMark&&brand.fits,'Shared dashboard brand must not disappear or overlap '+JSON.stringify(brand));
+   geom.dashboardBrand=brand;
+  }
   await nav(['calendar']);await browser.evaluate("document.body.dataset.theme='ocean'");await capture('calendar-ocean');
   // Run real reload tests after the interaction budget and standard captures,
   // so startup traffic is not mistaken for background-setting traffic.
@@ -427,7 +434,39 @@ try{
   assert(removedAfterReload,'Wallpaper removal must survive reload');
   geom.wallpaperPersistence={uploaded:wallpaper.stored,visible:wallpaper.grid,dayAlpha:wallpaperAlpha,restored:true,dim:65,removedAfterReload};
   console.log('CALENDAR_WALLPAPER_PERSISTENCE_OK '+JSON.stringify({viewport,...geom.wallpaperPersistence}));
+  // Stage 19: additional genuine application route and rail captures.
+  // Preserve the original calendar request measurements above; record this
+  // independent route audit separately, using only the local fixture server.
+  const extraBefore=calls.length,extraRoutes=['contacts','friendFinder','contentApplications','posts','achievements','careerTimeline','mawangArchive','memos','bsandong','operationM','wardogs','gameLadder','gameMultiDraw','gameMajoku','gameRps','gamePachinko','gameF1Racing','legacy','contentPlanner','toolTier','toolMatrix','toolRelations','settings'];
+  geom.workspaceRoutes=[];
+  for(const id of extraRoutes){
+   try{
+    await nav([id]);
+    await capture('workspace-'+id);
+    const state=await browser.evaluate(`(()=>{const s=document.querySelector('.section.active'),r=s.getBoundingClientRect(),main=document.querySelector('.app>.main');return {id:s.id,width:r.width,height:r.height,documentOverflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),mainOverflow:Math.max(0,main.scrollWidth-main.clientWidth),title:document.getElementById('pageTitle').textContent}})()`);
+    geom.workspaceRoutes.push({route:id,...state});
+   }catch(error){geom.workspaceRoutes.push({route:id,error:String(error)});await capture('workspace-error-'+id)}
+  }
+  await nav(['calendar']);
+  if(viewport[0]>=901){
+   const pinned=await browser.evaluate("document.body.classList.contains('sidebar-pinned')");
+   if(!pinned)await browser.evaluate("document.getElementById('sidebarPinBtn').click()");
+   await capture('sidebar-pinned');
+   await browser.evaluate("document.getElementById('sidebarPinBtn').click()");
+   await browser.movePoint(viewport[0]-10,Math.floor(viewport[1]/2));
+   await until(()=>browser.evaluate("!document.body.classList.contains('sidebar-pinned')&&!document.querySelector('.app>.sidebar').classList.contains('mws-sidebar-expanded-v2')"),'Sidebar collapsed');
+   await capture('sidebar-collapsed');
+   await browser.movePoint(24,110);
+   await until(()=>browser.evaluate("document.querySelector('.app>.sidebar').classList.contains('mws-sidebar-expanded-v2')"),'Sidebar hover expanded');
+   await capture('sidebar-hover');
+   if(pinned)await browser.evaluate("document.getElementById('sidebarPinBtn').click()");
+   await browser.movePoint(viewport[0]-10,Math.floor(viewport[1]/2));
+  }
+  geom.workspaceRouteRequests=summary(calls.slice(extraBefore));
+  console.log('STAGE19_WORKSPACE_ROUTES '+JSON.stringify(geom.workspaceRoutes));
   assert.equal(errors.length,0,JSON.stringify(errors));
+  writeFileSync(path.join(captureDir,'geometry-'+viewport[0]+'x'+viewport[1]+'.json'),JSON.stringify({viewport,geom,scene,requests:summary(calls.slice(0,extraBefore))},null,2));
+  assert(geom.workspaceRoutes.every(x=>!x.error&&x.id===x.route),'Route capture failures '+JSON.stringify(geom.workspaceRoutes.filter(x=>x.error||x.id!==x.route)));
   writeFileSync(path.join(captureDir,'geometry-'+viewport[0]+'.json'),JSON.stringify({viewport,geom,scene,requests:summary(calls)},null,2));
   console.log('CALENDAR_VISUAL_CAPTURE_OK '+JSON.stringify({viewport,geom}));
  }else if(operationMQA){

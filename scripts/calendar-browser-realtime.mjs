@@ -55,8 +55,8 @@ export async function launchCalendarBrowser(dir){
     const mouseDrag=(x,y)=>send('Input.dispatchMouseEvent',{type:'mouseMoved',x,y,button:'left',buttons:1},sessionId);
     const mouseUp=(x,y)=>send('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',buttons:0,clickCount:1},sessionId);
     const keyPress=async key=>{await send('Input.dispatchKeyEvent',{type:'keyDown',key,code:key},sessionId);await send('Input.dispatchKeyEvent',{type:'keyUp',key,code:key},sessionId)};
-    const captureScreenshot=async()=>{
-      const result=await send('Page.captureScreenshot',{format:'jpeg',quality:53,captureBeyondViewport:false},sessionId);
+    const captureScreenshot=async(quality=53)=>{
+      const result=await send('Page.captureScreenshot',{format:'jpeg',quality,captureBeyondViewport:false},sessionId);
       return result.data;
     };
     const openBackgroundTestTab=async()=>{const other=await send('Target.createTarget',{url:'about:blank'});await send('Target.activateTarget',{targetId:other.targetId})};
