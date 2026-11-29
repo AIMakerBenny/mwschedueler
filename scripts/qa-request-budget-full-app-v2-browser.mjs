@@ -363,6 +363,22 @@ try{
   assert(em.opening.intermediate>0&&(!em.discrete||em.closing.intermediate>0),'Editor motion snapped to endpoint '+JSON.stringify(em));
   assert.equal(calls.slice(editorMotionBefore).filter(r=>r.path==='/api/save').length,0,'Editor motion cannot write schedule data');
   console.log('CALENDAR_EDITOR_MOTION_PROFILE '+JSON.stringify({viewport,...em}));
+  // Measure a second real open/cancel sequence with only frame timestamps.
+  // The original geometry/opacity profile and all its assertions stay intact.
+  // No per-frame DOM or computed-style reads in this independent measurement.
+  const editorClockBefore=calls.length;
+  geom.editorClockOnly=await browser.evaluate(`(async()=>{
+    const modal=document.getElementById('eventModal'),box=modal.querySelector('.modalbox'),cancel=document.getElementById('eventEditorCancelV13'),event=activeEvents().find(e=>!e.restDay),source=JSON.stringify(activeEvents());
+    const sample=async duration=>{const times=[],start=performance.now();let last=start;while(performance.now()-start<duration){const t=await new Promise(requestAnimationFrame);times.push(t-last);last=t}return {frames:times.length,maxFrameMs:Math.max(...times),over33ms:times.filter(t=>t>33.4).length}};
+    openEvent(event.id);
+    const participantsReady=!!document.getElementById('participantResults').children.length;
+    const opening=await sample(500),opened=modal.classList.contains('open')&&getComputedStyle(box).opacity==='1';
+    cancel.click();const closing=await sample(350),closed=!modal.classList.contains('open')&&getComputedStyle(modal).display==='none';
+    return {opening,closing,opened,closed,participantsReady,unchanged:source===JSON.stringify(activeEvents())};
+  })()`);
+  assert(geom.editorClockOnly.opened&&geom.editorClockOnly.closed&&geom.editorClockOnly.participantsReady&&geom.editorClockOnly.unchanged,'Clock-only real editor lifecycle '+JSON.stringify(geom.editorClockOnly));
+  assert.equal(calls.slice(editorClockBefore).filter(r=>r.path==='/api/save').length,0,'Clock-only editor cannot write schedules');
+  console.log('CALENDAR_EDITOR_CLOCK_ONLY '+JSON.stringify({viewport,...geom.editorClockOnly}));
   // Both mobile and desktop retain actual editor action hit targets.
   // The dedicated modal regression covers opening, closing and rapid re-entry.
   if(viewport[0]>=1700){
