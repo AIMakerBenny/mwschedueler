@@ -445,6 +445,14 @@ try{
     await capture('workspace-'+id);
     const state=await browser.evaluate(`(()=>{const s=document.querySelector('.section.active'),r=s.getBoundingClientRect(),main=document.querySelector('.app>.main');return {id:s.id,width:r.width,height:r.height,documentOverflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),mainOverflow:Math.max(0,main.scrollWidth-main.clientWidth),title:document.getElementById('pageTitle').textContent}})()`);
     geom.workspaceRoutes.push({route:id,...state});
+    if(id==='memos'){
+     const inspectMemo=()=>browser.evaluate(`(()=>{const q=s=>document.querySelector(s),main=q('.app>.main'),tabs=q('.memo-section-tabs'),tr=tabs.getBoundingClientRect(),mr=main.getBoundingClientRect(),buttons=[...tabs.querySelectorAll('button')],panel=q('.memo-library-panel'),editor=q('.memo-editor-panel');return {tabs:buttons.map(b=>({id:b.id,active:b.classList.contains('active'),fits:b.getBoundingClientRect().left>=tr.left-1&&b.getBoundingClientRect().right<=Math.min(tr.right,mr.right,innerWidth)+1,height:b.getBoundingClientRect().height})),overflow:Math.max(0,main.scrollWidth-main.clientWidth),listHeight:panel.getBoundingClientRect().height,editorHeight:editor.getBoundingClientRect().height}})()`);
+     geom.memoLayout={empty:await inspectMemo(),views:[]};
+     for(const tab of ['memoPatchTabV176','memoSuggestionTabV176','memoFavoritesTab','memoLibraryTab']){
+      await browser.evaluate("document.getElementById("+JSON.stringify(tab)+").click()");
+      const view=await inspectMemo();geom.memoLayout.views.push({tab,...view});await capture('memo-'+tab);
+     }
+    }
    }catch(error){geom.workspaceRoutes.push({route:id,error:String(error)});await capture('workspace-error-'+id)}
   }
   await nav(['calendar']);
@@ -467,6 +475,13 @@ try{
   assert.equal(errors.length,0,JSON.stringify(errors));
   writeFileSync(path.join(captureDir,'geometry-'+viewport[0]+'x'+viewport[1]+'.json'),JSON.stringify({viewport,geom,scene,requests:summary(calls.slice(0,extraBefore))},null,2));
   assert(geom.workspaceRoutes.every(x=>!x.error&&x.id===x.route),'Route capture failures '+JSON.stringify(geom.workspaceRoutes.filter(x=>x.error||x.id!==x.route)));
+  assert(geom.memoLayout?.empty?.tabs.length===4&&geom.memoLayout.views.length===4,'All notebook tabs must be captured');
+  for(const state of [geom.memoLayout.empty,...geom.memoLayout.views]){
+   assert(state.overflow<=1&&state.tabs.every(t=>t.fits),'Notebook tabs or body overflow '+JSON.stringify(state));
+   if(viewport[0]<=460)assert(state.tabs.every(t=>t.height>=44),'Notebook mobile hit targets '+JSON.stringify(state));
+   if(state.tab)assert(state.tabs.some(t=>t.id===state.tab&&t.active),'Notebook tab failed to activate '+JSON.stringify(state));
+  }
+  assert(geom.memoLayout.empty.listHeight<360&&geom.memoLayout.empty.editorHeight<360,'Empty notebook panels must not reserve an editor-sized area');
   writeFileSync(path.join(captureDir,'geometry-'+viewport[0]+'.json'),JSON.stringify({viewport,geom,scene,requests:summary(calls)},null,2));
   console.log('CALENDAR_VISUAL_CAPTURE_OK '+JSON.stringify({viewport,geom}));
  }else if(operationMQA){

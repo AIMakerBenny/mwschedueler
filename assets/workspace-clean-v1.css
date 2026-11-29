@@ -68,14 +68,13 @@ body.mws-premium:not(:has(#gameF1Racing.active)) .topbar .sync-status{background
 body.mws-premium:not(:has(#gameF1Racing.active)) .topbar :is(.primary,.secondary):not(#newEventBtn){
   min-height:32px!important;padding:6px 11px!important;font-size:13px!important;line-height:1.4!important;
 }
-/* Contacts already has a functional primary tab row. Do not spend
-   a second header line repeating the selected category name. Preserve
-   global sync status and the calendar shortcut on the right. */
-body.mws-premium:not(:has(#gameF1Racing.active)) .main:has(#contacts.active)>.topbar{
+/* Contacts and friend search already have a functional primary tab row.
+   Preserve global sync status and the calendar shortcut on the right. */
+body.mws-premium:not(:has(#gameF1Racing.active)) .main:has(:is(#contacts,#friendFinder).active)>.topbar{
   min-height:0!important;margin-bottom:8px!important;padding:0 0 5px!important;
   justify-content:flex-end!important;
 }
-body.mws-premium:not(:has(#gameF1Racing.active)) .main:has(#contacts.active)>.topbar .top-left{
+body.mws-premium:not(:has(#gameF1Racing.active)) .main:has(:is(#contacts,#friendFinder).active)>.topbar .top-left{
   display:none!important;
 }
 /* Subheadings are subordinate to the page title, including legacy inline sizes. */
