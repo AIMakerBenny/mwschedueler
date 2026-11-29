@@ -414,3 +414,9 @@ html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-edito
  }
  html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 #saveEventBtn:not(:disabled):hover{background:color-mix(in srgb,var(--accent) 85%,var(--text))!important}
 }
+
+/* Field errors appear only when validation fails. */
+#eventModal .event-field-error-v1{font-size:12px;line-height:1.4;color:var(--danger);overflow-wrap:anywhere}
+html body.mws-premium #eventModal .mws-event-editor-v6 :is(#evTitle,#evDateDisplay)[aria-invalid=true]{
+ border-color:var(--danger)!important;outline:1px solid var(--danger)!important;outline-offset:-1px;
+}

@@ -741,14 +741,15 @@ function updateStorageStatus(saved=true){
     el.style.borderColor=saved?'var(--border)':'var(--danger)';
   }catch(e){el.textContent=saved?'정상':'저장 오류'}
 }
-function toast(title,msg=null){
+function toast(title,msg=null,tone='info'){
   const t=document.getElementById('toast');
   const actualTitle=msg===null?'알림':title;
   const actualMsg=msg===null?title:msg;
+  t.dataset.tone=['info','success','error'].includes(tone)?tone:'info';
   t.innerHTML=`<div class="toast-title">${esc(actualTitle)}</div><div class="toast-message">${esc(actualMsg)}</div>`;
   t.style.display='block';
   clearTimeout(t._timer);
-  t._timer=setTimeout(()=>t.style.display='none',2700);
+  t._timer=setTimeout(()=>t.style.display='none',tone==='error'?5000:2700);
 }
 function dt(ev){
   const time=ev.restDay?'23:59':(!ev.start||ev.start==='TBD'?'23:58':ev.start);
@@ -2423,7 +2424,10 @@ window.selectMiniDate=ds=>{
   }else{
     const text=document.querySelector('#'+target+'Display span');
     if(text)text.textContent=formatDate(ds);
-    if(target==='evDate'&&typeof updateRepeatEditorUI==='function')updateRepeatEditorUI();
+    if(target==='evDate'){
+      setEventFieldErrorV1('evDateDisplay','');
+      if(typeof updateRepeatEditorUI==='function')updateRepeatEditorUI();
+    }
     if(target==='repeatEndDate'&&typeof updateRepeatEditorUI==='function'){
       eventRepeatDraft.endDate=ds;
       updateRepeatEditorUI();
@@ -2666,6 +2670,7 @@ function applyQuickEventDateTimeV149(raw,{showError=false}={}){
   const dateInput=document.getElementById('evDate');
   const startInput=document.getElementById('evStart');
   if(dateInput)dateInput.value=parsed.date;
+  setEventFieldErrorV1('evDateDisplay','');
   if(startInput)startInput.value=parsed.time;
   const dateText=document.querySelector('#evDateDisplay span');
   const startText=document.querySelector('#evStartDisplay span');
@@ -3361,7 +3366,20 @@ document.getElementById('repeatTotalCount').oninput=e=>{eventRepeatDraft.count=c
 document.getElementById('repeatEndDate').onchange=e=>{eventRepeatDraft.endDate=e.target.value;updateRepeatEditorUI()};
 
 
+function setEventFieldErrorV1(id,message){
+  const field=document.getElementById(id),error=document.getElementById(id+'ErrorV1');
+  if(!field||!error)return;
+  if(message)field.setAttribute('aria-invalid','true');
+  else field.removeAttribute('aria-invalid');
+  error.textContent=message;
+  error.hidden=!message;
+}
+document.getElementById('evTitle').addEventListener('input',()=>{
+  if(document.getElementById('evTitle').value.trim())setEventFieldErrorV1('evTitle','');
+});
 function openEvent(id=null,date=null){
+  setEventFieldErrorV1('evTitle','');
+  setEventFieldErrorV1('evDateDisplay','');
   window.mwsCalendarDetailsV1?.close({restoreFocus:false});
   window.mwsEventEditorLayoutV6?.reset();
   closeMainModals();
@@ -3420,9 +3438,13 @@ window.openEvent=openEvent;document.getElementById('newEventBtn').onclick=()=>op
 
 document.getElementById('saveEventBtn').onclick=()=>{
   const title=document.getElementById('evTitle').value.trim();
-  if(!title)return toast('스케줄 저장','제목을 입력해 주세요');
+  setEventFieldErrorV1('evTitle',title?'':'제목을 입력해 주세요');
   const date=document.getElementById('evDate').value;
-  if(!date)return toast('스케줄 저장','날짜를 선택해 주세요');
+  setEventFieldErrorV1('evDateDisplay',date?'':'날짜를 선택해 주세요');
+  if(!title||!date){
+    document.getElementById(!title?'evTitle':'evDateDisplay').focus();
+    return toast('스케줄 저장',!title?'제목을 입력해 주세요':'날짜를 선택해 주세요','error');
+  }
 
   const categoryId=document.getElementById('evCategory').value,c=category(categoryId);
   const color=document.getElementById('evCategoryColor').value||c?.color||'#8ba0b7';
@@ -3462,7 +3484,7 @@ document.getElementById('saveEventBtn').onclick=()=>{
   // 연락처의 UPCOMING 상태는 컨텐츠의 참여자/날짜 수정 직후 다시 계산
   refreshContactViews();
   const repeatMsg=repeatResult?.series?` · 반복 일정 ${repeatResult.total}개 구성`:'';
-  toast(title,saved?(isEdit?`스케줄이 수정되었습니다${repeatMsg} · 연락처 Upcoming도 갱신되었습니다`:`스케줄에 추가되었습니다${repeatMsg} · 연락처 Upcoming도 갱신되었습니다`):'화면에는 추가되었지만 브라우저 저장 공간이 부족합니다. 백업 후 연락처 이미지를 정리해 주세요.');
+  toast(title,saved?(isEdit?`스케줄이 수정되었습니다${repeatMsg} · 연락처 Upcoming도 갱신되었습니다`:`스케줄에 추가되었습니다${repeatMsg} · 연락처 Upcoming도 갱신되었습니다`):'화면에는 추가되었지만 브라우저 저장 공간이 부족합니다. 백업 후 연락처 이미지를 정리해 주세요.',saved?'success':'error');
 }
 let restConfirmStage=1;
 function openRestConfirm(){

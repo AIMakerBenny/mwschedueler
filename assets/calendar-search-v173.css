@@ -43,8 +43,8 @@
 #calendarSearchPanelV172 .calendar-search-result-match-v172{gap:4px;align-items:center;}
 #calendarSearchPanelV172 .calendar-search-result-match-v172 .chip{color:color-mix(in srgb,var(--text) 72%,var(--accent));background:color-mix(in srgb,var(--accent) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 24%,transparent);font-size:10px;font-weight:650;line-height:1.25;padding:3px 7px;border-radius:20px;}
 #calendarSearchPanelV172 .calendar-search-arrow-v173{width:15px;height:15px;flex:none;color:var(--muted);opacity:.65;}
-#calendarSearchPanelV172 .calendar-search-empty-v172{min-height:230px;display:flex;flex-direction:column;gap:8px;border:1px dashed var(--search-edge);border-radius:16px;background:color-mix(in srgb,var(--panel) 40%,transparent);}
-#calendarSearchPanelV172 .calendar-search-empty-v172 svg{width:38px;height:38px;padding:9px;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:14px;margin-bottom:5px;box-sizing:content-box;}
+#calendarSearchPanelV172 .calendar-search-empty-v172{min-height:180px;display:flex;flex-direction:column;gap:8px;border:0;border-radius:0;background:transparent;}
+#calendarSearchPanelV172 .calendar-search-empty-v172 svg{width:30px;height:30px;padding:0;color:var(--muted);background:transparent;border-radius:0;margin-bottom:5px;box-sizing:content-box;}
 #calendarSearchPanelV172 .calendar-search-empty-v172 strong{font-size:15px;color:var(--text);}
 #calendarSearchPanelV172 .calendar-search-empty-v172 span{font-size:12px;}
 @media(max-width:850px){
