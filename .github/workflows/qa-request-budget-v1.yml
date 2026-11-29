@@ -72,6 +72,9 @@ jobs:
           node scripts/qa-workspace-navigation-v1-browser.mjs
           node scripts/qa-contact-card-readable-v1-browser.mjs
           node scripts/qa-mobile-calendar-layout-v2.mjs
+      - name: Live sidebar transition and request isolation
+        shell: bash scripts/mws-v3-network-only.sh bash -eo pipefail {0}
+        run: MWS_QA_SIDEBAR_HOVER=1 node scripts/qa-request-budget-full-app-v2-browser.mjs
       - name: Local archive and Hall of Fame UI regressions
         shell: bash scripts/mws-v3-network-only.sh bash -eo pipefail {0}
         run: |
