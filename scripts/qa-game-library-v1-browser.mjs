@@ -1,13 +1,10 @@
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';
-import {spawnSync} from 'node:child_process';
+import {pathToFileURL} from 'node:url';
+import {launchCalendarBrowser} from './calendar-browser-realtime.mjs';
 import path from 'node:path';
 import os from 'node:os';
 
-const chrome=['google-chrome','google-chrome-stable','chromium','chromium-browser']
-  .map(n=>spawnSync('which',[n],{encoding:'utf8'}))
-  .find(x=>x.status===0)?.stdout.trim();
-assert(chrome,'Chromium required for manual game picker browser QA');
 const load=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const core=load('assets/app-core.css')+'\n'+load('assets/event-sidebar-tabs-v5.css');
 const html=load('index.html');
@@ -92,7 +89,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const nativeReader=window.FileReader;
  window.FileReader=class {readAsDataURL(){this.result='data:image/png;base64,'+tinyPng;this.onload?.();}};
  $('gameManualSaveV1').click();
- for(let attempt=0;attempt<15&&$('gameManualSaveV1').disabled;attempt++)await next();
+ for(let attempt=0;attempt<250&&$('gameManualSaveV1').disabled;attempt++)await next();
  window.FileReader=nativeReader;
  const fileStored=data.gameLibrary.some(item=>item.name==='직접 만든 이미지 게임'&&
    item.platform==='웹'&&item.image.startsWith('data:image/')&&item.image.includes(';base64,')&&item.image.length<95000);
@@ -110,7 +107,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 })().catch(error=>{document.getElementById('qa-result').textContent=JSON.stringify({ok:false,error:String(error),stack:error.stack})});
 });
 `;
-const tmp=mkdtempSync(path.join(os.tmpdir(),'mws-manual-game-v1-'));
+const tmp=mkdtempSync(path.join(os.tmpdir(),'mws-manual-game-v1-'));let browser;
 try{
  const page=path.join(tmp,'game.html');
  writeFileSync(page,`<!doctype html><html lang="ko"><head><meta charset="utf-8">
@@ -124,16 +121,13 @@ try{
  ${modal}<pre id="qa-result">pending</pre>
  <script>${boot}</script><script>${steam}</script><script>${check}</script>
  </body></html>`,'utf8');
+ browser=await launchCalendarBrowser(tmp);
  for(const [width,height] of [[1920,1080],[1366,768],[900,768]]){
-  const run=spawnSync(chrome,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage',
-   '--disable-background-networking','--no-first-run','--virtual-time-budget=3500',
-   '--window-size='+width+','+height,'--dump-dom','file://'+page],
-   {encoding:'utf8',timeout:30000,maxBuffer:12*1024*1024});
-  assert.equal(run.status,0,'Chrome exit '+width+' '+run.stderr.slice(-1200));
-  const match=run.stdout.match(/<pre id="qa-result">([^<]+)<\/pre>/);
-  assert(match,'Missing game browser QA '+width+' '+run.stdout.slice(-900));
-  const result=JSON.parse(match[1]);
-  assert(result.ok,'Game library browser test failed '+width+': '+JSON.stringify(result));
+  await browser.navigate(pathToFileURL(page).href,width,height);
+  const state=await browser.evaluate(`(async()=>{const deadline=performance.now()+12000;while(performance.now()<deadline){const text=document.getElementById('qa-result')?.textContent;if(text&&text!=='pending')return {text};await new Promise(r=>setTimeout(r,25))}return {text:document.getElementById('qa-result')?.textContent,ready:document.readyState,url:location.href,panel:!!document.getElementById('eventGamePanelV112'),form:!!document.getElementById('gameManualFormV1')}})()`);
+  assert(state.text&&state.text!=='pending','Missing game browser QA '+width+' '+JSON.stringify(state));
+  const result=JSON.parse(state.text);
+  assert(result.ok&&result.width===width,'Game library browser test failed '+width+': '+JSON.stringify(result));
   console.log('GAME_LIBRARY_V1_BROWSER_OK',width,JSON.stringify(result));
  }
-}finally{rmSync(tmp,{recursive:true,force:true})}
+}finally{await browser?.close();rmSync(tmp,{recursive:true,force:true})}

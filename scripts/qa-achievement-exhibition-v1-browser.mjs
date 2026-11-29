@@ -99,6 +99,11 @@ try{
   await browser.clickPoint(result.firstCard.x,result.firstCard.y);
   const opened=await browser.evaluate(`(()=>{const modal=document.getElementById('achievementDetailModal');return !!modal&&!modal.hidden&&modal.querySelector('#achievementDetailTitle').textContent==='특별한 순간 25'&&modal.querySelector('[data-achievement-detail="description"]').textContent==='Original description 25'&&!!modal.querySelector('[data-achievement-card3d]')})()`);
   assert(opened,'Existing card detail action failed');
+  // During the entrance animation the action targets must never shrink.
+  // Then measure settled layout independently of its animated position.
+  const entrance=await browser.evaluate(`(async()=>{const dialog=document.querySelector('.achievement-detail-dialog'),buttons=[...dialog.querySelectorAll('.achievement-detail-reset,.achievement-detail-close')],sizes=[];const sample=()=>sizes.push(...buttons.map(b=>({height:b.getBoundingClientRect().height,width:b.getBoundingClientRect().width})));sample();const deadline=performance.now()+1500;while(dialog.getAnimations().some(a=>a.playState==='running'||a.pending)&&performance.now()<deadline){await new Promise(requestAnimationFrame);sample()}sample();return {settled:!dialog.getAnimations().some(a=>a.playState==='running'||a.pending),minimumHeight:Math.min(...sizes.map(s=>s.height)),minimumWidth:Math.min(...sizes.map(s=>s.width))}})()`);
+  assert(entrance.settled,'Detail entrance did not settle '+JSON.stringify(entrance));
+  if(width<=760)assert(entrance.minimumHeight>=44&&entrance.minimumWidth>=44,'Touch targets throughout entrance '+JSON.stringify(entrance));
   const geometry=await browser.evaluate(`(()=>{
     const modal=document.querySelector('.achievement-detail-modal'),dialog=document.querySelector('.achievement-detail-dialog'),stage=document.querySelector('.achievement-detail-stage'),controls=document.querySelector('.achievement-detail-controls'),info=document.querySelector('.achievement-detail-info');
     const b=e=>e.getBoundingClientRect(),d=b(dialog),c=b(controls),st=b(stage);

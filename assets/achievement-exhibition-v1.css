@@ -426,8 +426,9 @@ html[data-mws-motion="reduced"] #achievements .achievement-card-open::after{disp
   animation:achievement-hall-detail-in .32s cubic-bezier(.2,.75,.2,1) both;
 }
 @keyframes achievement-hall-detail-in{
-  from{opacity:.78;transform:translate3d(0,11px,0) scale(.985)}
-  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+  /* Preserve the physical size of every action throughout the entrance. */
+  from{opacity:.78;transform:translate3d(0,11px,0)}
+  to{opacity:1;transform:translate3d(0,0,0)}
 }
 @media(hover:none),(pointer:coarse){
   #achievements .achievement-card-peek{display:none}
