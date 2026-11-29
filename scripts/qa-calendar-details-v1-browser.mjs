@@ -73,6 +73,11 @@ window.addEventListener('DOMContentLoaded',async()=>{
  const boxFits=r($('.event-modalbox')).width<=innerWidth+1;
  const dateTimeRow=!desktop||Math.abs(r($('#evDateDisplay')).top-r($('#evStartDisplay')).top)<2&&Math.abs(r($('#evStartDisplay')).top-r($('#evEndDisplay')).top)<2;
  const noPaneOverlap=!desktop||r($('.event-info-panel')).right<=r($('.event-editor-tools-v6')).left+1;
+ const dateRect=r($('#evDateDisplay')),startRect=r($('#evStartDisplay')),endRect=r($('#evEndDisplay'));
+ const info=$('.event-info-panel'),infoCSS=getComputedStyle(info),formWidth=info.clientWidth-parseFloat(infoCSS.paddingLeft)-parseFloat(infoCSS.paddingRight);
+ const adaptiveForm=formWidth>420||dateRect.bottom<=startRect.top+1&&Math.abs(startRect.top-endRect.top)<2&&startRect.right<=endRect.left+1;
+ const largeEditor=innerWidth<2200||innerHeight<1200||r($('.event-modalbox')).height>=900;
+ const formNoOverflow=info.scrollWidth<=info.clientWidth+2;
  const oneCardRow=getComputedStyle($('.mini-event')).gridTemplateRows.trim().split(/\s+/).length===1;
  const cardTitle=$('.mini-event-main'),cover=$('.mws-steam-slot-v111');
  const cardNoOverlap=r(cardTitle).right<=r(cover).left+1;
@@ -83,7 +88,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
  const repeatReturnsToGroup=!$('#eventSeriesPaneV5').hidden;
  const noSourceMutation=baseline===JSON.stringify(data)&&saves===0;
  const geometry={height:innerHeight,boxTop:r($('.event-modalbox')).top,boxBottom:r($('.event-modalbox')).bottom,footerTop:footerRect.top,footerBottom:footerRect.bottom,saveBottom:r($('#saveEventBtn')).bottom};
- const result={geometry,geometryStable,tabGeometryStable,repeatGeometryStable,repeatReturnsToGroup,oneCardRow,readOnlyDrawer,refreshKeepsOpen,contentEscaped,drawerFits,escapeCloses,outsideCloses,editOnlyOnButton,lateGameReparented,initialGameVisible,memoVisible,inputsRetained,uniqueInputs,footerVisible,boxFits,dateTimeRow,noPaneOverlap,cardNoOverlap,noSourceMutation,noRootOverflow:document.documentElement.scrollWidth<=innerWidth+2};
+ const result={geometry,geometryStable,tabGeometryStable,repeatGeometryStable,repeatReturnsToGroup,oneCardRow,readOnlyDrawer,refreshKeepsOpen,contentEscaped,drawerFits,escapeCloses,outsideCloses,editOnlyOnButton,lateGameReparented,initialGameVisible,memoVisible,inputsRetained,uniqueInputs,footerVisible,boxFits,dateTimeRow,noPaneOverlap,adaptiveForm,largeEditor,formNoOverflow,cardNoOverlap,noSourceMutation,noRootOverflow:document.documentElement.scrollWidth<=innerWidth+2};
  $('#result').textContent=JSON.stringify(result);
  $('#eventGameTabV7').click();
 });
@@ -96,7 +101,7 @@ try{
  const dest=path.join(temp,'test.html');writeFileSync(dest,fixture);
  if(process.env.MWS_DETAILS_FIXTURE){writeFileSync(process.env.MWS_DETAILS_FIXTURE,fixture);if(process.env.MWS_FIXTURE_ONLY)process.exit(0);}
  browser=await launchCalendarBrowser(temp);
- for(const [width,height] of [[1366,768],[1920,1080],[2560,1440],[2560,1080],[3840,2160],[700,900],[390,844]]){
+ for(const [width,height] of [[1366,768],[1920,1080],[2560,1440],[2560,1080],[3440,1440],[3840,2160],[768,1024],[700,900],[390,844]]){
   await browser.navigate(pathToFileURL(dest).href+'?size='+width+'x'+height,width,height);
   const result=await browser.evaluate(`new Promise((resolve,reject)=>{const start=performance.now();const check=()=>{const value=document.querySelector('#result')?.textContent;if(value&&value!=='pending'){resolve(JSON.parse(value));return}if(performance.now()-start>6000){reject(new Error('Missing details result'));return}setTimeout(check,25)};check()})`);
   for(const [key,value] of Object.entries(result))if(key!=='geometry')assert.equal(value,true,width+'x'+height+' '+key+' '+JSON.stringify(result));

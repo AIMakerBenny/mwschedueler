@@ -652,6 +652,8 @@ body .event-details-popover-v2 .mws-detail-header-title-v2{
  margin:0;min-width:0;padding:2px 0 2px 12px;
  border-inline-start:3px solid var(--event-detail-color,var(--accent));
  font-size:clamp(17px,2vw,23px);font-weight:750;line-height:1.28;letter-spacing:-.025em;overflow-wrap:anywhere;
+ /* Long titles remain fully readable without consuming the scrollable body. */
+ max-height:min(5.12em,25dvh);overflow:auto;scrollbar-width:thin;
 }
 body .event-details-popover-v2 .mws-detail-header-title-v2[hidden]{display:none!important}
 body.mws-premium .event-details-popover-v2:has(.mws-detail-heading-v2) #calendarDetailsEditV1:not([hidden]){
