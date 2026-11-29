@@ -57,6 +57,21 @@ try{
       const hoverBefore=await browser.performanceMetrics();
       for(let k=0;k<5;k++)for(const p of points){await browser.movePoint(p.x,p.y);const now=await readColor(p.tab),target=settled.get(p.tab);samples++;if(now.hover&&now.background===target.background&&now.color===target.color&&now.border===target.border)hits++;else if(!firstMismatch)firstMismatch={tab:p.tab,now,target}}
       const hoverAfter=await browser.performanceMetrics();
+      // Separate frame-paced trace from the original fast-hover benchmark so
+      // trace overhead cannot distort the existing TaskDuration comparison.
+      await browser.movePoint(width-10,height-10);
+      await new Promise(r=>setTimeout(r,220));
+      await browser.startRenderTrace();
+      let renderTrace,frameSample;
+      try{
+        await browser.evaluate(`(()=>{const p={frames:[],changes:0,running:true,last:performance.now()};p.observer=new MutationObserver(records=>p.changes+=records.length);p.observer.observe(document.body,{subtree:true,childList:true,attributes:true,characterData:true});window.__mwsQaFrameSample=p;const tick=t=>{if(!p.running)return;p.frames.push(t-p.last);p.last=t;requestAnimationFrame(tick)};requestAnimationFrame(tick);return true})()`);
+        for(let k=0;k<5;k++)for(const p of points){await browser.movePoint(p.x,p.y);await browser.evaluate('new Promise(requestAnimationFrame)')}
+        await browser.movePoint(width-10,height-10);
+        await new Promise(r=>setTimeout(r,150));
+        frameSample=await browser.evaluate(`(()=>{const p=window.__mwsQaFrameSample;p.running=false;p.changes+=p.observer.takeRecords().length;p.observer.disconnect();delete window.__mwsQaFrameSample;return {count:p.frames.length,maxMs:Math.max(0,...p.frames),over33ms:p.frames.filter(t=>t>33.4).length,domChanges:p.changes}})()`);
+      }finally{renderTrace=await browser.stopRenderTrace()}
+      assert(!renderTrace.dataLoss,'Chromium render trace lost events');
+      console.log('MWS_RENDER_PROFILE',JSON.stringify({label,width,height,workload:'frame-paced hover',moves:points.length*5,frameSample,renderTrace}));
       const data=await browser.evaluate(`(async()=>{
         const card=document.getElementById('patchNoteCardsV176'),old=card.firstElementChild;
         data.patchNotes.push({id:'added',author:'QA',createdAt:new Date().toISOString(),content:'New note'});
