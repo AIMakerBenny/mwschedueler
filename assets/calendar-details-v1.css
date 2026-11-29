@@ -505,6 +505,26 @@ html[data-mws-motion=reduced] #calendarGrid.calendar.calendar-redesign-v1 .mini-
 }
 @media(min-width:2200px) and (min-height:1200px){
  @container mws-calendar-day (min-width:235px){
+  /* Tall, spacious days get a readable cover and two-line title.
+     Dense days keep the compact layout; do not grow every event. */
+  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day[data-calendar-density=normal] .mini-event[data-evid]:not(.rest-event):not(:has(.calendar-event-drag-handle-v4)){
+    min-height:48px!important;padding-block:6px!important;padding-inline-end:10px!important;
+  }
+  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day[data-calendar-density=normal] .mini-event[data-evid]:not(.rest-event) .calendar-card-title-v2{
+    font-size:calc(16px * var(--ui-text-scale,1))!important;
+  }
+  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day[data-calendar-density=normal] .mini-event[data-evid]:not(.rest-event) .calendar-start-v2{
+    font-size:calc(12px * var(--ui-text-scale,1))!important;
+  }
+  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day[data-calendar-density=normal] .mini-event[data-evid][data-calendar-game-reserved=true]:not(:has(.calendar-event-drag-handle-v4)){
+    padding-left:62px!important;
+  }
+  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day[data-calendar-density=normal] .mini-event[data-evid][data-calendar-game-reserved=true]>.mws-steam-slot-v111{
+    width:54px!important;min-width:54px!important;
+  }
+  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day[data-calendar-density=normal] .mini-event[data-evid].mws-steam-host-v111:not([data-calendar-game-reserved=true]):not(:has(.calendar-event-drag-handle-v4)){
+    padding-inline-end:30px!important;
+  }
   body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-card-title-v2{font-size:calc(14px * var(--ui-text-scale,1))!important}
   body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-game-reserved=true]:not(:has(.calendar-event-drag-handle-v4)){padding-left:50px!important}
   body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-game-reserved=true]>.mws-steam-slot-v111{width:42px!important;min-width:42px!important}
