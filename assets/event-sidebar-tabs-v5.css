@@ -428,3 +428,26 @@ body.mws-premium #eventModal .mws-event-editor-v6 .participant-count{
 body.mws-premium #eventModal .mws-event-editor-v6 #clearParticipantsBtn{
  min-height:28px;padding:4px 8px;
 }
+
+/* Same flat document surface for the calendar editor. No bevels on inputs. */
+html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6{
+ background:var(--cal-workspace-surface)!important;border:1px solid var(--cal-line)!important;box-shadow:0 20px 60px #0006!important;
+}
+html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 :is(.event-info-panel,.event-editor-tools-v6,.event-side-tablist-v5){
+ background:var(--cal-workspace-surface)!important;box-shadow:none!important;
+}
+html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 :is(input,select,textarea,#evDateDisplay,#evStartDisplay,#evEndDisplay,.picker-button){
+ background:var(--cal-control-surface)!important;box-shadow:none!important;border-color:var(--cal-line)!important;
+}
+html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 button{
+ background-image:none!important;box-shadow:none!important;text-shadow:none!important;border-color:transparent!important;
+}
+html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 #saveEventBtn{
+ background:var(--accent)!important;color:var(--bg)!important;
+}
+html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 #eventEditorCancelV13{
+ background:var(--cal-control-surface)!important;
+}
+html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 :is(button,input,select,textarea):focus-visible{
+ outline:2px solid var(--accent)!important;outline-offset:-2px;
+}
