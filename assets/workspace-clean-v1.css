@@ -36,7 +36,19 @@ body.mws-premium:not(:has(#gameF1Racing.active)) .sidebar .logo small{letter-spa
 body.mws-premium:not(:has(#gameF1Racing.active)) .nav-scroll{gap:2px!important}
 body.mws-premium:not(:has(#gameF1Racing.active)) .sidebar .nav button{
   min-height:40px;border-radius:6px!important;box-shadow:none!important;
-  font-weight:550!important;transition:background .12s,color .12s!important;
+  font-weight:550!important;
+}
+/* Keep the legacy color fade off desktop pinned navigation tiles. Its F1
+   exclusion carries ID specificity, so class-only rules cannot override it.
+   Preserve the existing mobile and unpinned behavior. */
+body.mws-premium:where(:not(.sidebar-pinned)):not(:has(#gameF1Racing.active)) .sidebar .nav button,
+body.mws-premium:not(:has(#gameF1Racing.active)) .sidebar .nav button:where(:not([data-tab])){
+  transition:background .12s,color .12s!important;
+}
+@media (max-width:760px){
+  body.mws-premium:not(:has(#gameF1Racing.active)) .sidebar .nav button[data-tab]{
+    transition:background .12s,color .12s!important;
+  }
 }
 body.mws-premium:not(:has(#gameF1Racing.active)) .sidebar .nav button:hover{
   transform:none!important;background:color-mix(in srgb,var(--accent) 7%,var(--sidebar))!important;
@@ -304,20 +316,18 @@ body[data-device-mode="mobile"] #dashboard #dashboardOverviewMode .dashboard-kpi
    Pinned navigation is a static instrument rail: avoid scheduling paint
    transitions on the previous tile while moving to the next one. */
 @media (min-width:761px){
-  html body .app>.sidebar .nav .nav-scroll>button[data-tab]:hover,
-  html body.mws-premium:not(:has(#gameF1Racing.active)) .app>.sidebar .nav .nav-scroll>button[data-tab]:hover{
+  html body:where(:not(.sidebar-pinned)) .app>.sidebar .nav .nav-scroll>button[data-tab]:hover,
+  html body.mws-premium:where(:not(.sidebar-pinned)):not(:has(#gameF1Racing.active)) .app>.sidebar .nav .nav-scroll>button[data-tab]:hover{
     transition-property:transform!important;
     transition-delay:0s!important;
   }
-  html body .app>.sidebar .nav .nav-scroll>button[data-tab]:hover>.nav-icon{
+  html body:where(:not(.sidebar-pinned)) .app>.sidebar .nav .nav-scroll>button[data-tab]:hover>.nav-icon{
     transition-property:transform!important;
     transition-delay:0s!important;
   }
   html body.sidebar-pinned .app>.sidebar .nav .nav-scroll>button[data-tab],
   html body.sidebar-pinned .app>.sidebar .nav .nav-scroll>button[data-tab]>.nav-icon{
-    transition-property:transform,scale!important;
-    transition-duration:80ms!important;
-    transition-delay:0s!important;
+    transition:transform 80ms,scale 80ms!important;
   }
   html[data-mws-motion=reduced] body.sidebar-pinned .app>.sidebar .nav .nav-scroll>button[data-tab],
   html[data-mws-motion=reduced] body.sidebar-pinned .app>.sidebar .nav .nav-scroll>button[data-tab]>.nav-icon{
