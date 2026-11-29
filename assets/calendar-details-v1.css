@@ -143,10 +143,10 @@ html[data-mws-motion=reduced] :is(body #calendar.section :is(.day,.mini-event,.c
 
 /* Compact icon toolbar. Text remains in the DOM for accessible naming, while
    the year/month selects remain readable. No additional toolbar row. */
-body #calendar.section .calendar-topbar-v4 button,body #calendar.section #calendarCopyTrayCloseV4{
+body #calendar.section .calendar-topbar-v4 button:not(#calendarQuickSearchClearV174),body #calendar.section #calendarCopyTrayCloseV4{
   display:inline-grid!important;place-items:center;flex:0 0 32px!important;width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;padding:0!important;font-size:0!important;line-height:1!important;border-radius:50%!important;
 }
-body #calendar.section .calendar-topbar-v4 button::before,body #calendar.section #calendarCopyTrayCloseV4::before,body .main>.topbar #newEventBtn::before{
+body #calendar.section .calendar-topbar-v4 button:not(#calendarQuickSearchClearV174)::before,body #calendar.section #calendarCopyTrayCloseV4::before,body .main>.topbar #newEventBtn::before{
   content:'';display:block;width:19px;height:19px;background:currentColor;mask:var(--calendar-toolbar-icon) center/contain no-repeat;-webkit-mask:var(--calendar-toolbar-icon) center/contain no-repeat;
 }
 body #calendar.section .calendar-topbar-v4 button:hover:not(:disabled),body #calendar.section #calendarCopyTrayCloseV4:hover{background:color-mix(in srgb,var(--text) 11%,var(--panel))!important;transform:none!important}
@@ -280,75 +280,6 @@ body.mws-premium .event-details-popover-v2 .event-details-section-v1{
 }
 body.mws-premium .event-details-popover-v2 .calendar-preview-person .avatar{
   box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 12%,var(--border)),0 2px 5px #0003;
-}
-
-/* Visual pass C: make the existing controls occupy the time row, not the
-   title row. Keep the 24px game hit target and wide-cell layout unchanged. */
-@media(min-width:901px){
- @container mws-calendar-day (width < 215px){
-   /* A full-width title track also provides predictable ellipsis and
-      measurable geometry for short titles. The time row is independent. */
-   /* A dense day retains both time and title; only vertical dead space is
-      reduced. Dates with a long list still use their own scroll/expand path. */
- }
- /* Separate view selection, period navigation and data operations without
-    adding a second toolbar row or moving any clickable bounds. */
- body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 :is(.calendar-toolbar>.row,.calendar-jump,.calendar-group-toolbar-v2){
-   border-radius:9px;
-   background:var(--mws-material-well);
-   box-shadow:var(--mws-material-inset);
- }
- body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 .calendar-jump select{
-   background-color:color-mix(in srgb,var(--panel) 90%,var(--text))!important;
-   font-variant-numeric:tabular-nums;
- }
- body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 .calendar-quick-search-v174{
-   box-shadow:inset 0 1px 4px #0005,0 0 0 1px color-mix(in srgb,var(--text) 9%,transparent);
-   border-radius:8px;
- }
- body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 :is(button,select,input):focus-visible{
-   outline:2px solid var(--accent)!important;outline-offset:-2px;
- }
-}
-
-/* Pass I: persistent operation states are distinct from hover. No new
-   wrapper, padding, width or transform changes in the compact toolbar. */
-@media(min-width:901px){
- body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 :is(.calendar-group-toolbar-v2 button,.calendar-view-tab-v172)[aria-pressed=true],
- body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 :is(.calendar-group-toolbar-v2 button,.calendar-view-tab-v172)[aria-expanded=true],
- body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 .calendar-view-tab-v172[aria-selected=true]{
-   background:var(--mws-material-selected)!important;
-   box-shadow:inset 0 1px var(--mws-material-light),inset 0 -2px var(--accent)!important;
-   color:var(--text)!important;
- }
- body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 button:disabled{
-   opacity:.5;box-shadow:none!important;
- }
- body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 button:not(:disabled):active{
-   transform:none!important;scale:none!important;box-shadow:var(--mws-material-inset)!important;
- }
-}
-
-/* Pass K: distinguish the command clusters from the landscape.
-   Keep original 32px hit targets, subgrid and single-line header. */
-@media(min-width:1050px){
- body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 :is(.calendar-view-tabs-v172,.calendar-toolbar>.row,.calendar-jump,.calendar-group-toolbar-v2){
-   background:var(--mws-material-well)!important;
-   box-shadow:var(--mws-material-inset)!important;
-   border-radius:9px!important;
- }
- body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 .calendar-quick-search-v174{
-   background:var(--mws-material-well)!important;
-   box-shadow:var(--mws-material-inset)!important;
- }
- body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 .calendar-jump select{
-   background:var(--mws-material-raised)!important;
-   box-shadow:inset 0 1px var(--mws-material-light)!important;
- }
- body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 button:not([aria-selected=true]):not([aria-pressed=true]):not([aria-expanded=true]):not(:disabled):not(.drag-over):hover{
-   color:var(--text)!important;background:var(--mws-material-raised)!important;
-   box-shadow:inset 0 1px var(--mws-material-light),0 0 0 1px var(--mws-material-edge)!important;
- }
 }
 
 /* Pass L: a readable detail document, not a scaled-up calendar tile.
@@ -858,8 +789,9 @@ html body.mws-premium:has(#calendar.section.active) #calendar.section.active .ca
  background:var(--cal-hover)!important;box-shadow:none!important;
 }
 html body.mws-premium:has(#calendar.section.active) #calendar.section.active .calendar-topbar-v4 :is(button,select):not(:disabled):active{
- background:var(--cal-selected)!important;box-shadow:none!important;
+ background:var(--cal-selected)!important;box-shadow:none!important;scale:none!important;
 }
+html body.mws-premium:has(#calendar.section.active) #calendar.section.active .calendar-topbar-v4 button:disabled{opacity:.5;cursor:not-allowed}
 html body.mws-premium:has(#calendar.section.active) #calendar.section.active .calendar-topbar-v4 button:is([aria-selected=true],[aria-pressed=true],[aria-expanded=true],.drag-over){
  background:var(--cal-selected)!important;box-shadow:none!important;color:var(--accent)!important;outline:none!important;
 }
