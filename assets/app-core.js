@@ -3722,6 +3722,8 @@ function renderMemoEditor(){
 
   if(!memo){
     editor.style.display='none';
+    const guidance='수첩을 선택하거나 새 수첩을 만들어 주세요.';
+    if(empty.textContent!==guidance)empty.textContent=guidance;
     empty.style.display='';
     return;
   }

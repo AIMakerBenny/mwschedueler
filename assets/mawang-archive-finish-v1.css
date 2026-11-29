@@ -307,7 +307,9 @@ body.mws-premium .main:has(#mawangArchive.active) .ma-header-filters button[aria
   }
   #mawangArchive .ma-stage-info{padding:13px!important}
   #mawangArchive .ma-hero-arrow{width:44px;height:47px;border-radius:10px}
-  #mawangArchive .ma-roster-label strong{font-size:11px}
+  /* Keep complete character names readable without enlarging only one card. */
+  #mawangArchive .ma-roster-label{display:grid;align-content:center;min-height:37px;padding:4px 3px}
+  #mawangArchive .ma-roster-label strong{font-size:11px;line-height:1.25;white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip;word-break:keep-all}
 }
 @media(max-width:420px){
   #mawangArchive .ma-roster-toolbar{gap:5px}

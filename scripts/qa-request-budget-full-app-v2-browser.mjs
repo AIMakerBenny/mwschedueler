@@ -460,10 +460,13 @@ try{
     await capture('workspace-'+id);
     const state=await browser.evaluate(`(()=>{const s=document.querySelector('.section.active'),r=s.getBoundingClientRect(),main=document.querySelector('.app>.main');return {id:s.id,width:r.width,height:r.height,documentOverflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),mainOverflow:Math.max(0,main.scrollWidth-main.clientWidth),title:document.getElementById('pageTitle').textContent}})()`);
     geom.workspaceRoutes.push({route:id,...state});
+    if(id==='mawangArchive'&&viewport[0]<=680){
+     geom.archiveLabels=await browser.evaluate(`(()=>{const root=document.getElementById('mawangArchive');return [...root.querySelectorAll('.ma-roster-label strong')].map(n=>{const r=n.getBoundingClientRect(),card=n.closest('.ma-character-card').getBoundingClientRect();return {name:n.textContent,wrap:getComputedStyle(n).whiteSpace,fullyVisible:n.scrollWidth<=n.clientWidth+1&&n.scrollHeight<=n.clientHeight+1&&r.bottom<=card.bottom+1}})})()`);
+    }
     if(id==='memos'){
      const inspectMemo=()=>browser.evaluate(`(()=>{const q=s=>document.querySelector(s),main=q('.app>.main'),tabs=q('.memo-section-tabs'),tr=tabs.getBoundingClientRect(),mr=main.getBoundingClientRect(),buttons=[...tabs.querySelectorAll('button')].sort((a,b)=>{const ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();return Math.abs(ar.top-br.top)>4?ar.top-br.top:ar.left-br.left}),panel=q('.memo-library-panel'),editor=q('.memo-editor-panel');return {tabs:buttons.map(b=>({id:b.id,active:b.classList.contains('active'),fits:b.getBoundingClientRect().left>=tr.left-1&&b.getBoundingClientRect().right<=Math.min(tr.right,mr.right,innerWidth)+1,height:b.getBoundingClientRect().height})),overflow:Math.max(0,main.scrollWidth-main.clientWidth),listHeight:panel.getBoundingClientRect().height,editorHeight:editor.getBoundingClientRect().height}})()`);
      geom.memoLayout={empty:await inspectMemo(),views:[]};
-     geom.memoLayout.toolbar=await browser.evaluate(`(()=>{const q=s=>document.querySelector(s),row=q('.memo-toolbar>.row').getBoundingClientRect(),add=q('#newMemoBtn').getBoundingClientRect(),search=q('#memoSearch').getBoundingClientRect();return {onlyActions:q('.memo-toolbar').children.length===1,neutralEmpty:!q('#memoEmptyState').textContent.includes('왼쪽'),addWidth:add.width,searchWidth:search.width,rowWidth:row.width,addHeight:add.height}})()`);
+     geom.memoLayout.toolbar=await browser.evaluate(`(()=>{const q=s=>document.querySelector(s),row=q('.memo-toolbar>.row').getBoundingClientRect(),add=q('#newMemoBtn').getBoundingClientRect(),search=q('#memoSearch').getBoundingClientRect();return {onlyActions:q('.memo-toolbar').children.length===1,neutralEmpty:q('#memoEmptyState').textContent.trim()==='수첩을 선택하거나 새 수첩을 만들어 주세요.',emptyText:q('#memoEmptyState').textContent.trim(),addWidth:add.width,searchWidth:search.width,rowWidth:row.width,addHeight:add.height}})()`);
      for(const tab of ['memoPatchTabV176','memoSuggestionTabV176','memoFavoritesTab','memoLibraryTab']){
       await browser.evaluate("document.getElementById("+JSON.stringify(tab)+").click()");
       const view=await inspectMemo();geom.memoLayout.views.push({tab,...view});await capture('memo-'+tab);
@@ -499,7 +502,8 @@ try{
    if(state.tab)assert(state.tabs.some(t=>t.id===state.tab&&t.active),'Notebook tab failed to activate '+JSON.stringify(state));
   }
   assert(geom.memoLayout.empty.listHeight<360&&geom.memoLayout.empty.editorHeight<360,'Empty notebook panels must not reserve an editor-sized area');
-  assert(geom.memoLayout.toolbar.onlyActions&&geom.memoLayout.toolbar.neutralEmpty,'Notebook duplicate explanatory heading or direction-specific empty guidance');
+  if(viewport[0]<=680)assert(geom.archiveLabels?.length>0&&geom.archiveLabels.every(n=>n.wrap==='normal'&&n.fullyVisible),'Mobile character names must remain readable '+JSON.stringify(geom.archiveLabels));
+  assert(geom.memoLayout.toolbar.onlyActions&&geom.memoLayout.toolbar.neutralEmpty,'Notebook duplicate explanatory heading or direction-specific empty guidance '+JSON.stringify(geom.memoLayout.toolbar));
   if(viewport[0]<=460){const t=geom.memoLayout.toolbar;assert(Math.abs(t.addWidth-t.rowWidth)<=1&&Math.abs(t.searchWidth-t.rowWidth)<=1&&t.addHeight>=44,'Notebook mobile primary action must fill its row '+JSON.stringify(t))}
   writeFileSync(path.join(captureDir,'geometry-'+viewport[0]+'.json'),JSON.stringify({viewport,geom,scene,requests:summary(calls)},null,2));
   console.log('CALENDAR_VISUAL_CAPTURE_OK '+JSON.stringify({viewport,geom}));
