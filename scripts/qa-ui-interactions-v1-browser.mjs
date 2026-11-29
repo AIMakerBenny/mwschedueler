@@ -48,6 +48,30 @@ try{
       await browser.mouseUp(x+width/2,y+height/2);
       await browser.movePoint(2,2);await pause(190);
       await settleScale('none');
+      // Profile a second real-pointer sequence separately from the geometry
+      // checks above. Capture intermediate scale values and frame intervals,
+      // including the return to rest, rather than just the final screenshot.
+      await browser.startRenderTrace();
+      let motionTrace,motionFrames;
+      try{
+        await browser.evaluate(`(()=>{const card=document.querySelector('[data-evid="qa-5-0"]'),p={samples:[],phase:'hover',running:true,last:performance.now()};window.qaCalendarMotion=p;const tick=t=>{if(!p.running)return;const scale=getComputedStyle(card).scale;p.samples.push({phase:p.phase,ms:t-p.last,scale:scale==='none'?1:Number(scale),hover:card.matches(':hover'),active:card.matches(':active')});p.last=t;requestAnimationFrame(tick)};requestAnimationFrame(tick);return true})()`);
+        await browser.movePoint(x+width/2,y+height/2);await pause(250);
+        await browser.evaluate("window.qaCalendarMotion.phase='press'");
+        await browser.mouseDown(x+width/2,y+height/2);await pause(250);
+        await browser.evaluate("window.qaCalendarMotion.phase='release'");
+        await browser.mouseUp(x+width/2,y+height/2);await pause(250);
+        await browser.evaluate("window.qaCalendarMotion.phase='exit'");
+        await browser.movePoint(2,2);await pause(250);
+        motionFrames=await browser.evaluate(`(()=>{const p=window.qaCalendarMotion;p.running=false;delete window.qaCalendarMotion;return p.samples})()`);
+      }finally{motionTrace=await browser.stopRenderTrace()}
+      assert(!motionTrace.dataLoss,'Calendar motion trace lost events');
+      const summarize=phase=>{const rows=motionFrames.filter(f=>f.phase===phase);return {frames:rows.length,minScale:Math.min(...rows.map(f=>f.scale)),maxScale:Math.max(...rows.map(f=>f.scale)),maxFrameMs:Math.max(...rows.map(f=>f.ms)),over33ms:rows.filter(f=>f.ms>33.4).length,intermediate:rows.filter(f=>Math.abs(f.scale-1)>0.0001&&Math.abs(f.scale-1.02)>0.0001&&Math.abs(f.scale-.98)>0.0001).length}};
+      const phases=Object.fromEntries(['hover','press','release','exit'].map(phase=>[phase,summarize(phase)]));
+      assert(motionFrames.every(f=>Number.isFinite(f.scale))&&Object.values(phases).every(p=>p.frames>0),'Missing calendar motion frames '+JSON.stringify(phases));
+      await settleScale('none');
+      const final=await browser.evaluate(inspect);
+      assert.deepEqual(final.neighbor,before.neighbor);assert.deepEqual(final.grid,before.grid);
+      console.log('CALENDAR_CARD_MOTION_PROFILE',JSON.stringify({w,h,phases,renderTrace:motionTrace}));
     }else{
       assert(!before.hover,'Mobile must not inherit mouse hover treatment');
     }
