@@ -250,8 +250,7 @@ body.mws-premium #eventModal .mws-event-editor-v6 .event-title-row{align-items:e
 body.mws-premium #eventModal .mws-event-editor-v6 .event-title-row :is(#evDevice,#evFavoriteBtn){min-height:44px}
 body.mws-premium #eventModal .mws-event-editor-v6 .event-date-time-v7 .picker-button{font-variant-numeric:tabular-nums;min-height:42px}
 body.mws-premium #eventModal .mws-event-editor-v6 .event-info-panel .field>label{color:color-mix(in srgb,var(--text) 72%,var(--muted))}
-body.mws-premium #eventModal .mws-event-editor-v6 .participant-topline{border-bottom:1px solid var(--editor-rim);padding-bottom:6px}
-body.mws-premium #eventModal .mws-event-editor-v6 .person-chip{
+ body.mws-premium #eventModal .mws-event-editor-v6 .person-chip{
  border-color:var(--editor-rim);background:var(--mws-material-raised);animation:none;
 }
 body.mws-premium #eventModal .mws-event-editor-v6 #eventEditorCancelV13{background:var(--editor-well)!important;border-color:var(--editor-rim)!important}

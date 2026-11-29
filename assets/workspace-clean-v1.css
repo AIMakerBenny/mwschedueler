@@ -180,7 +180,7 @@ body.mws-premium[data-theme=neon]:not(:has(#gameF1Racing.active)) .sidebar .nav 
   margin-left:auto;
 }
 #dashboard #dashboardOverviewMode .dashboard-view-controls h2{
-  margin:0;font-size:clamp(16px,1.5vw,20px);font-weight:750;letter-spacing:-.025em;color:var(--text);
+  margin:0;margin-right:auto;font-size:16px!important;font-weight:750;letter-spacing:-.025em;color:var(--text);
 }
 #dashboardProfileSlot:empty{display:none}
 #dashboard #dashboardProfileSlot .dashboard-my-profile-v3{
@@ -208,9 +208,8 @@ body.mws-premium[data-theme=neon]:not(:has(#gameF1Racing.active)) .sidebar .nav 
   display:block;margin-top:9px;color:var(--text);font-size:clamp(17px,1.55vw,25px);font-weight:750;letter-spacing:-.035em;
   line-height:1.25;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;
 }
-#dashboard #dashboardOverviewMode .dashboard-view-controls{justify-content:flex-end;margin:0 0 10px;min-height:32px}
-#dashboard #dashboardOverviewMode .dashboard-view-controls h2{margin-right:auto}
-#dashboard #dashboardOverviewMode #dashboardMainGrid{
+#dashboard #dashboardOverviewMode .dashboard-view-controls{justify-content:flex-end;margin:0 0 10px;min-height:30px}
+ #dashboard #dashboardOverviewMode #dashboardMainGrid{
   grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important;gap:12px!important;align-items:start;
 }
 #dashboard #dashboardOverviewMode :is(.dashboard-detail-card,.dashboard-upcoming-panel,.dashboard-insight-card-v55){
@@ -227,9 +226,9 @@ body.mws-premium[data-theme=neon]:not(:has(#gameF1Racing.active)) .sidebar .nav 
 #dashboard[data-upcoming-count="0"] #dashboardOverviewMode .dashboard-preview-hint{display:none}
 #dashboard #dashboardOverviewMode .dashboard-upcoming-list{max-height:440px;scrollbar-gutter:stable}
 #dashboard #dashboardOverviewMode .dashboard-insights-v55{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;}
-#dashboard #dashboardOverviewMode .dashboard-insight-head-v55{gap:12px;margin-bottom:12px}
+#dashboard #dashboardOverviewMode .dashboard-insight-head-v55{gap:12px;margin-bottom:8px}
 #dashboard #dashboardOverviewMode .dashboard-insight-head-v55 .chip{flex:0 0 auto;white-space:nowrap}
-#dashboard #dashboardOverviewMode .dashboard-insight-head-v55 h3{font-size:15px;font-weight:750}
+#dashboard #dashboardOverviewMode .dashboard-insight-head-v55 h3{font-size:15px!important;font-weight:750}
 #dashboard #dashboardOverviewMode .dashboard-today-people-layout-local{
   grid-template-columns:minmax(0,1fr);gap:10px;min-height:0!important;
 }
@@ -241,9 +240,7 @@ body.mws-premium[data-theme=neon]:not(:has(#gameF1Racing.active)) .sidebar .nav 
 #dashboard #dashboardOverviewMode .today-people-plus-local{margin:0;width:24px;height:24px;font-size:18px;flex:none}
 #dashboard #dashboardOverviewMode .today-people-empty-local{min-height:68px;padding:12px}
 #dashboard #dashboardOverviewMode .today-people-cards-local{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
-#dashboard #dashboardOverviewMode .today-person-card-local{padding:8px}
-#dashboard #dashboardOverviewMode .today-person-card-local img,#dashboard #dashboardOverviewMode .today-person-avatar-local{width:36px;height:36px}
-#dashboard #dashboardOverviewMode .dashboard-notice-url-row-local input{min-width:0}
+ #dashboard #dashboardOverviewMode .dashboard-notice-url-row-local input{min-width:0}
 @container dashboard-overview (max-width:960px){
   #dashboard #dashboardOverviewMode .dashboard-kpi-grid-local{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
@@ -269,13 +266,9 @@ body[data-device-mode="mobile"] #dashboard #dashboardOverviewMode .dashboard-kpi
   border:1px solid var(--border);border-radius:11px;
   background:var(--panel);color:var(--muted);font-size:13px;
 }
-#dashboard #dashboardOverviewMode .dashboard-view-controls{min-height:30px}
-#dashboard #dashboardOverviewMode .dashboard-view-controls h2{font-size:16px!important}
-#dashboard #dashboardOverviewMode .dashboard-insights-v55{align-items:start}
+  #dashboard #dashboardOverviewMode .dashboard-insights-v55{align-items:start}
 #dashboard #dashboardOverviewMode .dashboard-insight-card-v55{height:auto!important;min-height:0!important}
-#dashboard #dashboardOverviewMode .dashboard-insight-head-v55{margin-bottom:8px}
-#dashboard #dashboardOverviewMode .dashboard-insight-head-v55 h3{font-size:15px!important}
-#dashboard #dashboardOverviewMode .dashboard-notice-card-local .dashboard-notice-list-local:empty{display:none}
+  #dashboard #dashboardOverviewMode .dashboard-notice-card-local .dashboard-notice-list-local:empty{display:none}
 #dashboard #dashboardOverviewMode .today-people-cards-local{gap:9px}
 #dashboard #dashboardOverviewMode .today-person-card-local{
   min-width:0;min-height:70px;display:flex;align-items:center;gap:10px;
@@ -712,7 +705,4 @@ html body.mws-premium #calendar.section.active .calendar-head>*{text-shadow:none
 html body.mws-premium #calendar.section.active #calendarAgendaV1:not([hidden]){
  background:var(--cal-workspace-surface)!important;
  border:0!important;border-inline-start:1px solid var(--cal-line)!important;box-shadow:none!important;
-}
-@media(max-width:760px){
- html body.mws-premium:has(#calendar.section.active) .app>.main{border-radius:0!important}
 }

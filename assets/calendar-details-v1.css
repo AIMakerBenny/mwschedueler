@@ -219,7 +219,7 @@ body[data-theme=neon] #calendar .calendar-timeline-tooltip-v1{background:var(--p
 @media(min-width:901px){
  body #calendar.section #calendarGrid .mini-event[data-evid]>.mws-steam-slot-v111:not(.linked){opacity:.65}
  body #calendar.section #calendarGrid .mini-event[data-evid]>.mws-steam-slot-v111:hover{opacity:1;background:color-mix(in srgb,var(--text) 15%,var(--panel))!important}
- 
+
 }
 
 /* VR-only environment badge. Reserve space beside the existing game control;
@@ -335,10 +335,7 @@ body.mws-premium .event-details-popover-v2 .event-details-section-v1 h3{font-siz
      color:var(--text)!important;opacity:1;outline:1px solid var(--mws-material-edge);outline-offset:-1px;
    }
  }
- /* Wide linked images use a landscape thumbnail, but short date columns
-    retain the original square footprint and full-width second title row. */
- 
-}
+ }
 
 /* Pass U: matte schedule instruments with separate physical interaction
    states. Paint inside the existing card bounds; no scale, translate, layout
@@ -350,7 +347,7 @@ body.mws-premium .event-details-popover-v2 .event-details-section-v1 h3{font-siz
    text-decoration:underline dotted;
    text-underline-offset:2px;
  }
- 
+
  body.mws-premium #calendar.section.active #calendarGrid .mini-event[data-evid]:focus-visible{outline:2px solid var(--accent)!important;outline-offset:-2px}
 }
 html[data-mws-motion=reduced] body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid .mini-event[data-evid]{transition:none!important}
@@ -367,11 +364,7 @@ html[data-mws-motion=reduced] body.mws-premium:not([data-device-mode=mobile]):no
  }
 }
 
-/* Pass AB: use genuine spare room on tall high-resolution displays.
-   Keep the compact 1366/FHD and short ultrawide card contract untouched. */
-
-
-/* Calendar redesign v1: one shared surface, title-led schedule objects.
+ /* Calendar redesign v1: one shared surface, title-led schedule objects.
    Existing month height, event identity, focus, drag, thumbnail and expansion
    contracts remain owned by the original modules. No resources or timers. */
 #calendarGrid.calendar.calendar-redesign-v1{
@@ -502,7 +495,6 @@ html[data-mws-motion=reduced] #calendarGrid.calendar.calendar-redesign-v1 .mini-
  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].mws-steam-host-v111:not([data-calendar-game-reserved=true]):not(:has(.calendar-event-drag-handle-v4)){
    padding-right:30px!important;
  }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].calendar-event-vr-v1 .calendar-start-v2{padding-right:19px}
  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-game-reserved=true]>.mws-steam-slot-v111{min-height:24px!important}
  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].mws-calendar-event-pointer-dragging-v174{outline:1px dashed var(--text)!important;outline-offset:-1px}
  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .calendar-date-number-v3:focus-visible{outline:2px solid var(--accent)!important;outline-offset:1px}
@@ -760,8 +752,6 @@ html body.mws-premium:has(#calendar.section.active) .event-details-popover-v2 :i
 }
 html body.mws-premium:has(#calendar.section.active) .event-details-popover-v2 .mws-detail-time-v1{
  background:var(--cal-control-surface)!important;box-shadow:none!important;text-shadow:none!important;
-}
-html body.mws-premium:has(#calendar.section.active) .event-details-popover-v2 .mws-detail-time-v1{
  border:0;border-inline-start:2px solid var(--event-detail-color,var(--accent));
 }
 html body.mws-premium:has(#calendar.section.active) .event-details-popover-v2 .event-details-action-v2:hover{

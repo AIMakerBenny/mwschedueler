@@ -113,8 +113,7 @@ body[data-mws-ui-surface=castle] .game-card{box-shadow:var(--mws-ui-shadow)}
 @media (hover:hover) and (pointer:fine), (hover:none) and (pointer:none) and (min-width:901px){
   body #calendar.section #calendarGrid .mini-event[data-evid]:hover:not(.mws-calendar-event-pointer-dragging-v174){scale:1.02;z-index:1;box-shadow:0 1px 2px #0002,0 3px 5px #0004!important}
   body #calendar.section #calendarGrid .mini-event[data-evid]:hover>.mws-steam-slot-v111 img{scale:1.07}
-  body #calendar.section #calendarGrid .mini-event[data-evid]:active:not(:has(button:active)){scale:.98!important}
-  body .section:not(#gameF1Racing) :is(button.secondary,button.ghost,.mws-tool-btn,.theme-card,.resolution-preset):not(:disabled):hover{border-color:var(--mws-ui-selected)!important}
+   body .section:not(#gameF1Racing) :is(button.secondary,button.ghost,.mws-tool-btn,.theme-card,.resolution-preset):not(:disabled):hover{border-color:var(--mws-ui-selected)!important}
   body.mws-premium #dashboard :is(.local-kpi-link,.dashboard-upcoming-card):hover,
   body.mws-premium :is(#contacts,#sniper) .contact-card:hover,body #friendFinder .friend-finder-card-v5:hover,
   body #posts .post-applicant-card:hover,body #targets .target-person-card:hover,
