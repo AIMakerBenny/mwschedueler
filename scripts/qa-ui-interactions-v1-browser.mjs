@@ -53,6 +53,15 @@ try{
     }
     console.log('UI_INTERACTIONS_VIEWPORT_OK',w,h,JSON.stringify({mobile,grid:before.grid,card:before.card}));
   }
+  // Exercise actual common control rules in isolation from specialized views.
+  // This local fixture never uses user data or a Worker.
+  const controlsFile=path.join(dir,'controls.html');
+  writeFileSync(controlsFile,'<!doctype html><meta charset="utf-8"><style>'+read('assets/app-core.css')+read('assets/mawang-premium-v1621.css')+read('assets/ui-interactions-v1.css')+'</style><body class="mws-premium" data-theme="neon"><section class="section active" id="qaControls"><button class="primary" id="qaPrimary">저장</button><button class="secondary" id="qaSecondary">취소</button><button class="secondary" id="qaDisabled" disabled>비활성</button><input id="qaInput" aria-invalid="true"><input id="qaCheckbox" type="checkbox"></section></body>');
+  await browser.navigate(pathToFileURL(controlsFile).href,1366,768,false);
+  const controls=await browser.evaluate(`(()=>{const q=id=>document.getElementById(id),s=id=>getComputedStyle(q(id));q('qaInput').focus();return {primaryFlat:s('qaPrimary').backgroundImage==='none',secondaryFlat:s('qaSecondary').backgroundImage==='none',distinct:s('qaPrimary').backgroundColor!==s('qaSecondary').backgroundColor,disabled:s('qaDisabled').cursor==='not-allowed',inputFlat:s('qaInput').boxShadow==='none',checkbox:s('qaCheckbox').accentColor!=='auto'}})()`);
+  assert(Object.values(controls).every(Boolean),'Shared controls '+JSON.stringify(controls));
+  console.log('SHARED_CONTROL_MATERIAL_OK',JSON.stringify(controls));
+  // Return to the actual calendar fixture for its existing reduced-motion test.
   await browser.setReducedMotion(true);
   await browser.navigate(pathToFileURL(file).href+'?reduced',1366,768,false);
   const before=await browser.evaluate(inspect);const [x,y,w,h]=before.card;

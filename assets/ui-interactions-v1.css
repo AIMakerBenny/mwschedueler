@@ -26,6 +26,12 @@ body .topbar button,body .modal :is(button.secondary,button.primary,button.ghost
 body .section:not(#gameF1Racing) :is(button.secondary,button.primary,button.ghost,.mws-tool-btn,.theme-card,.resolution-preset,.memo-section-tab):not(:disabled):active,
 body .topbar button:not(:disabled):active,body .modal :is(button.secondary,button.primary,button.ghost):not(:disabled):active{scale:.97!important}
 body .section:not(#gameF1Racing) button:disabled{scale:none!important}
+body.mws-premium:where(:not(:has(#gameF1Racing.active))) :is(.section:not(#gameF1Racing),.modal,.topbar) :is(button.primary,button.secondary,button.ghost,button.pillbtn):disabled{
+  opacity:.55;cursor:not-allowed;filter:none;transform:none;scale:none!important;
+}
+body.mws-premium:where(:not(:has(#gameF1Racing.active))) :is(.section:not(#gameF1Racing),.modal) :is(input,select,textarea)[aria-invalid=true]:focus-visible{
+  outline-color:var(--danger)!important;
+}
 body .section:not(#gameF1Racing) :is(button[aria-selected=true],button[aria-pressed=true],.theme-card.active,.resolution-preset.active,.memo-section-tab.active){
   border-color:var(--mws-ui-selected)!important;box-shadow:inset 0 0 0 1px var(--mws-ui-edge)!important;
 }
@@ -50,7 +56,8 @@ body #calendar.section #calendarGrid .mini-event[data-evid].mws-calendar-event-p
 body #calendar.section #calendarGrid .mini-event[data-evid]>.mws-steam-slot-v111 img{transition:scale var(--mws-ui-card) var(--mws-ui-ease);transform-origin:center}
 body #calendar.section #calendarGrid button.calendar-date-number-v3{transition:background-color var(--mws-ui-fast),color var(--mws-ui-fast)!important}
 body #calendar.section #calendarGrid .calendar-date-number-v3:active{scale:.93}
-#calendarPeopleHoverV1:not([hidden]),#calendarEventPreview.open{animation:mws-ui-tooltip-in 120ms var(--mws-ui-ease) both}
+#calendarPeopleHoverV1:not([hidden]),#calendarEventPreview.open{animation:mws-ui-calendar-tooltip-in 120ms var(--mws-ui-ease) both}
+@keyframes mws-ui-calendar-tooltip-in{from{opacity:0}to{opacity:1}}
 .event-details-popover-v2.open .event-details-body-v1{animation:mws-ui-content-in 150ms var(--mws-ui-ease) both;transform-origin:top center}
 @keyframes mws-ui-tooltip-in{from{opacity:0;scale:.985}to{opacity:1;scale:1}}
 @keyframes mws-ui-content-in{from{opacity:.72;scale:.99}to{opacity:1;scale:1}}
@@ -89,7 +96,6 @@ html body .app .sidebar .nav .nav-scroll>button[data-tab]:active{scale:.98}
 .nav-game-divider[data-mws-nav-group]:hover em{color:var(--text)}
 html body .app .sidebar .nav .nav-scroll>button:is([data-tab=gameMajoku],[data-tab=gameLadder],[data-tab=gameF1Racing],[data-tab=gameMultiDraw],[data-tab=contentPlanner],[data-tab=toolTier],[data-tab=toolMatrix],[data-tab=toolRelations],[data-tab=memos]):not(.mws-nav-group-hidden){animation:mws-ui-nav-in var(--mws-ui-menu) var(--mws-ui-ease) both}
 @keyframes mws-ui-nav-in{from{opacity:0;translate:0 -3px}to{opacity:1;translate:0 0}}
-body #settings :is(input[type=checkbox],input[type=radio]){}
 
 /* Embedded tools have their own palettes and documents. Keep game controls
    separate from the playfield and do not animate node coordinates on drag. */

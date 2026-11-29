@@ -347,42 +347,74 @@ body.mws-premium .ghost,
 body.mws-premium button:not(.nav button):not(.mws-mode-card):not(.mws-login-submit){
   transition:transform .14s ease,filter .14s ease,background .14s ease,border-color .14s ease,box-shadow .14s ease;
 }
-body.mws-premium .primary{
+/* Common work controls use the selected palette. Preserve the dedicated
+   racing skin, and let individual views own their specialized controls. */
+body.mws-premium:where(:not(:has(#gameF1Racing.active))) .primary{
+  border-color:transparent!important;
+  background:color-mix(in srgb,var(--accent) 82%,var(--text))!important;
+  color:var(--bg)!important;box-shadow:none;
+}
+body.mws-premium:where(:not(:has(#gameF1Racing.active))) .primary:hover:not(:disabled){
+  background:color-mix(in srgb,var(--accent) 70%,var(--text))!important;
+  transform:none;filter:none;box-shadow:none;
+}
+body.mws-premium:where(:not(:has(#gameF1Racing.active))) :is(.secondary,.ghost,.pillbtn){
+  border-color:var(--mws-p-soft-edge)!important;
+  background:color-mix(in srgb,var(--panel) 96%,var(--text))!important;
+  box-shadow:none;
+}
+body.mws-premium:where(:not(:has(#gameF1Racing.active))) :is(.secondary,.ghost,.pillbtn):hover:not(:disabled){
+  border-color:color-mix(in srgb,var(--accent) 28%,var(--border))!important;
+  background:color-mix(in srgb,var(--accent) 9%,var(--panel))!important;
+}
+body.mws-premium:where(:not(:has(#gameF1Racing.active))) :is(input:not([type=hidden],[type=checkbox],[type=radio],[type=color],[type=file],[type=range]),select,textarea,.picker-button){
+  border-color:var(--mws-p-soft-edge)!important;
+  background:var(--input)!important;
+  border-radius:8px!important;box-shadow:none;
+}
+body.mws-premium:where(:not(:has(#gameF1Racing.active))) :is(input:not([type=hidden],[type=checkbox],[type=radio],[type=color],[type=file],[type=range]),select,textarea):focus,
+body.mws-premium:where(:not(:has(#gameF1Racing.active))) .picker-button:hover{
+  border-color:var(--accent)!important;box-shadow:none!important;
+}
+body.mws-premium:where(:not(:has(#gameF1Racing.active))) :is(input,select,textarea)[aria-invalid=true]{border-color:var(--danger)!important}
+body.mws-premium:where(:not(:has(#gameF1Racing.active))) :is(input[type=checkbox],input[type=radio]){accent-color:var(--accent)}
+/* The F1 screen retains its previous material rules. */
+body.mws-premium:where(:has(#gameF1Racing.active)) .primary{
   border-color:color-mix(in srgb,var(--accent) 74%,white 12%) !important;
   background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 92%,white 4%),var(--accent2)) !important;
   box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 18%,transparent),inset 0 1px 0 rgba(255,255,255,.14);
 }
-body.mws-premium .primary:hover:not(:disabled){
+body.mws-premium:where(:has(#gameF1Racing.active)) .primary:hover:not(:disabled){
   transform:translateY(-1px);
   filter:brightness(1.07);
   box-shadow:0 12px 27px color-mix(in srgb,var(--accent) 25%,transparent),inset 0 1px 0 rgba(255,255,255,.16);
 }
-body.mws-premium .secondary,
-body.mws-premium .ghost,
-body.mws-premium .pillbtn{
+body.mws-premium:where(:has(#gameF1Racing.active)) .secondary,
+body.mws-premium:where(:has(#gameF1Racing.active)) .ghost,
+body.mws-premium:where(:has(#gameF1Racing.active)) .pillbtn{
   border-color:var(--mws-p-soft-edge) !important;
   background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.015)) !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.025);
 }
-body.mws-premium .secondary:hover:not(:disabled),
-body.mws-premium .ghost:hover:not(:disabled),
-body.mws-premium .pillbtn:hover:not(:disabled){
+body.mws-premium:where(:has(#gameF1Racing.active)) .secondary:hover:not(:disabled),
+body.mws-premium:where(:has(#gameF1Racing.active)) .ghost:hover:not(:disabled),
+body.mws-premium:where(:has(#gameF1Racing.active)) .pillbtn:hover:not(:disabled){
   border-color:color-mix(in srgb,var(--accent) 28%,var(--border)) !important;
   background:color-mix(in srgb,var(--accent) 7%,rgba(255,255,255,.025)) !important;
 }
-body.mws-premium input,
-body.mws-premium select,
-body.mws-premium textarea,
-body.mws-premium .picker-button{
+body.mws-premium:where(:has(#gameF1Racing.active)) input,
+body.mws-premium:where(:has(#gameF1Racing.active)) select,
+body.mws-premium:where(:has(#gameF1Racing.active)) textarea,
+body.mws-premium:where(:has(#gameF1Racing.active)) .picker-button{
   border-color:var(--mws-p-soft-edge) !important;
   background:color-mix(in srgb,var(--input) 90%,#05060a 10%) !important;
   border-radius:11px !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.02);
 }
-body.mws-premium input:focus,
-body.mws-premium select:focus,
-body.mws-premium textarea:focus,
-body.mws-premium .picker-button:hover{
+body.mws-premium:where(:has(#gameF1Racing.active)) input:focus,
+body.mws-premium:where(:has(#gameF1Racing.active)) select:focus,
+body.mws-premium:where(:has(#gameF1Racing.active)) textarea:focus,
+body.mws-premium:where(:has(#gameF1Racing.active)) .picker-button:hover{
   border-color:color-mix(in srgb,var(--accent) 64%,var(--border)) !important;
   box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 10%,transparent),0 0 20px color-mix(in srgb,var(--accent) 7%,transparent) !important;
 }
