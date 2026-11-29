@@ -3421,17 +3421,21 @@ function openEvent(id=null,date=null){
   document.getElementById('deleteEventBtn').style.display=e?'':'none';document.getElementById('duplicateEventBtn').style.display=e?'':'none';
   document.getElementById('restDayBtn').style.display=e?'none':'';document.getElementById('saveEventBtn').style.display=e?.restDay?'none':'';
   const eventModal=document.getElementById('eventModal');
+  // Populate the participant DOM before starting the visible transition.
+  // Keep the existing picker, data and search limit; avoid replacing its
+  // content immediately after the initial visible layout.
+  renderParticipantPicker();
   eventModal.classList.add('open');
   window.mwsSyncEventGameEditorV7?.();
   if(e?.restDay)window.mwsEventSidebarTabsV5?.select('series');
   // 재사용되는 편집창은 이전 스크롤 위치를 이어받지 않고 항상 맨 위에서 시작한다.
   requestAnimationFrame(()=>{
+    if(!eventModal.classList.contains('open'))return;
     [
       eventModal.querySelector('.event-modal-layout'),
       eventModal.querySelector('.event-info-panel'),
       eventModal.querySelector('.event-editor-tools-v6')
     ].forEach(target=>{if(target)target.scrollTop=0});
-    renderParticipantPicker();
   });
 }
 window.openEvent=openEvent;document.getElementById('newEventBtn').onclick=()=>openEvent();
