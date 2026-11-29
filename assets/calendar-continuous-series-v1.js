@@ -195,6 +195,9 @@
       }
     }
     function position(){
+      // Read all geometry first so writing one ribbon cannot invalidate
+      // the layout used by the next ribbon in the same resize frame.
+      const layout=[];
       for(let week=0;week<weeks.length;week++){
         for(const item of weeks[week]){
           const first=cells[week*7+item.startCol],last=cells[week*7+item.endCol];
@@ -203,10 +206,13 @@
           const left=first.offsetLeft+7;
           const right=last.offsetLeft+last.offsetWidth-7;
           const top=first.offsetTop+spacer.offsetTop+item.lane*(BAND_HEIGHT+BAND_GAP)+1;
-          item.element.style.left=left+'px';
-          item.element.style.top=top+'px';
-          item.element.style.width=Math.max(0,right-left)+'px';
+          layout.push({element:item.element,left,top,width:Math.max(0,right-left)});
         }
+      }
+      for(const {element,left,top,width} of layout){
+        element.style.left=left+'px';
+        element.style.top=top+'px';
+        element.style.width=width+'px';
       }
     }
     position();

@@ -37,7 +37,9 @@ const c8=next.getBoundingClientRect(),c12=nextLast.getBoundingClientRect();
 const card=first.querySelector('.mini-event').getBoundingClientRect();
 const dec=bars.find(b=>b.dataset.groupId==='draft'&&b.dataset.seriesStart==='2026-12-03');
 const dr=dec?.getBoundingClientRect(),dc1=cells[32].getBoundingClientRect(),dc3=cells[34].getBoundingClientRect();
-const ok=bars.length===4 && bars.slice(0,2).every(b=>b.dataset.groupId==='wow' && b.textContent.trim()==='') &&
+const caps=bars.length>=2&&getComputedStyle(bars[0]).borderTopLeftRadius==='4px'&&getComputedStyle(bars[0]).borderTopRightRadius==='0px'&&getComputedStyle(bars[1]).borderTopLeftRadius==='0px'&&getComputedStyle(bars[1]).borderTopRightRadius==='4px';
+const flat=bars.every(b=>getComputedStyle(b).backgroundImage==='none'&&getComputedStyle(b).boxShadow==='none'&&getComputedStyle(b).height==='8px');
+const ok=caps&&flat&&bars.length===4 && bars.slice(0,2).every(b=>b.dataset.groupId==='wow' && b.textContent.trim()==='') &&
   !!dr && cells[32].classList.contains('out') && Math.abs(dr.left-(dc1.left+7))<3 && Math.abs(dr.right-(dc3.right-7))<3 &&
   dec.dataset.seriesEnd==='2026-12-05' && bars.filter(b=>b.dataset.groupId==='draft').length===2 &&
   Math.abs(r1.left-(c1.left+7))<3 &&
@@ -67,7 +69,7 @@ const cleared=!grid.querySelector('.mws-ui-group-highlight');
 const context=window.mwsCalendarContinuousSeriesV1.contextFor(grid,events[0]);
 const interaction=pointerLinked&&pointerCleared&&keyboardLinked&&switched&&cleared&&before===JSON.stringify(dims())&&context?.totalDays===8;
 return {
-  ok:ok&&interaction,interaction,pointerLinked,pointerCleared,keyboardLinked,switched,cleared,bars:bars.length,
+  ok:ok&&interaction,caps,flat,interaction,pointerLinked,pointerCleared,keyboardLinked,switched,cleared,bars:bars.length,
   groups:bars.map(b=>b.dataset.groupId),
   leftDiff:r1.left-(c1.left+7),rightDiff:r1.right-(c7.right-7),
   nextLeftDiff:r2.left-(c8.left+7),nextRightDiff:r2.right-(c12.right-7),
