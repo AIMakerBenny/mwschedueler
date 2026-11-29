@@ -21,6 +21,13 @@
     const legacyContactMatcher=/window\.mwsKoreanInitials=koreanInitials;\s*contactMatches=function\(c,q\)\{[\s\S]*?\};\s*window\.contactMatches=contactMatches;/;
     let safeFeatures=features.replace(legacyContactMatcher,'window.mwsKoreanInitials=window.mwsKoreanInitials||koreanInitials;');
     if(safeFeatures===features)console.warn('Legacy V5 contact matcher patch target not found');
+    // The current notebook renderer and HTML own empty-state guidance and
+    // visual order. The packed V2 installer runs again on every memo visit,
+    // overwriting both unless its obsolete assignments are removed here.
+    const legacyMemoGuidance="const empty=byId('memoEmptyState');if(empty)empty.textContent='왼쪽에서 수첩을 선택하거나 새 수첩을 만들어 주세요.';";
+    const legacyMemoOrder="if(tabs&&favTab)tabs.prepend(favTab);";
+    if(!safeFeatures.includes(legacyMemoGuidance)||!safeFeatures.includes(legacyMemoOrder))throw new Error('Legacy notebook ownership patch target missing');
+    safeFeatures=safeFeatures.replace(legacyMemoGuidance,'').replace(legacyMemoOrder,'');
     // The first-paint HTML owns the sidebar; the encoded V3 organizer otherwise
     // moves the mini-game divider above timeline/achievements until V176 repairs it.
     safeFeatures=safeFeatures.replace('function organizeSidebarV3(){','function organizeSidebarV3(){if(window.__mwsSidebarGroupsInitial)return;');

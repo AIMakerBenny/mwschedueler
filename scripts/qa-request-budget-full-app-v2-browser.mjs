@@ -515,6 +515,11 @@ try{
       await browser.evaluate("document.getElementById("+JSON.stringify(tab)+").click()");
       const view=await inspectMemo();geom.memoLayout.views.push({tab,...view});await capture('memo-'+tab);
      }
+     // Leaving and revisiting invokes the packed legacy setTab wrapper.
+     // Test the actual navigation path without modifying the rendered text.
+     await nav(['calendar','memos']);
+     geom.memoSourceTrace.revisit=await memoSnapshot();
+     await capture('memo-revisit');
     }
    }catch(error){geom.workspaceRoutes.push({route:id,error:String(error)});await capture('workspace-error-'+id)}
   }
@@ -548,6 +553,7 @@ try{
   assert(geom.memoLayout.empty.listHeight<360&&geom.memoLayout.empty.editorHeight<360,'Empty notebook panels must not reserve an editor-sized area');
   if(viewport[0]<=680)assert(geom.archiveLabels?.length>0&&geom.archiveLabels.every(n=>n.wrap==='normal'&&n.fullyVisible),'Mobile character names must remain readable '+JSON.stringify(geom.archiveLabels));
   console.log('MEMO_SOURCE_TRACE '+JSON.stringify(geom.memoSourceTrace));
+  for(const phase of ['beforeRoute','afterRoute','revisit'])assert.equal(geom.memoSourceTrace[phase]?.text?.trim(),'수첩을 선택하거나 새 수첩을 만들어 주세요.','Notebook guidance ownership '+phase);
   assert(geom.achievementDetail?.visible&&geom.achievementDetail.width===120&&geom.achievementDetail.height===180&&geom.achievementDetail.reset,'Achievement detail image contract '+JSON.stringify(geom.achievementDetail));
   assert(geom.memoLayout.toolbar.onlyActions&&geom.memoLayout.toolbar.neutralEmpty,'Notebook duplicate explanatory heading or direction-specific empty guidance '+JSON.stringify(geom.memoLayout.toolbar));
   if(viewport[0]<=460){const t=geom.memoLayout.toolbar;assert(Math.abs(t.addWidth-t.rowWidth)<=1&&Math.abs(t.searchWidth-t.rowWidth)<=1&&t.addHeight>=44,'Notebook mobile primary action must fill its row '+JSON.stringify(t))}
