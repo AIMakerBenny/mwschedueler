@@ -515,11 +515,11 @@ body.mws-premium #eventModal .mws-event-editor-v6 .event-date-time-v7 :is(#evDat
    Existing month height, event identity, focus, drag, thumbnail and expansion
    contracts remain owned by the original modules. No resources or timers. */
 #calendarGrid.calendar.calendar-redesign-v1{
- --cal-well:color-mix(in srgb,var(--panel) 84%,var(--bg));
- --cal-raised:color-mix(in srgb,var(--panel) 91%,var(--text));
+ --cal-well:color-mix(in srgb,var(--cal-workspace-surface,var(--panel)) 88%,var(--bg));
+ --cal-raised:var(--cal-control-surface,color-mix(in srgb,var(--panel) 91%,var(--text)));
  --cal-seam:color-mix(in srgb,var(--text) 4%,transparent);
- --cal-highlight:color-mix(in srgb,var(--text) 14%,transparent);
- --cal-depth:0 1px 2px #0003,0 3px 5px #0002;
+ --cal-highlight:color-mix(in srgb,var(--text) 4%,transparent);
+ --cal-depth:0 1px 2px #0002;
 }
 @media(min-width:901px){
  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1{
@@ -659,23 +659,23 @@ html[data-mws-motion=reduced] body #calendar.section.active #calendarGrid.calend
 
 @media(min-width:901px){
  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-responsive-scroll-v1:has(>#calendarGrid.calendar-redesign-v1){
-  border:0!important;border-radius:12px!important;box-shadow:0 2px 9px #0004!important;
+  border:0!important;border-radius:12px!important;box-shadow:none!important;
  }
  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-responsive-scroll-v1:has(>#calendarGrid.calendar-redesign-v1)>.calendar-head{
-  border:0!important;border-radius:12px 12px 0 0!important;box-shadow:inset 0 -1px color-mix(in srgb,var(--text) 10%,transparent)!important;
+  border:0!important;border-bottom:1px solid var(--cal-line,var(--border))!important;border-radius:12px 12px 0 0!important;box-shadow:none!important;
  }
  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 :is(.calendar-view-tabs-v172,.calendar-toolbar>.row,.calendar-jump,.calendar-group-toolbar-v2){
-  gap:3px!important;border:0!important;border-radius:8px!important;box-shadow:inset 0 1px 3px #0003!important;padding:2px!important;
+  gap:3px!important;border:0!important;border-radius:8px!important;box-shadow:none!important;padding:2px!important;
  }
  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 button:not(:disabled){
   border:0!important;border-radius:6px!important;
  }
  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 button[aria-selected=true]{
   background:color-mix(in srgb,var(--text) 13%,var(--panel))!important;
-  box-shadow:inset 0 1px color-mix(in srgb,var(--text) 15%,transparent),0 1px 3px #0003!important;
+  box-shadow:none!important;
  }
  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) .main:has(#calendar.section.active)>.topbar #newEventBtn{
-  border-radius:9px!important;box-shadow:inset 0 1px #ffffff35,0 2px 5px #0004!important;
+  border-radius:8px!important;box-shadow:none!important;
  }
 }
 body:has(#calendar.section.active) .event-details-popover-v2 .event-details-body-v1 .calendar-preview-title{
@@ -847,30 +847,30 @@ body #calendar.section.active #calendarGrid.calendar-redesign-v1 .calendar-conti
 
 /* Calendar chrome v2: flat controls, intentional accent and one clean
    boundary. Hover/focus still identify the actual clickable target. */
-html body.mws-premium #calendar.section.active .calendar-topbar-v4 :is(.calendar-view-tabs-v172,.calendar-toolbar>.row,.calendar-jump,.calendar-group-toolbar-v2){
+html body.mws-premium:has(#calendar.section.active) #calendar.section.active .calendar-topbar-v4 :is(.calendar-view-tabs-v172,.calendar-toolbar>.row,.calendar-jump,.calendar-group-toolbar-v2){
  background:transparent!important;border:0!important;box-shadow:none!important;
 }
-html body.mws-premium #calendar.section.active .calendar-topbar-v4 :is(button,select){
+html body.mws-premium:has(#calendar.section.active) #calendar.section.active .calendar-topbar-v4 :is(button,select){
  background-color:transparent!important;background-image:none!important;
  border:0!important;border-radius:7px!important;box-shadow:none!important;text-shadow:none!important;
 }
-html body.mws-premium #calendar.section.active .calendar-topbar-v4 :is(button,select):not(:disabled):hover{
+html body.mws-premium:has(#calendar.section.active) #calendar.section.active .calendar-topbar-v4 :is(button,select):not(:disabled):hover{
  background:var(--cal-hover)!important;box-shadow:none!important;
 }
-html body.mws-premium #calendar.section.active .calendar-topbar-v4 :is(button,select):not(:disabled):active{
+html body.mws-premium:has(#calendar.section.active) #calendar.section.active .calendar-topbar-v4 :is(button,select):not(:disabled):active{
  background:var(--cal-selected)!important;box-shadow:none!important;
 }
-html body.mws-premium #calendar.section.active .calendar-topbar-v4 button:is([aria-selected=true],[aria-pressed=true],[aria-expanded=true],.drag-over){
+html body.mws-premium:has(#calendar.section.active) #calendar.section.active .calendar-topbar-v4 button:is([aria-selected=true],[aria-pressed=true],[aria-expanded=true],.drag-over){
  background:var(--cal-selected)!important;box-shadow:none!important;color:var(--accent)!important;outline:none!important;
 }
-html body.mws-premium #calendar.section.active .calendar-topbar-v4 :is(button,select,input):focus-visible{
+html body.mws-premium:has(#calendar.section.active) #calendar.section.active .calendar-topbar-v4 :is(button,select,input):focus-visible{
  outline:2px solid var(--accent)!important;outline-offset:-2px;
 }
-html body.mws-premium #calendar.section.active .calendar-topbar-v4 .calendar-jump select{
+html body.mws-premium:has(#calendar.section.active) #calendar.section.active .calendar-topbar-v4 .calendar-jump select{
  appearance:auto!important;-webkit-appearance:auto!important;background:transparent!important;
  padding-inline:5px!important;font-variant-numeric:tabular-nums;
 }
-html body.mws-premium #calendar.section.active .calendar-topbar-v4 .calendar-quick-search-v174{
+html body.mws-premium:has(#calendar.section.active) #calendar.section.active .calendar-topbar-v4 .calendar-quick-search-v174{
  background:var(--cal-control-surface)!important;border:0!important;border-radius:8px!important;
  box-shadow:none!important;
 }
@@ -878,7 +878,7 @@ html body.mws-premium:has(#calendar.section.active) .main>.topbar #newEventBtn{
  background:var(--accent)!important;border:0!important;border-radius:8px!important;box-shadow:none!important;color:var(--bg)!important;
 }
 html body.mws-premium:has(#calendar.section.active) .main>.topbar #newEventBtn:hover{background:color-mix(in srgb,var(--accent) 85%,var(--text))!important}
-html body.mws-premium #calendar.section.active #calendarGrid.calendar-redesign-v1{
+html body.mws-premium:has(#calendar.section.active) #calendar.section.active #calendarGrid.calendar-redesign-v1{
  background-color:var(--cal-workspace-surface)!important;
 }
 html body.mws-premium[data-background-custom=false] #calendar.section.active #calendarGrid.calendar-redesign-v1{background-image:none!important}
@@ -894,4 +894,14 @@ html body.mws-premium:has(#calendar.section.active) .event-details-popover-v2 .m
 }
 html body.mws-premium:has(#calendar.section.active) .event-details-popover-v2 .event-details-action-v2:hover{
  background:var(--cal-selected)!important;
+}
+
+/* The wallpaper is a user preference, not part of the deleted artwork. */
+html body.mws-premium[data-background-custom=true]:has(#calendar.section.active) #calendar.section.active #calendarGrid.calendar-redesign-v1{
+ background-image:linear-gradient(rgb(0 0 0 / var(--custom-bg-dim)),rgb(0 0 0 / var(--custom-bg-dim))),var(--custom-bg-image)!important;
+ background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;
+}
+html body.mws-premium:has(#calendar.section.active) #calendar.section.active #calendarGrid.calendar-redesign-v1 .day:is(.drag-over,.template-drag-over){
+ background:color-mix(in srgb,var(--accent) 14%,var(--cal-workspace-surface))!important;
+ outline:1px solid var(--accent)!important;outline-offset:-1px;
 }

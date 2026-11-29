@@ -720,11 +720,11 @@ html body.mws-premium:has(#calendar.section.active) .app>.main{
 html body.mws-premium:has(#calendar.section.active) .main>.topbar{
  background:transparent!important;border-color:transparent!important;box-shadow:none!important;
 }
-html body.mws-premium #calendar.section.active .calendar-responsive-scroll-v1{
+html body.mws-premium:has(#calendar.section.active) #calendar.section.active .calendar-responsive-scroll-v1{
  background:var(--cal-workspace-surface)!important;
  border:0!important;box-shadow:none!important;
 }
-html body.mws-premium #calendar.section.active .calendar-head{
+html body.mws-premium:has(#calendar.section.active) #calendar.section.active .calendar-head{
  background:var(--cal-workspace-surface)!important;
  border:0!important;border-bottom:1px solid var(--cal-line)!important;
  box-shadow:none!important;text-shadow:none!important;
