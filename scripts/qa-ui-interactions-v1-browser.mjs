@@ -68,6 +68,7 @@ try{
       const summarize=phase=>{const rows=motionFrames.filter(f=>f.phase===phase);return {frames:rows.length,minScale:Math.min(...rows.map(f=>f.scale)),maxScale:Math.max(...rows.map(f=>f.scale)),maxFrameMs:Math.max(...rows.map(f=>f.ms)),over33ms:rows.filter(f=>f.ms>33.4).length,intermediate:rows.filter(f=>Math.abs(f.scale-1)>0.0001&&Math.abs(f.scale-1.02)>0.0001&&Math.abs(f.scale-.98)>0.0001).length}};
       const phases=Object.fromEntries(['hover','press','release','exit'].map(phase=>[phase,summarize(phase)]));
       assert(motionFrames.every(f=>Number.isFinite(f.scale))&&Object.values(phases).every(p=>p.frames>0),'Missing calendar motion frames '+JSON.stringify(phases));
+      assert(Object.values(phases).every(p=>p.intermediate>0),'Calendar card motion snapped to endpoint '+JSON.stringify(phases));
       await settleScale('none');
       const final=await browser.evaluate(inspect);
       assert.deepEqual(final.neighbor,before.neighbor);assert.deepEqual(final.grid,before.grid);
