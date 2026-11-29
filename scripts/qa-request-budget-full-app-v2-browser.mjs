@@ -339,12 +339,21 @@ try{
     const summarize=rows=>({count:rows.length,intermediate:rows.filter(r=>r.display!=='none'&&r.opacity>.001&&r.opacity<.999).length,maxFrameMs:Math.max(...rows.map(r=>r.ms)),over33ms:rows.filter(r=>r.ms>33.4).length,visibleSizes:[...new Set(rows.filter(r=>r.display!=='none').map(r=>r.width+'x'+r.height))]});
     const isOpen=()=>modal.classList.contains('open')&&getComputedStyle(modal).display!=='none'&&getComputedStyle(box).opacity==='1';
     const isClosed=()=>!modal.classList.contains('open')&&getComputedStyle(modal).display==='none';
-    openEvent(event.id);const opening=await sample(500),opened=isOpen();
-    cancel.click();const closing=await sample(350),closed=isClosed();
+    // Attribute long animation frames to actual script work where Chromium
+    // supports it. Distinguish synchronous editor setup from animation frames.
+    const attribution=[],supported=PerformanceObserver.supportedEntryTypes.includes('long-animation-frame');
+    const collect=entries=>{for(const e of entries)attribution.push({startTime:e.startTime,duration:e.duration,blockingDuration:e.blockingDuration,renderStart:e.renderStart,styleAndLayoutStart:e.styleAndLayoutStart,scripts:Array.from(e.scripts||[],s=>({functionName:s.sourceFunctionName,source:s.sourceURL?.split('/').at(-1),duration:s.duration,forcedStyleAndLayoutDuration:s.forcedStyleAndLayoutDuration,invoker:s.invoker}))})};
+    const observer=supported?new PerformanceObserver(list=>collect(list.getEntries())):null;
+    observer?.observe({type:'long-animation-frame'});
+    const start=performance.now();openEvent(event.id);const setupMs=performance.now()-start;
+    const opening=await sample(500),opened=isOpen();
+    const closeStart=performance.now();cancel.click();const closeSetupMs=performance.now()-closeStart;
+    const closing=await sample(350),closed=isClosed();
     openEvent(event.id);await sample(75);cancel.click();await sample(65);openEvent(event.id);await sample(500);
     const reopened=isOpen()&&document.getElementById('evTitle').value===event.title;
     cancel.click();await sample(350);
-    return {opening:summarize(opening),closing:summarize(closing),opened,closed,reopened,finallyClosed:isClosed(),unchanged:source===JSON.stringify(activeEvents()),discrete:CSS.supports('transition-behavior','allow-discrete')};
+    if(observer){collect(observer.takeRecords());observer.disconnect()}
+    return {opening:summarize(opening),closing:summarize(closing),opened,closed,reopened,finallyClosed:isClosed(),unchanged:source===JSON.stringify(activeEvents()),discrete:CSS.supports('transition-behavior','allow-discrete'),setupMs,closeSetupMs,longFrameAttribution:{supported,entries:attribution}};
    })()`);
   }finally{editorMotionTrace=await browser.stopRenderTrace()}
   geom.editorMotion.trace=editorMotionTrace;
