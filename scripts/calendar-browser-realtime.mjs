@@ -7,12 +7,12 @@ export async function launchCalendarBrowser(dir){
   const chrome=['google-chrome','google-chrome-stable','chromium','chromium-browser'].map(n=>spawnSync('which',[n],{encoding:'utf8'})).find(r=>r.status===0)?.stdout.trim();
   assert(chrome,'Chromium required');
   const browser=spawn(chrome,[...(process.env.MWS_QA_HEADFUL==='1'?[]:['--headless=new']),'--no-sandbox','--disable-dev-shm-usage','--no-first-run','--disable-background-networking','--disable-background-timer-throttling','--disable-renderer-backgrounding',...(process.env.MWS_QA_OFFLINE==='1'?['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost','--no-proxy-server']:[]),'--remote-debugging-pipe',`--user-data-dir=${path.join(dir,'profile')}`,'about:blank'],{stdio:['ignore','ignore','ignore','pipe','pipe']});
-  const pending=new Map();let serial=0,buffer='';
+  const pending=new Map();let serial=0,buffer='',trace=null;
   const fail=error=>{for(const entry of pending.values()){clearTimeout(entry.timer);entry.reject(error)}pending.clear()};
   browser.on('error',fail);browser.on('exit',()=>fail(new Error('Chromium exited')));browser.stdio[3].on('error',fail);browser.stdio[4].on('error',fail);
   browser.stdio[4].setEncoding('utf8');browser.stdio[4].on('data',chunk=>{
     buffer+=chunk;let index;
-    while((index=buffer.indexOf('\0'))>=0){const message=JSON.parse(buffer.slice(0,index));buffer=buffer.slice(index+1);const entry=pending.get(message.id);if(entry){pending.delete(message.id);clearTimeout(entry.timer);if(message.error)entry.reject(new Error(JSON.stringify(message.error)));else entry.resolve(message.result)}}
+    while((index=buffer.indexOf('\0'))>=0){const message=JSON.parse(buffer.slice(0,index));buffer=buffer.slice(index+1);const entry=pending.get(message.id);if(entry){pending.delete(message.id);clearTimeout(entry.timer);if(message.error)entry.reject(new Error(JSON.stringify(message.error)));else entry.resolve(message.result)}else if(trace&&message.method==='Tracing.dataCollected'){for(const event of message.params.value||[]){if(event.ph!=='X'&&event.ph!=='I'&&event.ph!=='i')continue;const name=event.name;if(!trace.names.has(name))continue;const row=trace.summary[name]??={count:0,durationMs:0};row.count++;row.durationMs+=(event.dur||0)/1000}}else if(trace&&message.method==='Tracing.tracingComplete'){trace.complete=true;trace.dataLoss=Boolean(message.params?.dataLossOccurred);trace.resolve?.()}}
   });
   function send(method,params={},sessionId,timeout=25000){return new Promise((resolve,reject)=>{
     if(browser.exitCode!==null||browser.signalCode!==null){reject(new Error('Chromium exited'));return}
@@ -51,6 +51,24 @@ export async function launchCalendarBrowser(dir){
     const movePoint=(x,y)=>send('Input.dispatchMouseEvent',{type:'mouseMoved',x,y},sessionId);
     const enablePerformance=()=>send('Performance.enable',{},sessionId);
     const performanceMetrics=async()=>Object.fromEntries((await send('Performance.getMetrics',{},sessionId)).metrics.map(({name,value})=>[name,value]));
+    // Browser-level trace: count named timeline events across renderer/compositor
+    // threads. Durations are event spans, not additive CPU time.
+    const startRenderTrace=async()=>{
+      assert(!trace,'Render trace already active');
+      trace={names:new Set(['Paint','PrePaint','CompositeLayers','Layerize','RasterTask','UpdateLayerTree','Layout','UpdateLayoutTree','DrawFrame','Commit']),summary:{},complete:false,dataLoss:false};
+      try{await send('Tracing.start',{transferMode:'ReportEvents',traceConfig:{includedCategories:['devtools.timeline','disabled-by-default-devtools.timeline.frame','cc']}})}
+      catch(error){trace=null;throw error}
+    };
+    const stopRenderTrace=async()=>{
+      assert(trace,'Render trace not active');
+      const current=trace;
+      let timer;
+      try{
+        await send('Tracing.end');
+        if(!current.complete)await new Promise((resolve,reject)=>{current.resolve=resolve;timer=setTimeout(()=>reject(new Error('Render trace completion timeout')),25000)});
+        return {dataLoss:current.dataLoss,events:Object.fromEntries([...current.names].map(name=>[name,current.summary[name]||{count:0,durationMs:0}]))};
+      }finally{clearTimeout(timer);trace=null}
+    };
     const mouseDown=(x,y)=>send('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',buttons:1,clickCount:1},sessionId);
     const mouseDrag=(x,y)=>send('Input.dispatchMouseEvent',{type:'mouseMoved',x,y,button:'left',buttons:1},sessionId);
     const mouseUp=(x,y)=>send('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',buttons:0,clickCount:1},sessionId);
@@ -82,6 +100,6 @@ export async function launchCalendarBrowser(dir){
       return {targetId,evaluate};
     };
     const closeTarget=id=>send('Target.closeTarget',{targetId:id});
-    return {reload,sibling,closeTarget,minimizeWindow,openBackgroundTestTab,navigate,evaluate,clickPoint,movePoint,mouseDown,mouseDrag,mouseUp,keyPress,enablePerformance,performanceMetrics,setFocusEmulation,setReducedMotion,captureScreenshot,close};
+    return {reload,sibling,closeTarget,minimizeWindow,openBackgroundTestTab,navigate,evaluate,clickPoint,movePoint,mouseDown,mouseDrag,mouseUp,keyPress,enablePerformance,performanceMetrics,startRenderTrace,stopRenderTrace,setFocusEmulation,setReducedMotion,captureScreenshot,close};
   }catch(error){await close();throw error}
 }
