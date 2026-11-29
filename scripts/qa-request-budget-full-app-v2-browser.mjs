@@ -324,6 +324,36 @@ try{
    await until(()=>browser.evaluate("!document.getElementById('eventModal').classList.contains('open')"),'Cancel closes without saving');
    assert.equal(await browser.evaluate("JSON.stringify(activeEvents())"),savedBeforeEditor,'Editor open/cancel must not mutate schedules');
   }
+  // Measure the real editor, not a synthetic modal or CSS-only approximation.
+  // Opening/closing is deliberately isolated from saving and production data.
+  await pause(300);
+  const editorMotionBefore=calls.length;
+  await browser.startRenderTrace();
+  let editorMotionTrace;
+  try{
+   geom.editorMotion=await browser.evaluate(`(async()=>{
+    const modal=document.getElementById('eventModal'),box=modal.querySelector('.modalbox'),cancel=document.getElementById('eventEditorCancelV13'),event=activeEvents().find(e=>!e.restDay),source=JSON.stringify(activeEvents());
+    if(!event||!box||!cancel)throw Error('Editor motion fixture unavailable');
+    const frame=()=>new Promise(requestAnimationFrame);
+    const sample=async duration=>{const rows=[],end=performance.now()+duration;let last=performance.now();while(performance.now()<end){const t=await frame(),s=getComputedStyle(box),m=getComputedStyle(modal);rows.push({ms:t-last,opacity:Number(s.opacity),scale:s.scale,translate:s.translate,display:m.display,width:box.offsetWidth,height:box.offsetHeight});last=t}return rows};
+    const summarize=rows=>({count:rows.length,intermediate:rows.filter(r=>r.display!=='none'&&r.opacity>.001&&r.opacity<.999).length,maxFrameMs:Math.max(...rows.map(r=>r.ms)),over33ms:rows.filter(r=>r.ms>33.4).length,visibleSizes:[...new Set(rows.filter(r=>r.display!=='none').map(r=>r.width+'x'+r.height))]});
+    const isOpen=()=>modal.classList.contains('open')&&getComputedStyle(modal).display!=='none'&&getComputedStyle(box).opacity==='1';
+    const isClosed=()=>!modal.classList.contains('open')&&getComputedStyle(modal).display==='none';
+    openEvent(event.id);const opening=await sample(500),opened=isOpen();
+    cancel.click();const closing=await sample(350),closed=isClosed();
+    openEvent(event.id);await sample(75);cancel.click();await sample(65);openEvent(event.id);await sample(500);
+    const reopened=isOpen()&&document.getElementById('evTitle').value===event.title;
+    cancel.click();await sample(350);
+    return {opening:summarize(opening),closing:summarize(closing),opened,closed,reopened,finallyClosed:isClosed(),unchanged:source===JSON.stringify(activeEvents()),discrete:CSS.supports('transition-behavior','allow-discrete')};
+   })()`);
+  }finally{editorMotionTrace=await browser.stopRenderTrace()}
+  geom.editorMotion.trace=editorMotionTrace;
+  assert(!editorMotionTrace.dataLoss,'Editor motion trace lost events');
+  const em=geom.editorMotion;
+  assert(em.opened&&em.closed&&em.reopened&&em.finallyClosed&&em.unchanged,'Editor motion lifecycle '+JSON.stringify(em));
+  assert(em.opening.intermediate>0&&(!em.discrete||em.closing.intermediate>0),'Editor motion snapped to endpoint '+JSON.stringify(em));
+  assert.equal(calls.slice(editorMotionBefore).filter(r=>r.path==='/api/save').length,0,'Editor motion cannot write schedule data');
+  console.log('CALENDAR_EDITOR_MOTION_PROFILE '+JSON.stringify({viewport,...em}));
   // Both mobile and desktop retain actual editor action hit targets.
   // The dedicated modal regression covers opening, closing and rapid re-entry.
   if(viewport[0]>=1700){
