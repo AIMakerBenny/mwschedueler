@@ -357,13 +357,6 @@ html[data-mws-motion=reduced] body.mws-premium:not([data-device-mode=mobile]):no
 @media(prefers-reduced-motion:reduce){body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid .mini-event[data-evid]{transition:none!important}}
 
 
-/* Calendar editor date controls: override the shared field surface by its
-   actual control IDs, keeping the existing picker behavior and geometry. */
-body.mws-premium #eventModal .mws-event-editor-v6 .event-date-time-v7 :is(#evDateDisplay,#evStartDisplay,#evEndDisplay){
- background:linear-gradient(165deg,var(--editor-metal),var(--editor-well) 60%)!important;
- box-shadow:inset 0 1px var(--editor-glint),inset 0 -1px #0004!important;
-}
-
 /* Pass AA: press feedback never changes card or button geometry. */
 @media(hover:hover) and (pointer:fine){
  body.mws-premium #calendar.section.active #calendarGrid .mini-event[data-evid]>.mws-steam-slot-v111:not(:disabled):active{

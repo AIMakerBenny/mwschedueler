@@ -189,66 +189,41 @@ body[data-device-mode="mobile"]:has(#eventModal.open) :is(#datePickerPopover,#ti
 html[data-mws-motion=reduced] #eventModal *{animation-duration:0s!important;transition-duration:0s!important}
 @media(prefers-reduced-motion:reduce){#eventModal *{animation-duration:0s!important;transition-duration:0s!important}}
 
-/* Stage 4: editor as one physical instrument, with distinct work surface,
-   recessed tool dock and fixed action rail. Existing layout owns geometry. */
+/* Editor surfaces: one document, one field surface and a single action rail.
+   Layout, responsive scroll ownership and native input behavior remain unchanged. */
 body.mws-premium #eventModal .modalbox.mws-event-editor-v6{
-  --editor-metal:color-mix(in srgb,var(--sidebar) 92%,var(--text));
-  --editor-rim:var(--mws-material-edge);
-  --editor-glint:var(--mws-material-light);
-  --editor-well:var(--mws-material-well);
+  --editor-rim:var(--cal-line,var(--mws-material-edge,var(--border)));
+  --editor-well:var(--cal-control-surface,var(--input));
   background:var(--sidebar)!important;
   border-color:var(--editor-rim)!important;
-  box-shadow:inset 0 1px var(--editor-glint),inset 0 0 0 1px var(--editor-rim),0 12px 28px #0006,0 28px 80px #0008!important;
+  box-shadow:0 12px 32px #0004,0 24px 72px #0005!important;
 }
-body.mws-premium #eventModal .mws-event-editor-v6 .event-modal-header,
-body.mws-premium #eventModal .mws-event-editor-v6 .event-actions{
-  background:linear-gradient(170deg,var(--editor-metal),var(--sidebar) 85%)!important;
-  border-color:var(--editor-rim)!important;
-  box-shadow:inset 0 1px var(--editor-glint),inset 0 -1px #0003;
+body.mws-premium #eventModal .mws-event-editor-v6 :is(.event-modal-header,.event-actions){
+  background:var(--sidebar)!important;border-color:var(--editor-rim)!important;box-shadow:none;
 }
-body.mws-premium #eventModal .mws-event-editor-v6 .event-info-panel{
-  background:linear-gradient(155deg,color-mix(in srgb,var(--panel) 70%,var(--sidebar)),var(--sidebar) 78%);
-}
+body.mws-premium #eventModal .mws-event-editor-v6 .event-info-panel{background:transparent}
 body.mws-premium #eventModal .mws-event-editor-v6 .event-editor-tools-v6{
-  background:var(--mws-material-raised);
-  border-inline-start-color:var(--editor-rim)!important;
+  background:transparent;border-inline-start-color:var(--editor-rim)!important;
 }
-body.mws-premium #eventModal .mws-event-editor-v6 :is(.event-side-tablist-v5,.participant-box){
-  background:var(--editor-well)!important;
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--border) 85%,transparent),inset 0 2px 6px #0003!important;
+body.mws-premium #eventModal .mws-event-editor-v6 .event-side-tablist-v5{
+  background:transparent!important;border-bottom:1px solid var(--editor-rim);border-radius:0;box-shadow:none!important;
 }
 body.mws-premium #eventModal .mws-event-editor-v6 .event-side-tab-v5[aria-selected=true]{
-  background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 22%,var(--editor-metal)),var(--panel))!important;
-  border-color:color-mix(in srgb,var(--accent) 45%,var(--border))!important;
-  box-shadow:inset 0 1px var(--editor-glint),inset 0 -2px var(--accent),0 2px 5px #0003!important;
+  color:var(--text);background:color-mix(in srgb,var(--accent) 15%,var(--editor-well))!important;
+  border-color:transparent!important;box-shadow:none!important;
 }
 body.mws-premium #eventModal .mws-event-editor-v6 .field :is(input:not([type=hidden],[type=checkbox],[type=color],[type=file],[type=radio],[type=range]),select:not(.calendar-group-underlying-select-v3),textarea,.picker-button,.repeat-launch-button){
-  background:var(--editor-well)!important;
-  border-color:color-mix(in srgb,var(--border) 75%,var(--text) 9%)!important;
-  box-shadow:inset 0 1px 4px #0002!important;
+  background:var(--editor-well)!important;border-color:var(--editor-rim)!important;box-shadow:none!important;
 }
 body.mws-premium #eventModal .mws-event-editor-v6 .field :is(input:not([type=hidden],[type=checkbox],[type=color],[type=file],[type=radio],[type=range]),select:not(.calendar-group-underlying-select-v3),textarea,.picker-button,.repeat-launch-button):focus-visible{
-  border-color:var(--accent)!important;
-  outline:2px solid color-mix(in srgb,var(--accent) 65%,transparent);
-  outline-offset:1px;
-  box-shadow:inset 0 1px 4px #0002,0 0 0 3px color-mix(in srgb,var(--accent) 10%,transparent)!important;
+  border-color:var(--accent)!important;outline:2px solid var(--accent);outline-offset:-2px;
 }
 body.mws-premium #eventModal .mws-event-editor-v6 .event-actions #saveEventBtn{
-  background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 83%,var(--text)),var(--accent2))!important;
-  border-color:color-mix(in srgb,var(--accent) 70%,var(--text))!important;
-  box-shadow:inset 0 1px #ffffff36,0 3px 10px #0003!important;
+  background:var(--accent)!important;color:var(--bg)!important;box-shadow:none!important;
 }
-body.mws-premium #eventModal .mws-event-editor-v6 .event-actions #saveEventBtn:disabled{
-  opacity:.55;box-shadow:none!important;
-}
+body.mws-premium #eventModal .mws-event-editor-v6 .event-actions #saveEventBtn:disabled{opacity:.55;box-shadow:none!important;cursor:not-allowed}
 body.mws-premium #eventModal .mws-event-editor-v6 :is(.event-modal-header,.event-actions,.event-side-tablist-v5) button:not(:disabled):active{
-  transform:none!important;scale:none!important;box-shadow:inset 0 2px 5px #0005!important;
-}
-@media(hover:hover) and (pointer:fine){
-  body.mws-premium #eventModal .mws-event-editor-v6 :is(.event-modal-header,.event-actions,.event-side-tablist-v5) button:not(:disabled):hover{
-    border-color:color-mix(in srgb,var(--accent) 55%,var(--border))!important;
-    box-shadow:inset 0 1px var(--editor-glint),0 3px 8px #0003!important;
-  }
+  transform:none!important;scale:none!important;box-shadow:none!important;
 }
 /* A panel is animated once by modal-motion; switching tools does not replay
    the outer frame. No painted overlay can intercept a field or action. */
@@ -297,59 +272,32 @@ body.mws-premium #eventModal .mws-event-editor-v6 #saveEventBtn{min-width:116px}
  body.mws-premium #eventModal .mws-event-editor-v6 .event-date-time-v7 .picker-button{min-height:44px}
 }
 
-/* Pass V: one physical editor. No new layout wrapper, controls or
-   separate entrance animations; keep the established two-pane and mobile rules. */
+/* Keep one modal motion and flat supporting controls. */
 body.mws-premium #eventModal{
  --mws-modal-ease:cubic-bezier(.22,.68,.25,1);
  --mws-modal-exit-ease:cubic-bezier(.4,0,.65,1);
 }
-body.mws-premium #eventModal .mws-event-editor-v6 #evTitle{
- box-shadow:inset 0 1px 4px #0004,inset 0 -1px var(--editor-glint)!important;
-}
-body.mws-premium #eventModal .mws-event-editor-v6 .event-date-time-v7 .picker-button{
- background:linear-gradient(165deg,var(--editor-metal),var(--editor-well) 60%)!important;
- box-shadow:inset 0 1px var(--editor-glint),inset 0 -1px #0004!important;
-}
 body.mws-premium #eventModal .mws-event-editor-v6 .event-broadcast-duration-v1{
- border-color:var(--editor-rim)!important;box-shadow:inset 2px 0 var(--accent),inset 0 1px 4px #0003!important;
+ border-color:var(--editor-rim)!important;border-inline-start:2px solid var(--accent)!important;box-shadow:none!important;
 }
 body.mws-premium #eventModal .mws-event-editor-v6 :is(.person-chip,.person-result,.mws-game-result-v112,.mws-game-library-choose-v1,.event-memo-library-box){
- background:var(--mws-material-raised)!important;border-color:var(--editor-rim)!important;
- box-shadow:inset 0 1px var(--editor-glint),0 2px 4px #0003!important;
+ background:var(--editor-well)!important;border-color:var(--editor-rim)!important;box-shadow:none!important;
 }
 body.mws-premium #eventModal .mws-event-editor-v6 :is(.person-chip,.person-result) .participant-status-select{
- background:var(--editor-well)!important;border-color:var(--editor-rim)!important;
- font-variant-numeric:tabular-nums;
+ background:var(--editor-well)!important;border-color:var(--editor-rim)!important;font-variant-numeric:tabular-nums;
 }
 body.mws-premium #eventModal .mws-event-editor-v6 .mws-game-preview-v112.has-game{
- background:var(--mws-material-raised)!important;box-shadow:inset 0 1px var(--editor-glint),0 2px 4px #0003!important;
+ background:transparent!important;box-shadow:none!important;padding-inline:0!important;
 }
 body.mws-premium #eventModal .mws-event-editor-v6 :is(#participantSearch,#evContentGroupSearchV3,#evMemoContent,#evDescription){
- background:var(--editor-well)!important;border-color:var(--editor-rim)!important;box-shadow:inset 0 2px 4px #0004!important;
+ background:var(--editor-well)!important;border-color:var(--editor-rim)!important;box-shadow:none!important;
 }
-body.mws-premium #eventModal .mws-event-editor-v6 :is(#participantSearch,#evContentGroupSearchV3,#evMemoContent,#evDescription):focus-visible{
- border-color:var(--accent)!important;outline:2px solid color-mix(in srgb,var(--accent) 65%,transparent);outline-offset:1px;
-}
-body.mws-premium #eventModal .mws-event-editor-v6 #checklistEditor:not(:empty){
- border-radius:8px;box-shadow:inset 0 0 0 1px var(--editor-rim);
-}
-body.mws-premium #eventModal .mws-event-editor-v6 .event-actions #eventEditorCancelV13{
- background:var(--mws-material-raised)!important;box-shadow:inset 0 1px var(--editor-glint),0 2px 4px #0003!important;
-}
-body.mws-premium #eventModal .mws-event-editor-v6 .event-actions #saveEventBtn:not(:disabled){
- box-shadow:inset 0 1px #ffffff50,inset 0 -2px #0003,0 3px 8px #0005!important;
-}
-body.mws-premium #eventModal .mws-event-editor-v6 .event-actions #deleteEventBtn:not(:disabled):focus-visible{
- outline-color:var(--danger,#e35e68);
-}
+body.mws-premium #eventModal .mws-event-editor-v6 .event-actions #deleteEventBtn:not(:disabled):focus-visible{outline-color:var(--danger,#e35e68)}
 @media(hover:hover) and (pointer:fine){
  body.mws-premium #eventModal .mws-event-editor-v6 :is(.person-result,.mws-game-result-v112,.mws-game-library-choose-v1):hover{
-  border-color:color-mix(in srgb,var(--accent) 65%,var(--editor-rim))!important;
-  box-shadow:inset 0 1px var(--editor-glint),0 3px 6px #0005!important;
+  border-color:color-mix(in srgb,var(--accent) 45%,var(--editor-rim))!important;
+  background:color-mix(in srgb,var(--accent) 9%,var(--editor-well))!important;box-shadow:none!important;
  }
-}
-body.mws-premium #eventModal .mws-event-editor-v6 .event-actions :is(#saveEventBtn,#eventEditorCancelV13,#deleteEventBtn):not(:disabled):active{
- box-shadow:inset 0 2px 5px #0006!important;
 }
 
 /* Full-width phone editor: keep all primary and secondary footer actions
@@ -363,15 +311,6 @@ body.mws-premium #eventModal .mws-event-editor-v6 .event-actions :is(#saveEventB
  }
  body.mws-premium #eventModal .mws-event-editor-v6 .event-modal-layout{
    scroll-padding-bottom:12px;
- }
-}
-
-/* Keep text and form inputs clean: grain belongs to the metal header/footer,
-   and the input cavity has a simple machined edge. */
-@media(min-width:901px){
- body.mws-premium[data-theme=neon]:not([data-device-mode=mobile]):not([data-resolution=mobile]):has(#calendar.section.active) #eventModal .mws-event-editor-v6 :is(.event-modal-header,.event-actions){
-  background-size:64px 64px,100% 100%!important;
-  background-repeat:repeat,no-repeat!important;
  }
 }
 
@@ -404,8 +343,8 @@ body.mws-premium #eventModal .mws-event-editor-v6 .event-participant-field-v3>la
 }
 body.mws-premium #eventModal .mws-event-editor-v6 .participant-box{
  border-radius:10px!important;padding:9px!important;
- background:color-mix(in srgb,var(--panel) 94%,var(--text))!important;
- box-shadow:inset 0 1px color-mix(in srgb,var(--text) 8%,transparent)!important;
+ background:transparent!important;
+ box-shadow:none!important;
 }
 body.mws-premium #eventModal .mws-event-editor-v6 .participant-topline{
  border-bottom:0;padding:0 2px;
@@ -424,11 +363,11 @@ html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-edito
 html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 :is(.event-info-panel,.event-editor-tools-v6,.event-side-tablist-v5,.event-modal-header,.event-actions){
  background:var(--cal-workspace-surface)!important;box-shadow:none!important;border-color:var(--cal-line)!important;
 }
-html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 :is(input,select,textarea,#evDateDisplay,#evStartDisplay,#evEndDisplay,.picker-button){
+html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 :is(input:not([type=hidden],[type=checkbox],[type=color],[type=file],[type=radio],[type=range]),select,textarea,.picker-button,.repeat-launch-button){
  background:var(--cal-control-surface)!important;box-shadow:none!important;border-color:var(--cal-line)!important;
 }
 html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 button{
- background-image:none!important;box-shadow:none!important;text-shadow:none!important;border-color:transparent!important;
+ background-image:none!important;box-shadow:none!important;text-shadow:none!important;
 }
 html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 #saveEventBtn{
  background:var(--accent)!important;color:var(--bg)!important;
@@ -438,4 +377,19 @@ html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-edito
 }
 html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 :is(button,input,select,textarea):focus-visible{
  outline:2px solid var(--accent)!important;outline-offset:-2px;
+}
+html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 .event-side-tab-v5[aria-selected=true]{
+ background:var(--cal-selected)!important;color:var(--accent)!important;
+}
+html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 .event-actions #deleteEventBtn{
+ background:transparent!important;border-color:color-mix(in srgb,var(--danger,#e35e68) 45%,var(--cal-line))!important;color:var(--danger,#e35e68)!important;
+}
+html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 :is(input,select,textarea)[aria-invalid=true]{
+ border-color:var(--danger,#e35e68)!important;outline-color:var(--danger,#e35e68)!important;
+}
+@media(hover:hover) and (pointer:fine){
+ html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 :is(.event-side-tab-v5:not([aria-selected=true]),#eventEditorCancelV13,.event-modal-header button):not(:disabled):hover{
+  background:var(--cal-hover)!important;color:var(--text);
+ }
+ html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 #saveEventBtn:not(:disabled):hover{background:color-mix(in srgb,var(--accent) 85%,var(--text))!important}
 }
