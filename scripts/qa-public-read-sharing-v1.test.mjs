@@ -28,3 +28,15 @@ for(const path of ['assets/cloud-runtime-v130.js','assets/cloud-v1.1.js'])test(p
   await run();assert.deepEqual(requests,[preferred==='admin'?'/api/auth/session':'/api/health']);assert.equal(hydrated,preferred==='public'?'public':authenticated?'admin':null);assert.equal(gate,preferred==='admin'&&!authenticated);
  }
 });
+
+test('concurrent workspace readers reuse published results even if query replies are delayed',async()=>{
+ const channels=[],queues=new Map();let calls=0;
+ const channel=()=>{const c={postMessage(m){for(const p of channels)if(p!==c){if(m.type==='reply')continue;queueMicrotask(()=>p.onmessage?.({data:structuredClone(m)}))}}};channels.push(c);return c};
+ const locks={request(key,fn){const p=(queues.get(key)||Promise.resolve()).catch(()=>{}).then(fn);queues.set(key,p);return p}};
+ const tabs=Array.from({length:3},()=>create({channel:channel(),locks}));
+ const policy={ttl:8000,load:async()=>({ok:true,n:++calls}),valid:x=>x?.ok===true};
+ const rows=await Promise.all(tabs.map(t=>t.readWorkspace('calendar-startup-v3:{}',policy)));
+ assert.equal(calls,1);assert(rows.every(r=>r.value.n===1));
+ await tabs[1].readWorkspace('calendar-startup-v3:{"events":2}',policy);assert.equal(calls,2);
+ await tabs[2].readWorkspace('calendar-startup-v3:{}',{...policy,valid:x=>x?.ok===true&&x.n===3});assert.equal(calls,3);
+});

@@ -17,11 +17,16 @@ function createPublicReadSharing({channel,locks,storage,now=Date.now,delay=setTi
    const row=cache.get(m.key);if(validAge(row,Math.min(60000,Math.max(0,Number(m.ttl)||0))))send({type:'reply',key:m.key,id:m.id,row});
   }else if(m.type==='reply'){
    const accept=waiting.get(m.id);if(accept&&accept.key===m.key)accept.receive(m.row);
+  }else if(m.type==='workspace-ready'&&m.key.startsWith('workspace-epoch:')){
+   // Cache the exact public workspace key in memory. Each reader still
+   // validates the returned payload and its TTL before reuse.
+   save(m.key,m.row);
+   for(const accept of waiting.values())if(accept.key===m.key)accept.receive(m.row);
   }
  };
  async function read(key,{ttl,load,valid=()=>true,force=false}){
   const usable=row=>validAge(row,ttl)&&valid(row.value);
-  const fetchNew=async()=>{const at=now(),value=await load();if(valid(value))save(key,{at,value});return {at,value}};
+  const fetchNew=async()=>{const at=now(),value=await load(),row={at,value};if(valid(value)){save(key,row);if(key.startsWith('workspace-epoch:'))send({type:'workspace-ready',key,row})}return row};
   if(force||!channel||!locks?.request)return fetchNew();
   const current=cache.get(key);if(usable(current))return current;
   let entered=false;

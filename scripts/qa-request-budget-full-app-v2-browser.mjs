@@ -131,7 +131,7 @@ const server=createServer(async(req,res)=>{
   if(firstPaintQA&&u.pathname==='/api/calendar-startup')await new Promise(r=>setTimeout(r,350));
   const request=new Request(u,{method,headers:req.headers,...(!['GET','HEAD'].includes(method)?{body:Buffer.concat(body)}:{})});
   if(/\.css$/.test(u.pathname)&&method==='GET')assetReads.push(u.pathname);
-  const counted=workerFirst(u.pathname);if(counted)arrivals.push({path:u.pathname,method,at:Date.now()});
+  const counted=workerFirst(u.pathname);if(counted)arrivals.push({path:u.pathname,method,at:Date.now(),...(u.pathname==='/api/calendar-startup'?{known:u.searchParams.get('known')}: {})});
   const response=await (counted?worker.fetch(request,env,ctx):ASSETS.fetch(request));
   if(counted)calls.push({path:u.pathname,method,status:response.status,...(u.pathname==='/api/save'&&method==='POST'?{parts:Object.keys(JSON.parse(Buffer.concat(body).toString()).parts||{})}:{})});
   res.statusCode=response.status;for(const [key,value] of response.headers)if(!['content-length','content-encoding','transfer-encoding'].includes(key))res.setHeader(key,value);
@@ -203,7 +203,8 @@ try{
   await until(()=>browser.evaluate("document.body.dataset.backgroundCustom==='true'"),'Wallpaper upload applied');
   const wallpaper=await browser.evaluate(`(()=>{const b=document.body,g=document.getElementById('calendarGrid'),prefs=JSON.parse(localStorage.getItem('mws_device_preferences_v1')||'{}'),s=getComputedStyle(g);return {stored:prefs.backgroundImage?.startsWith('data:image/'),body:getComputedStyle(b).backgroundImage.includes('data:image/'),grid:s.backgroundImage.includes('data:image/'),preview:document.getElementById('backgroundPreview').style.backgroundImage.includes('data:image/')}})()`);
   assert(wallpaper.stored&&wallpaper.body&&wallpaper.preview,'Uploaded wallpaper must be local and visible '+JSON.stringify(wallpaper));
-  assert(wallpaper.grid,'Calendar must use user wallpaper at every tested viewport');
+  // The custom-background flag can precede the grid's style update.
+  await until(()=>browser.evaluate("getComputedStyle(document.getElementById('calendarGrid')).backgroundImage.includes('data:image/')"),'Calendar must use user wallpaper at every tested viewport');
   const readWallpaperAlpha=()=>browser.evaluate(`(()=>{const d=document.querySelector('#calendarGrid .day:not(.out):not(.today)'),c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.fillStyle=getComputedStyle(d).backgroundColor;x.fillRect(0,0,1,1);return x.getImageData(0,0,1,1).data[3]})()`);
   // Wait for the existing background transition to finish, not just the upload flag.
   await until(async()=>{const alpha=await readWallpaperAlpha();return alpha>0&&alpha<255},'Calendar day must not hide the custom wallpaper');
@@ -308,8 +309,9 @@ try{
    assert(geom.editor.title&&geom.editor.adjacent&&geom.editor.inside&&geom.editor.actions,'Editor geometry '+JSON.stringify(geom.editor));
    geom.editorMaterial=await browser.evaluate(`(()=>{const m=document.getElementById('eventModal'),s=n=>getComputedStyle(n),q=id=>document.getElementById(id);return {shell:s(m.querySelector('.mws-event-editor-v6')).boxShadow!=='none',title:s(q('evTitle')).boxShadow==='none',date:s(q('evDateDisplay')).backgroundImage==='none',save:s(q('saveEventBtn')).backgroundImage==='none',cancel:s(q('eventEditorCancelV13')).backgroundImage==='none',selectedTabDistinct:s(m.querySelector('.event-side-tab-v5[aria-selected=true]')).backgroundColor!==s(m.querySelector('.event-side-tab-v5[aria-selected=false]')).backgroundColor,participantFlat:s(m.querySelector('.participant-box')).boxShadow==='none',headerFlat:s(m.querySelector('.event-modal-header')).backgroundImage==='none',durationFlat:s(q('evBroadcastDurationWrapV1')).boxShadow==='none'}})()`);
    assert(Object.values(geom.editorMaterial).every(Boolean),'Editor material '+JSON.stringify(geom.editorMaterial));
-   geom.editorScrollbars=await browser.evaluate(`(()=>{const m=document.getElementById('eventModal'),selectors=['.event-info-panel','.event-editor-tools-v6','.selected-people','.participant-results'];return selectors.map(selector=>{const n=m.querySelector(selector),s=getComputedStyle(n);return {selector,color:s.scrollbarColor,width:s.scrollbarWidth,overflow:s.overflowY}})})()`);
-   assert(geom.editorScrollbars.every(s=>s.color===geom.editorScrollbars[0].color&&s.width==='thin'&&s.overflow==='auto'),'Editor scrollbars must share the neutral material and remain scrollable '+JSON.stringify(geom.editorScrollbars));
+   geom.editorScrollbars=await browser.evaluate(`(()=>{const m=document.getElementById('eventModal'),layout=m.querySelector('.event-modal-layout'),single=getComputedStyle(layout).display==='block',selectors=[...(single?['.event-modal-layout']:['.event-info-panel','.event-editor-tools-v6']),'.selected-people','.participant-results'];return {single,panes:['.event-info-panel','.event-editor-tools-v6'].map(selector=>getComputedStyle(m.querySelector(selector)).overflowY),bars:selectors.map(selector=>{const n=m.querySelector(selector),s=getComputedStyle(n);return {selector,color:s.scrollbarColor,width:s.scrollbarWidth,overflow:s.overflowY}})}})()`);
+   const sb=geom.editorScrollbars;
+   assert(sb.bars.every(s=>s.color===sb.bars[0].color&&s.width==='thin'&&s.overflow==='auto')&&(!sb.single||sb.panes.every(p=>p==='visible')),'Editor scrollbars must match the actual responsive scroll owner '+JSON.stringify(sb));
    const invalid=await browser.evaluate(`(()=>{const q=id=>document.getElementById(id),title=q('evTitle'),original=title.value;title.value='';q('saveEventBtn').click();const error=q('evTitleErrorV1'),marked=title.getAttribute('aria-invalid')==='true'&&!error.hidden&&document.activeElement===title&&q('toast').dataset.tone==='error'&&q('eventModal').classList.contains('open');title.value=original;title.dispatchEvent(new Event('input',{bubbles:true}));return {marked,cleared:!title.hasAttribute('aria-invalid')&&error.hidden}})()`);
    assert(invalid.marked&&invalid.cleared,'Required field state '+JSON.stringify(invalid));
    assert.equal(await browser.evaluate("JSON.stringify(activeEvents())"),savedBeforeEditor,'Invalid save must not mutate schedules');
@@ -944,7 +946,7 @@ try{
     // Force an independent concurrent-entry sample instead of relying on a previous
     // eight-second peer response. This delay is local QA only.
     if(action==='two-tabs'&&mode==='public')await pause(8200);
-    const start=calls.length,url=base+':'+server.address().port+'/';
+    const start=calls.length,arrivalStart=arrivals.length,url=base+':'+server.address().port+'/';
     if(action==='restart'){await browser.close();browser=await launchCalendarBrowser(dir);await browser.navigate(url,1366,768);await ready()}
     else if(action.endsWith('tab')||action.endsWith('tabs')){
      const ids=await Promise.all(Array.from({length:action==='two-tabs'?2:1},()=>browser.sibling(url)));
@@ -955,7 +957,7 @@ try{
      await until(async()=>{const ready=await Promise.all(ids.map(tab=>tab.evaluate(expression).catch(()=>false)));return ready.every(Boolean)},'New tabs ready');
      const startupCalls=calls.slice(start).filter(r=>r.path==='/api/calendar-startup').length;
      console.log('NEW_TABS_READY '+JSON.stringify({mode,count:ids.length,startupCalls}));
-     assert(startupCalls<=(mode==='public'?1:ids.length),'Duplicate startup requests: '+startupCalls);
+     assert(startupCalls<=(mode==='public'?1:ids.length),'Duplicate startup requests: '+startupCalls+' '+JSON.stringify(arrivals.slice(arrivalStart).filter(r=>r.path==='/api/calendar-startup')));
      await pause(3500);for(const {targetId} of ids)await browser.closeTarget(targetId);
     }else{
      const beforeReload=await browser.evaluate('performance.timeOrigin');await browser.reload(action==='hard-reload');
