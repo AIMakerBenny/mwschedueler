@@ -191,7 +191,7 @@
       const isSelected=mode&&selected.has(el.dataset.evid);
       el.classList.toggle('calendar-group-selected-v2',isSelected);
       if(mode){el.setAttribute('aria-pressed',isSelected?'true':'false');el.setAttribute('role','button');el.tabIndex=0}
-      else{el.removeAttribute('aria-pressed');el.removeAttribute('role');el.removeAttribute('tabindex')}
+      else{el.removeAttribute('aria-pressed');el.removeAttribute('role');el.tabIndex=0}
       el.draggable=false;
       const handle=el.querySelector('.calendar-event-drag-handle-v4');
       if(handle){handle.hidden=mode;handle.draggable=!mode;}

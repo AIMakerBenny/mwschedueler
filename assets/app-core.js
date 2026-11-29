@@ -2230,7 +2230,7 @@ function renderCalendar(){
       document.getElementById('calendarCopyTrayToggleV4')?.classList.remove('drag-over');
     };
     el.onkeydown=e=>{
-      if(e.key!=='Enter'&&e.key!==' ')return;
+      if(e.target!==el||e.key!=='Enter'&&e.key!==' ')return;
       e.preventDefault();
       handleCalendarMiniEventClick(e,el.dataset.evid);
     };

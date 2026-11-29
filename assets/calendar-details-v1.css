@@ -773,7 +773,11 @@ body:has(#calendar.section.active) .event-details-popover-v2 .event-details-acti
  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-start-v2{
   display:block!important;font-size:calc(10px * var(--ui-text-scale,1))!important;line-height:1.3!important;margin:0!important;color:var(--muted);
  }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]>.calendar-vr-badge-v1{display:none!important}
+ body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]>.calendar-vr-badge-v1{
+  display:inline-grid!important;position:static!important;inset:auto!important;transform:none!important;width:17px;height:11px;margin:2px 0 0;font-size:8px;border-radius:3px;vertical-align:middle;
+ }
+ body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].calendar-event-vr-v1>.mws-steam-slot-v111{display:inline-grid!important;margin:2px 0 0 2px!important;vertical-align:middle}
+ body[data-mws-mode=public]:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].calendar-event-vr-v1:not([data-calendar-game-reserved=true])>.mws-steam-slot-v111{display:none!important}
  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]>.mws-steam-slot-v111{
   position:static!important;display:grid!important;place-items:center;width:24px!important;min-width:24px!important;height:24px!important;min-height:24px!important;margin:3px 0 0 auto!important;transform:none!important;border-radius:5px!important;
  }

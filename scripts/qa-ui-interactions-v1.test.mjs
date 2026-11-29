@@ -36,7 +36,10 @@ test('feedback only animates changed, visible values; reduced motion is respecte
 test('production references the shared design layer and preserves existing event/drag owners',()=>{
   const index=read('index.html'),core=read('assets/app-core.js'),css=read('assets/ui-interactions-v1.css');
   assert(index.includes('assets/ui-interactions-v1.css?v=5')&&index.includes('assets/ui-interactions-v1.js?v=2'));
-  assert(core.includes('highlightedGroup===id')&&core.includes('data-mws-ui-group')&&core.includes('highlightGroup(\'\');hideCalendarEventPreview()'));
+  const group=read('assets/calendar-continuous-series-v1.js'),selection=read('assets/calendar-content-groups-v2.js');
+  assert(core.includes('data-mws-ui-group')&&core.includes('mwsCalendarContinuousSeriesV1?.render(grid,')&&core.includes('grid.onpointerleave=()=>{hideCalendarEventPreview()}'));
+  assert(group.includes('if(id===active)return')&&group.includes('previous?.controller.abort()')&&group.includes("grid.addEventListener('focusin'")&&group.includes("grid.addEventListener('pointerleave'"));
+  assert(selection.includes("el.removeAttribute('role');el.tabIndex=0")&&!selection.includes("el.removeAttribute('tabindex')"));
   assert(core.includes('beginCalendarPointerEventDragV174(e,el)')&&core.includes('saveData(\'캘린더 복사 보관함 추가\')'));
   assert(css.includes('scale:1.02')&&css.includes('scale:.98!important')&&css.includes('@media (hover:hover) and (pointer:fine)'));
   assert(!/\btransition\s*:[^;{}]*\b(?:all|width|height|margin|padding)\b/.test(css));

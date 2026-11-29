@@ -96,4 +96,9 @@ try{
     assert(result.ok,'Ribbon geometry failed '+width+': '+JSON.stringify(result));
     console.log('CALENDAR_SERIES_BROWSER_OK',width,JSON.stringify(result));
   }
-}finally{await browser?.close();rmSync(dir,{recursive:true,force:true,maxRetries:8,retryDelay:150})}
+}finally{
+  await browser?.close();
+  // Chromium child processes can still flush a disposable CI profile after
+  // the parent exits. A cleanup warning must not mask a failed assertion.
+  try{rmSync(dir,{recursive:true,force:true,maxRetries:8,retryDelay:150})}catch(error){if(error.code!=='ENOTEMPTY'&&error.code!=='EBUSY')throw error;console.warn('Disposable Chromium profile cleanup:',error.code,dir)}
+}
