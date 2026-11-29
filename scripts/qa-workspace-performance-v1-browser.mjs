@@ -48,6 +48,11 @@ try{
       const readColor=tab=>browser.evaluate(`(()=>{const b=document.querySelector('[data-tab="'+${JSON.stringify(tab)}+'"]');const s=getComputedStyle(b);return {hover:b.matches(':hover'),background:s.backgroundColor,color:s.color,border:s.borderColor,transition:s.transitionProperty,media:matchMedia('(hover:hover) and (pointer:fine)').matches}})()`);
       const settled=new Map();
       for(const p of points){await browser.movePoint(p.x,p.y);await new Promise(r=>setTimeout(r,220));settled.set(p.tab,await readColor(p.tab))}
+      // Sample the actual style work as well as total CPU task time.
+      // A pinned rail needs no background/color transition on exit.
+      await browser.movePoint(width-10,height-10);
+      const rest=await Promise.all(points.map(p=>readColor(p.tab)));
+      if(label==='after')assert(rest.every(s=>s.transition.split(',').map(t=>t.trim()).every(t=>['transform','scale','none'].includes(t))),'Pinned rail schedules unnecessary paint transitions '+JSON.stringify(rest));
       let hits=0,samples=0,firstMismatch=null;
       const hoverBefore=await browser.performanceMetrics();
       for(let k=0;k<5;k++)for(const p of points){await browser.movePoint(p.x,p.y);const now=await readColor(p.tab),target=settled.get(p.tab);samples++;if(now.hover&&now.background===target.background&&now.color===target.color&&now.border===target.border)hits++;else if(!firstMismatch)firstMismatch={tab:p.tab,now,target}}
@@ -62,7 +67,7 @@ try{
         return {updated,routed:document.querySelector('.section.active')?.id==='calendar',oldReplaced:old!==card.firstElementChild}
       })()`);
       const delta=(a,b,key)=>Math.round(((b[key]||0)-(a[key]||0))*1000)/1000;
-      console.log('MWS_SHELL_PROFILE',JSON.stringify({label,width,height,idle,hover:{hits,samples,firstMismatch},idleTaskSeconds:delta(idleBefore,idleAfter,'TaskDuration'),idleScriptSeconds:delta(idleBefore,idleAfter,'ScriptDuration'),idleLayouts:delta(idleBefore,idleAfter,'LayoutCount'),hoverTaskSeconds:delta(hoverBefore,hoverAfter,'TaskDuration'),data}));
+      console.log('MWS_SHELL_PROFILE',JSON.stringify({label,width,height,idle,hover:{hits,samples,firstMismatch},idleTaskSeconds:delta(idleBefore,idleAfter,'TaskDuration'),idleScriptSeconds:delta(idleBefore,idleAfter,'ScriptDuration'),idleLayouts:delta(idleBefore,idleAfter,'LayoutCount'),hoverTaskSeconds:delta(hoverBefore,hoverAfter,'TaskDuration'),hoverScriptSeconds:delta(hoverBefore,hoverAfter,'ScriptDuration'),hoverStyleSeconds:delta(hoverBefore,hoverAfter,'RecalcStyleDuration'),hoverLayoutSeconds:delta(hoverBefore,hoverAfter,'LayoutDuration'),hoverStyleCount:delta(hoverBefore,hoverAfter,'RecalcStyleCount'),hoverLayoutCount:delta(hoverBefore,hoverAfter,'LayoutCount'),data}));
       if(label==='after'){assert.equal(idle.changes,0,'Background notebook continues to mutate');assert(idle.stableNode);assert.equal(hits,samples,'Hover entrance was not immediate');assert(data.updated&&data.routed)}
     }
     const castle=path.join(dir,'castle-'+label+'.html');
