@@ -720,6 +720,26 @@ try{
   const closed=await state();assert(!closed.pinned&&!closed.expanded&&Math.abs(closed.width-72)<2,JSON.stringify(closed));
   await browser.evaluate("window.qaSidebarTransitions=[];new MutationObserver(()=>{const s=document.querySelector('.app>.sidebar');const v=s.classList.contains('mws-sidebar-expanded-v2');if(window.qaSidebarTransitions.at(-1)!==v)window.qaSidebarTransitions.push(v)}).observe(document.querySelector('.app>.sidebar'),{attributes:true,attributeFilter:['class']});");
   const offset=calls.length;
+  // Measure the live unpinned rail independently of the existing boundary
+  // oscillation test. Sample the width interpolation and the main layout.
+  const startRailSample=phase=>browser.evaluate(`(()=>{const rail=document.querySelector('.app>.sidebar'),main=document.querySelector('.app>.main'),p={phase:${JSON.stringify(phase)},rows:[],running:true,last:performance.now()};window.qaRailSample=p;const tick=t=>{if(!p.running)return;const r=rail.getBoundingClientRect(),m=main.getBoundingClientRect();p.rows.push({ms:t-p.last,width:r.width,mainLeft:m.left,top:r.top,left:r.left});p.last=t;requestAnimationFrame(tick)};requestAnimationFrame(tick);return true})()`);
+  const finishRailSample=()=>browser.evaluate(`(()=>{const p=window.qaRailSample;p.running=false;delete window.qaRailSample;return p.rows})()`);
+  const railReport=(rows,lo,hi)=>({frames:rows.length,intermediate:rows.filter(f=>f.width>lo+1&&f.width<hi-1).length,maxFrameMs:Math.max(...rows.map(f=>f.ms)),over33ms:rows.filter(f=>f.ms>33.4).length,mainStable:rows.every(f=>Math.abs(f.mainLeft-closed.mainLeft)<1&&Math.abs(f.left-closed.left)<1&&Math.abs(f.top-closed.top)<1),minWidth:Math.min(...rows.map(f=>f.width)),maxWidth:Math.max(...rows.map(f=>f.width))});
+  await browser.startRenderTrace();
+  let railTrace,railMotion;
+  try{
+   await startRailSample('expand');await browser.movePoint(30,320);await pause(350);
+   const expand=await finishRailSample(),expanded=await state();
+   await startRailSample('collapse');await browser.movePoint(500,300);await pause(450);
+   const collapse=await finishRailSample(),collapsed=await state();
+   railMotion={expand:railReport(expand,closed.width,expanded.width),collapse:railReport(collapse,closed.width,expanded.width),expanded:expanded.expanded,collapsed:!collapsed.expanded&&Math.abs(collapsed.width-closed.width)<1};
+  }finally{railTrace=await browser.stopRenderTrace()}
+  assert(!railTrace.dataLoss,'Rail trace lost events');
+  assert(railMotion.expanded&&railMotion.collapsed&&railMotion.expand.mainStable&&railMotion.collapse.mainStable,'Rail motion geometry '+JSON.stringify(railMotion));
+  assert(railMotion.expand.intermediate>0&&railMotion.collapse.intermediate>0,'Rail width snapped to endpoint '+JSON.stringify(railMotion));
+  console.log('SIDEBAR_MOTION_PROFILE '+JSON.stringify({viewport,railMotion,railTrace}));
+  // The pre-existing edge oscillation scenario starts from a fresh log.
+  await browser.evaluate('window.qaSidebarTransitions.length=0');
   for(const x of [1,30,70,71,69,72,73,71,68]){
    await browser.movePoint(x,320);await pause(45);
   }
