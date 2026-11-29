@@ -138,8 +138,12 @@
     const headerTitle=$('calendarDetailsHeaderTitleV2');
     headerTitle.hidden=!$('calendarDetailsBodyV1').querySelector('.mws-detail-heading-v2');
     headerTitle.textContent=String(details.title||'일정');
+    if(headerTitle.hidden)drawer.removeAttribute('aria-labelledby');
+    else drawer.setAttribute('aria-labelledby',headerTitle.id);
     $('calendarDetailsBodyV1').scrollTop=scroll;
-    $('calendarDetailsEditV1').hidden=typeof details.onEdit!=='function';
+    const editButton=$('calendarDetailsEditV1');
+    editButton.hidden=typeof details.onEdit!=='function';
+    if(editButton.hidden&&document.activeElement===editButton)$('calendarDetailsCloseV1').focus({preventScroll:true});
     drawer.inert=false;drawer.hidden=false;drawer.setAttribute('aria-hidden','false');markSelected(details.id);
     drawer.classList.add('open');
     drawer.style.setProperty('--event-detail-color',details.color||anchor?.style.getPropertyValue('--content-group-color')||'var(--accent)');
