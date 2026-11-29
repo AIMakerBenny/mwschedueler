@@ -121,7 +121,7 @@
   #achievements .achievement-card-caption{padding:8px 20px 10px 1px;gap:3px}
   #achievements .achievement-card-caption::after{top:10px;font-size:9px}
   #achievements .achievement-card-game{}
-  #achievements .achievement-card-content{font-size:11px}
+  #achievements .achievement-card-content{font-size:12px;line-height:1.45}
 }
 @container achievement-exhibition (max-width:340px){
   #achievements .achievement-exhibition-emblem{}
@@ -263,7 +263,7 @@
   #achievements .achievement-exhibition-emblem .achievement-trophy{width:25px;height:25px}
   #achievements .achievement-exhibition-kicker{font-size:8px;letter-spacing:.13em}
   #achievements .achievement-gallery-head-copy h2{font-size:21px;margin:4px 0 5px}
-  #achievements .achievement-gallery-head-copy p{font-size:10px}
+  #achievements .achievement-gallery-head-copy p{font-size:12px;line-height:1.45;word-break:keep-all}
   #achievements .achievement-exhibition-stat{min-width:0;padding:9px 8px;gap:3px;font-size:9px}
   #achievements .achievement-exhibition-stat .achievement-count-chip{font-size:23px!important}
   #achievements .achievement-collection-heading{gap:9px;margin-bottom:13px}
@@ -271,7 +271,7 @@
   #achievements .achievement-collection-label{display:none}
   #achievements .achievement-card-caption{padding-right:23px}
   #achievements .achievement-card-caption::after{content:counter(exhibit,decimal-leading-zero);top:9px;font-size:8px;padding:2px 3px}
-  #achievements .achievement-card-game{font-size:12px}
+  #achievements .achievement-card-game{font-size:13px;line-height:1.35}
 }
 @container achievement-exhibition (max-width:340px){
   #achievements .achievement-exhibition-emblem{display:none}
@@ -319,9 +319,9 @@ html[data-mws-motion="reduced"] #achievements .achievement-card-open::after{disp
   isolation:isolate;
 }
 #achievements .achievement-card-open{
-  transform:translate3d(0,0,0)!important;
+  transform:none!important;
   transform-origin:50% 52%;
-  transform-style:preserve-3d;
+  transform-style:flat;
   transition:transform .28s cubic-bezier(.2,.8,.22,1),
     box-shadow .3s cubic-bezier(.2,.8,.22,1),
     border-color .24s ease!important;
@@ -329,8 +329,8 @@ html[data-mws-motion="reduced"] #achievements .achievement-card-open::after{disp
 #achievements .achievement-card-thumb img{
   transition:transform .34s cubic-bezier(.2,.78,.22,1),filter .28s ease!important;
   transform-origin:center 40%;
-  transform:translate3d(0,0,0) scale(1)!important;
-  filter:saturate(.97);
+  transform:none!important;
+  filter:none;
   backface-visibility:hidden;
 }
 #achievements .achievement-card-thumb::before{

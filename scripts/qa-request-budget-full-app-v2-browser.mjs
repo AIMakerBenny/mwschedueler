@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {deflateSync} from 'node:zlib';
 import {readFileSync,mkdtempSync,rmSync,statSync,writeFileSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {DatabaseSync} from 'node:sqlite';
@@ -20,8 +21,27 @@ const db=new DatabaseSync(':memory:');
 function statement(sql,args=[]){return{bind:(...args)=>statement(sql,args),first:async()=>db.prepare(sql).get(...args)||null,all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>{const r=db.prepare(sql).run(...args);return{success:true,meta:{changes:r.changes}}}}}
 const DB={prepare:sql=>statement(sql),batch:async statements=>{db.exec('BEGIN');try{const results=[];for(const s of statements)results.push(await s.run());db.exec('COMMIT');return results}catch(e){db.exec('ROLLBACK');throw e}}};
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jf2sAAAAASUVORK5CYII=','base64');
+// Visual fixtures are not product artwork. Keep the ordinary request suite's
+// exact one-pixel payload; visual QA uses a deterministic 2:3 PNG to exercise
+// real object-fit, lazy loading, image contrast, parallax and viewer geometry.
+function visualAchievementPng(seed){
+ const width=120,height=180,scan=Buffer.alloc((width*3+1)*height);
+ const palette=[[51,86,132],[103,64,122],[45,105,93],[136,91,48]][seed%4];
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  const i=y*(width*3+1)+1+x*3,dx=x-60,dy=y-78,r=Math.hypot(dx,dy);
+  const frame=x<4||x>=116||y<4||y>=176,ring=Math.abs(r-32)<1.6,diamond=Math.abs(dx)+Math.abs(dy)<26,band=y>=145&&y<151;
+  const light=Math.max(0,1-r/102)*.8+(1-y/height)*.2;
+  const c=frame||ring||band?[196,174,121]:diamond?[218,226,240]:palette.map(v=>Math.round(14+v*light));
+  scan[i]=c[0];scan[i+1]=c[1];scan[i+2]=c[2];
+ }
+ const chunk=(type,bytes)=>{const name=Buffer.from(type),raw=Buffer.concat([name,bytes]);let crc=0xffffffff;for(const b of raw){crc^=b;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}const length=Buffer.alloc(4),sum=Buffer.alloc(4);length.writeUInt32BE(bytes.length);sum.writeUInt32BE((crc^0xffffffff)>>>0);return Buffer.concat([length,raw,sum])};
+ const header=Buffer.alloc(13);header.writeUInt32BE(width,0);header.writeUInt32BE(height,4);header[8]=8;header[9]=2;
+ return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),chunk('IDAT',deflateSync(scan)),chunk('IEND',Buffer.alloc(0))]);
+}
+const visualAchievementImages=calendarVisualQA?Array.from({length:4},(_,i)=>visualAchievementPng(i)):[];
+const fixtureImage=key=>calendarVisualQA&&key.startsWith('achievements/')?visualAchievementImages[(Number(key.match(/\d+$/)?.[0])||0)%4]:png;
 const objects=new Map();
-const IMAGES={get:async key=>objects.has(key)?{body:new Blob([png]).stream(),size:png.length,httpEtag:'"fixture-'+key+'"',writeHttpMetadata:h=>h.set('content-type','image/png')}:null,head:async key=>objects.has(key)?{size:png.length}:null,put:async key=>{objects.set(key,true);return {key,uploaded:new Date(),size:png.length,etag:"a".repeat(32)}},delete:async key=>objects.delete(key),list:async()=>({objects:[],truncated:false})};
+const IMAGES={get:async key=>{if(!objects.has(key))return null;const bytes=fixtureImage(key);return {body:new Blob([bytes]).stream(),size:bytes.length,httpEtag:'"fixture-'+key+'"',writeHttpMetadata:h=>h.set('content-type','image/png')}},head:async key=>objects.has(key)?{size:fixtureImage(key).length}:null,put:async key=>{objects.set(key,true);return {key,uploaded:new Date(),size:png.length,etag:"a".repeat(32)}},delete:async key=>objects.delete(key),list:async()=>({objects:[],truncated:false})};
 const types={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.avif':'image/avif','.svg':'image/svg+xml','.ico':'image/x-icon','.woff2':'font/woff2','.woff':'font/woff','.gif':'image/gif'};
 const ASSETS={fetch:async req=>{const u=new URL(req.url),name=u.pathname==='/'?'index.html':decodeURIComponent(u.pathname.slice(1)),file=path.resolve(root,name);if(!file.startsWith(root)||!statSafe(file))return new Response('not found',{status:404});return new Response(readFileSync(file),{headers:{'content-type':types[path.extname(file)]||'application/octet-stream','cache-control':'public, max-age=3600'}})}};
 function statSafe(file){try{return statSync(file).isFile()}catch{return false}}
@@ -439,6 +459,12 @@ try{
   // independent route audit separately, using only the local fixture server.
   const extraBefore=calls.length,extraRoutes=['contacts','friendFinder','contentApplications','posts','achievements','careerTimeline','mawangArchive','memos','bsandong','operationM','wardogs','gameLadder','gameMultiDraw','gameMajoku','gameRps','gamePachinko','gameF1Racing','legacy','contentPlanner','toolTier','toolMatrix','toolRelations','settings'];
   geom.workspaceRoutes=[];
+  // Record the source and live render path separately. Never rewrite the DOM
+  // from the test to make a failed product assertion pass.
+  const memoSource=readFileSync(path.join(root,'index.html'),'utf8').match(/id="memoEmptyState"[^>]*>([^<]*)</)?.[1];
+  const memoRuntimeSource=readFileSync(path.join(root,'assets/app-core.js'),'utf8').match(/const guidance='([^']+)'/)?.[1];
+  const memoSnapshot=()=>browser.evaluate(`(()=>{const n=document.getElementById('memoEmptyState');return {text:n?.textContent,markup:n?.outerHTML,renderSource:typeof renderMemoEditor==='function'?String(renderMemoEditor).slice(0,900):null,asset:[...document.scripts].find(s=>s.src.includes('/assets/app-core.js'))?.src}})()`);
+  geom.memoSourceTrace={html:memoSource,runtime:memoRuntimeSource,beforeRoute:await memoSnapshot()};
   // Tool pages are lazy-mounted by their menu handlers, not by setTab alone.
   // Use the real registered action and require the actual tool body to render.
   const toolReady={toolTier:'.mws-tier-list',toolMatrix:'#mwsMatrixBoard',toolRelations:'#mwsRelationBoard'};
@@ -463,7 +489,25 @@ try{
     if(id==='mawangArchive'&&viewport[0]<=680){
      geom.archiveLabels=await browser.evaluate(`(()=>{const root=document.getElementById('mawangArchive');return [...root.querySelectorAll('.ma-roster-label strong')].map(n=>{const r=n.getBoundingClientRect(),card=n.closest('.ma-character-card').getBoundingClientRect();return {name:n.textContent,wrap:getComputedStyle(n).whiteSpace,fullyVisible:n.scrollWidth<=n.clientWidth+1&&n.scrollHeight<=n.clientHeight+1&&r.bottom<=card.bottom+1}})})()`);
     }
+    if(id==='achievements'){
+     await until(()=>browser.evaluate("(()=>{const i=document.querySelector('#achievementGallery .achievement-card-thumb img');return i?.complete&&i.naturalWidth===120&&i.naturalHeight===180})()"),'Real portrait-ratio achievement fixture loaded');
+     await capture('achievement-portrait-fixture');
+     const point=await browser.evaluate("(()=>{const b=document.querySelector('#achievementGallery .achievement-card-open'),r=b.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()");
+     if(viewport[0]>=901){
+      await browser.movePoint(point.x,point.y);
+      await capture('achievement-hover');
+     }
+     await browser.evaluate("document.querySelector('#achievementGallery .achievement-card-open').click()");
+     await until(()=>browser.evaluate("(()=>{const m=document.getElementById('achievementDetailModal'),i=m?.querySelector('.achievement-detail-front img');return m&&!m.hidden&&i?.complete&&i.naturalWidth===120})()"),'Achievement detail real image decoded');
+     await capture('achievement-detail');
+     geom.achievementDetail=await browser.evaluate("(()=>{const m=document.getElementById('achievementDetailModal'),i=m.querySelector('.achievement-detail-front img');return {visible:!m.hidden,width:i.naturalWidth,height:i.naturalHeight,title:m.querySelector('#achievementDetailTitle').textContent,reset:!!m.querySelector('.achievement-detail-reset')}})()");
+     await browser.evaluate("document.querySelector('#achievementDetailModal .achievement-detail-reset').click()");
+     await browser.evaluate("document.querySelector('#achievementDetailModal .achievement-detail-close').click()");
+     await until(()=>browser.evaluate("document.getElementById('achievementDetailModal').hidden"),'Achievement detail closed');
+     await browser.movePoint(viewport[0]-10,Math.floor(viewport[1]/2));
+    }
     if(id==='memos'){
+     geom.memoSourceTrace.afterRoute=await memoSnapshot();
      const inspectMemo=()=>browser.evaluate(`(()=>{const q=s=>document.querySelector(s),main=q('.app>.main'),tabs=q('.memo-section-tabs'),tr=tabs.getBoundingClientRect(),mr=main.getBoundingClientRect(),buttons=[...tabs.querySelectorAll('button')].sort((a,b)=>{const ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();return Math.abs(ar.top-br.top)>4?ar.top-br.top:ar.left-br.left}),panel=q('.memo-library-panel'),editor=q('.memo-editor-panel');return {tabs:buttons.map(b=>({id:b.id,active:b.classList.contains('active'),fits:b.getBoundingClientRect().left>=tr.left-1&&b.getBoundingClientRect().right<=Math.min(tr.right,mr.right,innerWidth)+1,height:b.getBoundingClientRect().height})),overflow:Math.max(0,main.scrollWidth-main.clientWidth),listHeight:panel.getBoundingClientRect().height,editorHeight:editor.getBoundingClientRect().height}})()`);
      geom.memoLayout={empty:await inspectMemo(),views:[]};
      geom.memoLayout.toolbar=await browser.evaluate(`(()=>{const q=s=>document.querySelector(s),row=q('.memo-toolbar>.row').getBoundingClientRect(),add=q('#newMemoBtn').getBoundingClientRect(),search=q('#memoSearch').getBoundingClientRect();return {onlyActions:q('.memo-toolbar').children.length===1,neutralEmpty:q('#memoEmptyState').textContent.trim()==='수첩을 선택하거나 새 수첩을 만들어 주세요.',emptyText:q('#memoEmptyState').textContent.trim(),addWidth:add.width,searchWidth:search.width,rowWidth:row.width,addHeight:add.height}})()`);
@@ -503,6 +547,8 @@ try{
   }
   assert(geom.memoLayout.empty.listHeight<360&&geom.memoLayout.empty.editorHeight<360,'Empty notebook panels must not reserve an editor-sized area');
   if(viewport[0]<=680)assert(geom.archiveLabels?.length>0&&geom.archiveLabels.every(n=>n.wrap==='normal'&&n.fullyVisible),'Mobile character names must remain readable '+JSON.stringify(geom.archiveLabels));
+  console.log('MEMO_SOURCE_TRACE '+JSON.stringify(geom.memoSourceTrace));
+  assert(geom.achievementDetail?.visible&&geom.achievementDetail.width===120&&geom.achievementDetail.height===180&&geom.achievementDetail.reset,'Achievement detail image contract '+JSON.stringify(geom.achievementDetail));
   assert(geom.memoLayout.toolbar.onlyActions&&geom.memoLayout.toolbar.neutralEmpty,'Notebook duplicate explanatory heading or direction-specific empty guidance '+JSON.stringify(geom.memoLayout.toolbar));
   if(viewport[0]<=460){const t=geom.memoLayout.toolbar;assert(Math.abs(t.addWidth-t.rowWidth)<=1&&Math.abs(t.searchWidth-t.rowWidth)<=1&&t.addHeight>=44,'Notebook mobile primary action must fill its row '+JSON.stringify(t))}
   writeFileSync(path.join(captureDir,'geometry-'+viewport[0]+'.json'),JSON.stringify({viewport,geom,scene,requests:summary(calls)},null,2));
