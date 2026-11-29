@@ -3730,6 +3730,8 @@ body.sidebar-pinned .sidebar:not(.mws-sidebar-expanded-v2) .nav-label{
 /* Keep notebook first and favorites second even if later UI layers restyle these tabs. */
 #memoLibraryTab{order:0!important}
 #memoFavoritesTab{order:1!important}
+#memoPatchTabV176{order:2!important}
+#memoSuggestionTabV176{order:3!important}
 .memo-tab-count{
   display:inline-flex;
   align-items:center;

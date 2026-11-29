@@ -439,14 +439,29 @@ try{
   // independent route audit separately, using only the local fixture server.
   const extraBefore=calls.length,extraRoutes=['contacts','friendFinder','contentApplications','posts','achievements','careerTimeline','mawangArchive','memos','bsandong','operationM','wardogs','gameLadder','gameMultiDraw','gameMajoku','gameRps','gamePachinko','gameF1Racing','legacy','contentPlanner','toolTier','toolMatrix','toolRelations','settings'];
   geom.workspaceRoutes=[];
+  // Tool pages are lazy-mounted by their menu handlers, not by setTab alone.
+  // Use the real registered action and require the actual tool body to render.
+  const toolReady={toolTier:'.mws-tier-list',toolMatrix:'#mwsMatrixBoard',toolRelations:'#mwsRelationBoard'};
   for(const id of extraRoutes){
    try{
-    await nav([id]);
+    if(id==='contentPlanner'||Object.hasOwn(toolReady,id)){
+     await until(()=>browser.evaluate(id==='contentPlanner'?"typeof window.mwsOpenDrawingBoardV1==='function'":"typeof window.mwsCleanToolsActivate==='function'"),'Tool action installed '+id);
+     await browser.evaluate("document.querySelector('.nav button[data-tab='+ "+JSON.stringify(JSON.stringify(id))+" +']').click()");
+     if(id==='contentPlanner'){
+      await until(()=>browser.evaluate("(()=>{const f=document.getElementById('mwsContentPlannerFrame');return document.getElementById('contentPlanner')?.classList.contains('active')&&f?.dataset.mwsLoaded==='1'&&f.contentDocument?.readyState==='complete'&&f.contentDocument.URL.includes('content-planner.html')&&!!f.contentDocument.querySelector('canvas')})()"),'Drawing board document and canvas ready');
+     }else{
+      await until(()=>browser.evaluate("(()=>{const root=document.getElementById("+JSON.stringify(id)+"),body=root?.querySelector("+JSON.stringify(toolReady[id])+");return root?.classList.contains('active')&&!!body&&body.getBoundingClientRect().width>0})()"),'Rendered tool body '+id);
+     }
+    }else await nav([id]);
+    if(id==='wardogs'){
+     await capture('wardogs-entry');
+     await until(()=>browser.evaluate("document.getElementById('wardogsEntryV118')?.hidden===true"),'Wardogs intro finished');
+    }
     await capture('workspace-'+id);
     const state=await browser.evaluate(`(()=>{const s=document.querySelector('.section.active'),r=s.getBoundingClientRect(),main=document.querySelector('.app>.main');return {id:s.id,width:r.width,height:r.height,documentOverflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),mainOverflow:Math.max(0,main.scrollWidth-main.clientWidth),title:document.getElementById('pageTitle').textContent}})()`);
     geom.workspaceRoutes.push({route:id,...state});
     if(id==='memos'){
-     const inspectMemo=()=>browser.evaluate(`(()=>{const q=s=>document.querySelector(s),main=q('.app>.main'),tabs=q('.memo-section-tabs'),tr=tabs.getBoundingClientRect(),mr=main.getBoundingClientRect(),buttons=[...tabs.querySelectorAll('button')],panel=q('.memo-library-panel'),editor=q('.memo-editor-panel');return {tabs:buttons.map(b=>({id:b.id,active:b.classList.contains('active'),fits:b.getBoundingClientRect().left>=tr.left-1&&b.getBoundingClientRect().right<=Math.min(tr.right,mr.right,innerWidth)+1,height:b.getBoundingClientRect().height})),overflow:Math.max(0,main.scrollWidth-main.clientWidth),listHeight:panel.getBoundingClientRect().height,editorHeight:editor.getBoundingClientRect().height}})()`);
+     const inspectMemo=()=>browser.evaluate(`(()=>{const q=s=>document.querySelector(s),main=q('.app>.main'),tabs=q('.memo-section-tabs'),tr=tabs.getBoundingClientRect(),mr=main.getBoundingClientRect(),buttons=[...tabs.querySelectorAll('button')].sort((a,b)=>{const ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();return Math.abs(ar.top-br.top)>4?ar.top-br.top:ar.left-br.left}),panel=q('.memo-library-panel'),editor=q('.memo-editor-panel');return {tabs:buttons.map(b=>({id:b.id,active:b.classList.contains('active'),fits:b.getBoundingClientRect().left>=tr.left-1&&b.getBoundingClientRect().right<=Math.min(tr.right,mr.right,innerWidth)+1,height:b.getBoundingClientRect().height})),overflow:Math.max(0,main.scrollWidth-main.clientWidth),listHeight:panel.getBoundingClientRect().height,editorHeight:editor.getBoundingClientRect().height}})()`);
      geom.memoLayout={empty:await inspectMemo(),views:[]};
      for(const tab of ['memoPatchTabV176','memoSuggestionTabV176','memoFavoritesTab','memoLibraryTab']){
       await browser.evaluate("document.getElementById("+JSON.stringify(tab)+").click()");
@@ -478,6 +493,7 @@ try{
   assert(geom.memoLayout?.empty?.tabs.length===4&&geom.memoLayout.views.length===4,'All notebook tabs must be captured');
   for(const state of [geom.memoLayout.empty,...geom.memoLayout.views]){
    assert(state.overflow<=1&&state.tabs.every(t=>t.fits),'Notebook tabs or body overflow '+JSON.stringify(state));
+   assert.deepEqual(state.tabs.map(t=>t.id),['memoLibraryTab','memoFavoritesTab','memoPatchTabV176','memoSuggestionTabV176'],'Visual notebook order');
    if(viewport[0]<=460)assert(state.tabs.every(t=>t.height>=44),'Notebook mobile hit targets '+JSON.stringify(state));
    if(state.tab)assert(state.tabs.some(t=>t.id===state.tab&&t.active),'Notebook tab failed to activate '+JSON.stringify(state));
   }
