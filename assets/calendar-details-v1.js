@@ -35,13 +35,14 @@
         y=below>=h+gap?rect.bottom+gap:above>=h+gap?rect.top-h-gap:(vh-h)/2;
       }
     }
-    drawer.style.left=clamp(x,pad,vw-w-pad)+'px';
-    drawer.style.top=clamp(y,pad,vh-h-pad)+'px';
+    const left=clamp(x,pad,vw-w-pad)+'px',top=clamp(y,pad,vh-h-pad)+'px';
+    if(drawer.style.left!==left)drawer.style.left=left;
+    if(drawer.style.top!==top)drawer.style.top=top;
   }
   function queuePlace(event){
     if(!current||(event?.target instanceof Node&&drawer.contains(event.target)))return;
-    cancelAnimationFrame(positionFrame);
-    positionFrame=requestAnimationFrame(place);
+    if(positionFrame)return;
+    positionFrame=requestAnimationFrame(()=>{positionFrame=0;place()});
   }
   function playMotion(open,from,finish){
     const generation=++motionGeneration;
@@ -161,7 +162,7 @@
 
   function initMonthViewport(){
     const grid=$('calendarGrid');if(!grid)return;
-    let frame;
+    let frame=0;
     function updateViewport(){
       if(!grid.getClientRects().length||innerWidth<901)return;
       const rows=Math.max(1,Math.ceil(grid.querySelectorAll('.day[data-date]').length/7));
@@ -195,7 +196,7 @@
         }
       }
     }
-    function fit(){cancelAnimationFrame(frame);frame=requestAnimationFrame(updateViewport)}
+    function fit(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;updateViewport()})}
     new MutationObserver(fit).observe(grid,{childList:true});
     if(typeof ResizeObserver==='function'){
       const observer=new ResizeObserver(fit);observer.observe(grid);

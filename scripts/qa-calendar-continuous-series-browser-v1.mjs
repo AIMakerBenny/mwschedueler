@@ -24,9 +24,12 @@ const events=['05','06','07','08','09','10','11','12'].map(day=>({
 events.push(...['2026-11-26','2026-12-03','2026-12-04','2026-12-05'].map(date=>({title:'오퍼 M - 드래프트',contentGroupId:'draft',date,restDay:false})));
 const script=`
 const events=${JSON.stringify(events)};
+let dateReads=0;
+for(const event of events){const date=event.date;Object.defineProperty(event,'date',{enumerable:true,get(){dateReads++;return date}})}
 window.mwsCalendarContinuousSeriesV1.render(
   document.getElementById('calendarGrid'),events,[{id:'wow',name:'와우 포에버',color:'#0f8c95'},{id:'draft',name:'오퍼 M - 드래프트',color:'#d97706'}]
 );
+const singleGroupPass=dateReads===events.length;
 const grid=document.getElementById('calendarGrid');
 const bars=[...grid.querySelectorAll('.calendar-continuous-ribbon-v1')];
 const cells=[...grid.querySelectorAll('.day')];
@@ -69,7 +72,7 @@ const cleared=!grid.querySelector('.mws-ui-group-highlight');
 const context=window.mwsCalendarContinuousSeriesV1.contextFor(grid,events[0]);
 const interaction=pointerLinked&&pointerCleared&&keyboardLinked&&switched&&cleared&&before===JSON.stringify(dims())&&context?.totalDays===8;
 return {
-  ok:ok&&interaction,caps,flat,interaction,pointerLinked,pointerCleared,keyboardLinked,switched,cleared,bars:bars.length,
+  ok:ok&&interaction&&singleGroupPass,singleGroupPass,caps,flat,interaction,pointerLinked,pointerCleared,keyboardLinked,switched,cleared,bars:bars.length,
   groups:bars.map(b=>b.dataset.groupId),
   leftDiff:r1.left-(c1.left+7),rightDiff:r1.right-(c7.right-7),
   nextLeftDiff:r2.left-(c8.left+7),nextRightDiff:r2.right-(c12.right-7),

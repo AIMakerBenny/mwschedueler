@@ -32,10 +32,10 @@
     for(const e of Array.isArray(events)?events:[]){
       const id=String(e?.contentGroupId||'');
       if(!id||!available.has(id)||e.restDay)continue;
-      const day=utcDay(e.date);
+      const date=e.date,day=utcDay(date);
       if(day===null)continue;
       if(!groupDates.has(id))groupDates.set(id,new Map());
-      groupDates.get(id).set(e.date,day);
+      groupDates.get(id).set(date,day);
     }
     const result=[];
     for(const [id,dates] of groupDates){
@@ -60,7 +60,9 @@
     return result.sort((a,b)=>a.start.localeCompare(b.start)||a.key.localeCompare(b.key));
   }
   function weekSegments(events,groups,cellDates,isCurrentMonth=()=>true){
-    const all=streaks(events,groups);
+    return segmentWeeks(streaks(events,groups),cellDates,isCurrentMonth);
+  }
+  function segmentWeeks(all,cellDates,isCurrentMonth=()=>true){
     const positions=new Map(cellDates.map((date,i)=>[date,i]).filter(([date,i])=>date&&isCurrentMonth(i)));
     const weeks=Array.from({length:Math.ceil(cellDates.length/7)},()=>[]);
     for(const streak of all){
@@ -160,7 +162,8 @@
     const dates=cells.map(el=>el.dataset.date);
     // All visible cells contain real event cards, including adjacent-month days.
     // The ribbon must use the same visible date range as those cards.
-    const weeks=weekSegments(events,groups,dates);
+    const all=streaks(events,groups);
+    const weeks=segmentWeeks(all,dates);
     if(!weeks.some(items=>items.length)){bindInteractions(grid,[]);return;}
     grid.classList.add('calendar-has-continuous-series-v1');
     const layer=document.createElement('div');
@@ -197,26 +200,37 @@
     function position(){
       // Read all geometry first so writing one ribbon cannot invalidate
       // the layout used by the next ribbon in the same resize frame.
-      const layout=[];
+      const layout=[],geometry=new Map();
+      const measure=cell=>{
+        if(!cell)return null;
+        if(!geometry.has(cell)){
+          const spacer=cell.querySelector('.calendar-continuous-spacer-v1');
+          geometry.set(cell,{left:cell.offsetLeft,width:cell.offsetWidth,top:cell.offsetTop,spacerTop:spacer?.offsetTop});
+        }
+        return geometry.get(cell);
+      };
       for(let week=0;week<weeks.length;week++){
         for(const item of weeks[week]){
-          const first=cells[week*7+item.startCol],last=cells[week*7+item.endCol];
-          const spacer=first?.querySelector('.calendar-continuous-spacer-v1');
-          if(!first||!last||!spacer)continue;
-          const left=first.offsetLeft+7;
-          const right=last.offsetLeft+last.offsetWidth-7;
-          const top=first.offsetTop+spacer.offsetTop+item.lane*(BAND_HEIGHT+BAND_GAP)+1;
-          layout.push({element:item.element,left,top,width:Math.max(0,right-left)});
+          const first=measure(cells[week*7+item.startCol]),last=measure(cells[week*7+item.endCol]);
+          if(!first||!last||first.spacerTop===undefined)continue;
+          const left=first.left+7;
+          const right=last.left+last.width-7;
+          const top=first.top+first.spacerTop+item.lane*(BAND_HEIGHT+BAND_GAP)+1;
+          const width=Math.max(0,right-left);
+          const previous=item.position;
+          if(!previous||previous.left!==left||previous.top!==top||previous.width!==width)layout.push({item,left,top,width});
         }
       }
-      for(const {element,left,top,width} of layout){
-        element.style.left=left+'px';
-        element.style.top=top+'px';
-        element.style.width=width+'px';
+      for(const {item,left,top,width} of layout){
+        const previous=item.position,element=item.element;
+        if(!previous||previous.left!==left)element.style.left=left+'px';
+        if(!previous||previous.top!==top)element.style.top=top+'px';
+        if(!previous||previous.width!==width)element.style.width=width+'px';
+        item.position={left,top,width};
       }
     }
     position();
-    bindInteractions(grid,streaks(events,groups));
+    bindInteractions(grid,all);
     if(typeof ResizeObserver==='function'){
       observer=new ResizeObserver(()=>{
         if(frame)return;
