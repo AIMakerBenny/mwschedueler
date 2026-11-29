@@ -78,6 +78,31 @@ try{
     }
     console.log('UI_INTERACTIONS_VIEWPORT_OK',w,h,JSON.stringify({mobile,grid:before.grid,card:before.card}));
   }
+  // Profile the anchored detail panel using the real Web Animations controller.
+  // Keep the calendar grid fixed and make close/reopen races part of the test.
+  for(const [w,h,mobile] of [[1366,768,false],[1920,1080,false],[2560,1440,false],[390,844,true]]){
+    await browser.navigate(pathToFileURL(file).href+'?detail-motion='+w,w,h,mobile);
+    await pause(150);
+    await browser.startRenderTrace();
+    let detailMotion,detailTrace;
+    try{
+      detailMotion=await browser.evaluate(`(async()=>{
+        const q=s=>document.querySelector(s),card=q('[data-evid="qa-5-0"]'),panel=q('#calendarEventDetailsV1'),grid=q('#calendarGrid'),bounds=()=>[grid.offsetLeft,grid.offsetTop,grid.offsetWidth,grid.offsetHeight],before=JSON.stringify(bounds());
+        const sample=async duration=>{const frames=[],end=performance.now()+duration;let last=performance.now();while(performance.now()<end){const t=await new Promise(requestAnimationFrame),s=getComputedStyle(panel);frames.push({ms:t-last,opacity:Number(s.opacity),hidden:panel.hidden,translate:s.translate,left:panel.style.left,top:panel.style.top});last=t}return frames};
+        const summary=frames=>({count:frames.length,intermediate:frames.filter(f=>!f.hidden&&f.opacity>.001&&f.opacity<.999).length,maxFrameMs:Math.max(...frames.map(f=>f.ms)),over33ms:frames.filter(f=>f.ms>33.4).length,anchors:new Set(frames.filter(f=>!f.hidden).map(f=>f.left+','+f.top)).size});
+        card.click();const opening=await sample(320),open=window.mwsCalendarDetailsV1.isOpen()&&!panel.hidden&&!panel.inert&&getComputedStyle(panel).opacity==='1';
+        window.mwsCalendarDetailsV1.close();const inertOnClose=panel.inert&&panel.getAttribute('aria-hidden')==='true';const closing=await sample(220),closed=panel.hidden&&panel.inert&&!window.mwsCalendarDetailsV1.isOpen();
+        card.click();await sample(60);window.mwsCalendarDetailsV1.close();await sample(40);card.click();await sample(320);
+        const reopened=window.mwsCalendarDetailsV1.isOpen()&&!panel.hidden&&!panel.inert&&getComputedStyle(panel).opacity==='1';
+        window.mwsCalendarDetailsV1.close();await sample(220);
+        return {opening:summary(opening),closing:summary(closing),open,closed,inertOnClose,reopened,gridStable:before===JSON.stringify(bounds())};
+      })()`);
+    }finally{detailTrace=await browser.stopRenderTrace()}
+    assert(!detailTrace.dataLoss,'Detail motion trace lost events');
+    assert(detailMotion.open&&detailMotion.closed&&detailMotion.inertOnClose&&detailMotion.reopened&&detailMotion.gridStable,'Detail motion state regression '+JSON.stringify(detailMotion));
+    assert(detailMotion.opening.intermediate>0&&detailMotion.closing.intermediate>0,'Detail panel snapped to endpoint '+JSON.stringify(detailMotion));
+    console.log('CALENDAR_DETAIL_MOTION_PROFILE',JSON.stringify({w,h,mobile,detailMotion,detailTrace}));
+  }
   // Exercise actual common control rules in isolation from specialized views.
   // This local fixture never uses user data or a Worker.
   const controlsFile=path.join(dir,'controls.html');
