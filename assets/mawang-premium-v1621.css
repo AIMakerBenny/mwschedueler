@@ -242,12 +242,21 @@ body.mws-premium .sidebar-build-version-v53{
 body.mws-premium .main{
   position:relative;
   min-width:0;
-  border:0;
-  border-radius:0;
+  border:1px solid var(--mws-p-edge);
+  border-radius:24px;
   padding:24px 26px 44px !important;
-  background:var(--bg) !important;
-  box-shadow:none;
+  background:
+    linear-gradient(145deg,color-mix(in srgb,var(--bg) 91%,rgba(255,255,255,.025)),color-mix(in srgb,var(--bg) 98%,#020307)) !important;
+  box-shadow:var(--mws-p-shadow),inset 0 1px 0 rgba(255,255,255,.035);
   overflow:hidden;
+}
+body.mws-premium .main::before{
+  content:"";
+  position:absolute;
+  inset:0 0 auto 0;
+  height:180px;
+  pointer-events:none;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 4%,transparent),transparent);
 }
 body.mws-premium .main>.topbar,
 body.mws-premium .main>.section{position:relative;z-index:1}
