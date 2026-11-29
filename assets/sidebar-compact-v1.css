@@ -84,29 +84,33 @@ html[data-mws-motion=reduced] body:not(.sidebar-pinned) .app>.sidebar,html[data-
    boundaries, label visibility, group state, and scrolling. */
 @media(min-width:761px){
   html body.mws-premium:not([data-resolution=mobile]):not([data-device-mode=mobile]):not(:has(:is(#gameF1Racing,#operationM,#wardogs).active)) .app>.sidebar{
-    --mws-rail-edge:var(--mws-material-edge);
-    --mws-rail-face:color-mix(in srgb,var(--sidebar) 93%,var(--text));
-    --mws-rail-glint:var(--mws-material-light);
-    background:linear-gradient(156deg,var(--mws-rail-face),var(--sidebar) 34%,color-mix(in srgb,var(--sidebar) 80%,var(--bg)))!important;
-    border-color:var(--mws-rail-edge)!important;
-    box-shadow:inset 0 1px var(--mws-rail-glint),inset -1px 0 #0002,5px 0 18px #0002!important;
+    --mws-rail-face:var(--cal-workspace-surface,var(--sidebar));
+    --mws-rail-edge:var(--cal-line,var(--mws-clean-line));
+    background:var(--mws-rail-face)!important;
+    border-color:transparent!important;
+    border-inline-end:1px solid var(--mws-rail-edge)!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+    backdrop-filter:none!important;
+    -webkit-backdrop-filter:none!important;
   }
   html body.mws-premium:not([data-resolution=mobile]):not([data-device-mode=mobile]):not(:has(:is(#gameF1Racing,#operationM,#wardogs).active)) .app>.sidebar.mws-sidebar-expanded-v2{
-    box-shadow:inset 0 1px var(--mws-rail-glint),inset -1px 0 #0002,8px 0 28px #0005!important;
+    box-shadow:none!important;
   }
   html body.mws-premium:not([data-resolution=mobile]):not([data-device-mode=mobile]):not(:has(:is(#gameF1Racing,#operationM,#wardogs).active)) .app>.sidebar .logo{
     color:var(--text)!important;
-    text-shadow:0 2px 7px #0004!important;
+    text-shadow:none!important;
   }
   html body.mws-premium:not([data-resolution=mobile]):not([data-device-mode=mobile]):not(:has(:is(#gameF1Racing,#operationM,#wardogs).active)) .app>.sidebar .sidebar-head{
-    box-shadow:inset 0 -1px color-mix(in srgb,var(--border) 75%,transparent);
+    box-shadow:none;
   }
   html body.mws-premium:not([data-resolution=mobile]):not([data-device-mode=mobile]):not(:has(:is(#gameF1Racing,#operationM,#wardogs).active)) .app>.sidebar .nav .nav-scroll>button[data-tab]:not(.active){
     box-shadow:none!important;
   }
   html body.mws-premium:not([data-resolution=mobile]):not([data-device-mode=mobile]):not(:has(:is(#gameF1Racing,#operationM,#wardogs).active)) .app>.sidebar .nav .nav-scroll>button[data-tab].active{
-    background:var(--mws-material-selected)!important;
-    box-shadow:inset 2px 0 var(--accent),inset 0 1px var(--mws-rail-glint),inset 0 0 0 1px color-mix(in srgb,var(--accent) 26%,transparent),0 2px 4px #0002!important;
+    background:color-mix(in srgb,var(--accent) 13%,var(--mws-rail-face))!important;
+    border-color:transparent!important;
+    box-shadow:none!important;
   }
   html body.mws-premium:not([data-resolution=mobile]):not([data-device-mode=mobile]):not(:has(:is(#gameF1Racing,#operationM,#wardogs).active)) .app>.sidebar .nav .nav-scroll>button[data-tab].active>.nav-icon{
     color:color-mix(in srgb,var(--accent) 75%,var(--text))!important;
@@ -116,18 +120,18 @@ html[data-mws-motion=reduced] body:not(.sidebar-pinned) .app>.sidebar,html[data-
   }
   @media(hover:hover) and (pointer:fine){
     html body.mws-premium:not([data-resolution=mobile]):not([data-device-mode=mobile]):not(:has(:is(#gameF1Racing,#operationM,#wardogs).active)) .app>.sidebar .nav .nav-scroll>button[data-tab]:not(.active):not(:disabled):hover{
-      background:linear-gradient(155deg,color-mix(in srgb,var(--accent) 9%,var(--mws-rail-face)),var(--sidebar))!important;
-      box-shadow:inset 0 1px var(--mws-rail-glint),inset 0 0 0 1px var(--mws-rail-edge)!important;
+      background:color-mix(in srgb,var(--text) 7%,var(--mws-rail-face))!important;
+      box-shadow:none!important;
       color:var(--text)!important;
     }
   }
 }
 
-/* Pass I: group dividers are real controls. Paint their existing bounds;
+/* Navigation group dividers are real controls. Paint their existing bounds;
    do not change the rail's width, pointer boundary or transition gate. */
 @media(min-width:761px){
  html body.mws-premium:not([data-resolution=mobile]):not([data-device-mode=mobile]):has(#calendar.section.active) .app>.sidebar .nav-game-divider[data-mws-nav-group]{
-   border-radius:6px;color:var(--muted);box-shadow:inset 0 -1px var(--mws-material-edge);
+   border-radius:6px;color:var(--muted);box-shadow:none;
  }
  html body.mws-premium:not([data-resolution=mobile]):not([data-device-mode=mobile]):has(#calendar.section.active) .app>.sidebar .nav-game-divider[data-mws-nav-group]:focus-visible{
    outline:2px solid var(--accent);outline-offset:-2px;
@@ -138,7 +142,8 @@ html[data-mws-motion=reduced] body:not(.sidebar-pinned) .app>.sidebar,html[data-
   }
  }
  html body.mws-premium:not([data-resolution=mobile]):not([data-device-mode=mobile]):has(#calendar.section.active) .app>.sidebar .nav .nav-scroll>button[data-tab]:not(:disabled):active{
-   box-shadow:inset 0 2px 5px #0005,inset 2px 0 var(--accent)!important;
+   background:color-mix(in srgb,var(--text) 11%,var(--mws-rail-face,var(--sidebar)))!important;
+   box-shadow:none!important;
  }
 }
 
@@ -157,7 +162,7 @@ html[data-mws-motion=reduced] body:not(.sidebar-pinned) .app>.sidebar,html[data-
   html body.mws-premium:not([data-resolution=mobile]):not([data-device-mode=mobile]):has(#calendar.section.active) .app>.sidebar .logo-full::before,
   html body.mws-premium:not([data-resolution=mobile]):not([data-device-mode=mobile]):has(#calendar.section.active) .app>.sidebar .logo-mini::before{
     content:"";display:block;flex:0 0 22px;width:22px;height:24px;
-    background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 35%,var(--text)),var(--accent));
+    background:var(--accent);
     mask:var(--mws-brand-mark) center/contain no-repeat;
     -webkit-mask:var(--mws-brand-mark) center/contain no-repeat;pointer-events:none;
   }
@@ -168,47 +173,17 @@ html[data-mws-motion=reduced] body:not(.sidebar-pinned) .app>.sidebar,html[data-
     font-size:10px!important;letter-spacing:.025em!important;color:var(--muted)!important;
   }
   html body.mws-premium:not([data-resolution=mobile]):not([data-device-mode=mobile]):has(#calendar.section.active) .app>.sidebar .sidebar-pin{
-    border-radius:8px!important;background:var(--mws-material-well)!important;
-    box-shadow:inset 0 1px var(--mws-material-light)!important;
+    border-radius:6px!important;background:transparent!important;
+    border-color:transparent!important;box-shadow:none!important;
   }
   html body.mws-premium.sidebar-pinned:not([data-resolution=mobile]):not([data-device-mode=mobile]):has(#calendar.section.active) .app>.sidebar .sidebar-pin{
-    border-color:color-mix(in srgb,var(--accent) 35%,var(--border))!important;
+    color:var(--accent)!important;border-color:transparent!important;
   }
   html body.mws-premium:not([data-resolution=mobile]):not([data-device-mode=mobile]):has(#calendar.section.active) .app>.sidebar .sidebar-pin:focus-visible{
     outline:2px solid var(--accent)!important;outline-offset:-2px!important;
   }
 }
 
-/* Pass T: calendar rail shares the stage 19 satin housing. Preserve rail
-   geometry, group hit targets, icon anchoring and theme-specific layouts. */
-@media(min-width:901px){
- html body.mws-premium[data-theme=neon]:not([data-resolution=mobile]):not([data-device-mode=mobile]):has(#calendar.section.active) .app>.sidebar{
-   background:var(--mws-calendar-metal)!important;
-   border-color:var(--mws-calendar-rim)!important;
-   box-shadow:inset 0 1px var(--mws-calendar-rim-light),inset -1px 0 var(--mws-calendar-rim-dark),5px 0 15px #0004!important;
- }
- html body.mws-premium[data-theme=neon]:not([data-resolution=mobile]):not([data-device-mode=mobile]):has(#calendar.section.active) .app>.sidebar .nav .nav-scroll>button[data-tab]{
-   transition:none!important;
- }
- html body.mws-premium[data-theme=neon]:not(.sidebar-pinned):not([data-resolution=mobile]):not([data-device-mode=mobile]):has(#calendar.section.active) .app>.sidebar:is(.mws-sidebar-expanded-v2,:not(.mws-sidebar-expanded-v2)) .nav .nav-scroll>button[data-tab]{
-   transition:width .18s cubic-bezier(.22,.72,.28,1)!important;
- }
- html body.mws-premium[data-theme=neon]:not([data-resolution=mobile]):not([data-device-mode=mobile]):has(#calendar.section.active) .app>.sidebar .nav .nav-scroll>button[data-tab].active{
-   background:var(--mws-calendar-metal-selected)!important;
-   box-shadow:inset 2px 0 var(--accent),inset 0 1px #d0c6f64d,inset 0 -1px #10121e,0 3px 6px #0005!important;
-   color:var(--text)!important;
- }
- html body.mws-premium[data-theme=neon]:not([data-resolution=mobile]):not([data-device-mode=mobile]):has(#calendar.section.active) .app>.sidebar .nav .nav-scroll>button[data-tab]>.nav-icon{
-   transition:none!important;
- }
- @media(hover:hover) and (pointer:fine){
-  html body.mws-premium[data-theme=neon]:not([data-resolution=mobile]):not([data-device-mode=mobile]):has(#calendar.section.active) .app>.sidebar .nav .nav-scroll>button[data-tab]:not(.active):not(:disabled):hover{
-    background:linear-gradient(155deg,#424f61,#283341 65%,#202938)!important;
-    box-shadow:inset 0 1px #c8d9eb45,inset 0 -1px #090d17,0 2px 4px #0003!important;
-    color:var(--text)!important;
-  }
- }
-}
 html[data-mws-motion=reduced] body.mws-premium:has(#calendar.section.active) .app>.sidebar .nav .nav-scroll>button[data-tab]{transition:none!important}
 @media(prefers-reduced-motion:reduce){
  html body.mws-premium:has(#calendar.section.active) .app>.sidebar .nav .nav-scroll>button[data-tab]{transition:none!important}

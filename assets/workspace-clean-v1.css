@@ -1,17 +1,17 @@
 /* MWS workspace clean v1. Presentation only, using the selected theme palette.
    Preserve monthly slot geometry, sidebar rail widths and specialized F1 UI. */
-/* Pass I: shared material contract. Theme palette remains the sole color
-   source. Upper-left light, distinct raised / recessed / selected surfaces.
-   Components retain their own layout, interaction and animation owners. */
+/* Shared matte surface contract: theme palette remains authoritative.
+   Reserve elevation for floating or raised components, not fixed navigation.
+   Components retain their layout, interaction and animation owners. */
 body.mws-premium{
-  --mws-material-edge:color-mix(in srgb,var(--text) 15%,var(--border));
-  --mws-material-light:color-mix(in srgb,var(--text) 15%,transparent);
-  --mws-material-face:color-mix(in srgb,var(--panel) 93%,var(--text));
+  --mws-material-edge:color-mix(in srgb,var(--text) 9%,transparent);
+  --mws-material-light:color-mix(in srgb,var(--text) 6%,transparent);
+  --mws-material-face:color-mix(in srgb,var(--panel) 96%,var(--text));
   --mws-material-well:color-mix(in srgb,var(--input) 88%,var(--bg));
-  --mws-material-raised:linear-gradient(155deg,var(--mws-material-face),var(--panel) 48%,color-mix(in srgb,var(--panel) 88%,var(--bg)));
-  --mws-material-selected:linear-gradient(155deg,color-mix(in srgb,var(--accent) 23%,var(--mws-material-face)),color-mix(in srgb,var(--accent) 8%,var(--panel)));
-  --mws-material-depth:inset 0 1px var(--mws-material-light),inset 0 -1px #0003,0 6px 18px #0004;
-  --mws-material-inset:inset 0 1px 5px #0004,inset 0 0 0 1px var(--mws-material-edge);
+  --mws-material-raised:var(--mws-material-face);
+  --mws-material-selected:color-mix(in srgb,var(--accent) 13%,var(--panel));
+  --mws-material-depth:0 3px 8px #0002,0 12px 28px #0003;
+  --mws-material-inset:0 0 0 1px var(--mws-material-edge);
 }
 body.mws-premium:not(:has(#gameF1Racing.active)){
   --mws-clean-line:color-mix(in srgb,var(--border) 68%,transparent);
@@ -22,12 +22,12 @@ body.mws-premium[data-background-custom=true]:not(:has(#gameF1Racing.active)){
   background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;
 }
 body.mws-premium:not(:has(#gameF1Racing.active)) .app>.main{
-  border-color:transparent!important;border-radius:10px!important;
+  border-color:transparent!important;border-radius:0!important;
   background:var(--bg)!important;box-shadow:none!important;
 }
 body.mws-premium:not(:has(#gameF1Racing.active)) .main::before{display:none}
 body.mws-premium:not(:has(#gameF1Racing.active)) .app>.sidebar{
-  border-color:var(--mws-clean-line)!important;border-radius:10px!important;
+  border-color:transparent!important;border-inline-end:1px solid var(--mws-clean-line)!important;border-radius:0!important;
   background:var(--sidebar)!important;box-shadow:none!important;
   backdrop-filter:none;-webkit-backdrop-filter:none;
 }
@@ -153,7 +153,7 @@ body.mws-premium[data-theme=neon] .mws-login-shell .mws-mode-card{background:var
 body.mws-premium[data-theme=neon] .mws-login-shell .mws-mode-card.active{background:color-mix(in srgb,var(--accent) 10%,var(--panel))!important;border-color:var(--accent)!important}
 body.mws-premium[data-theme=neon] .mws-login-input{background:var(--input)!important;border-color:var(--border)!important}
 body.mws-premium[data-theme=neon] .mws-login-submit{background:var(--accent)!important;box-shadow:none!important}
-body.mws-premium[data-theme=neon]:not(:has(#gameF1Racing.active)) .app>.sidebar{border-color:var(--border)!important;scrollbar-color:var(--panel2) transparent}
+body.mws-premium[data-theme=neon]:not(:has(#gameF1Racing.active)) .app>.sidebar{border-inline-end-color:var(--mws-clean-line)!important;scrollbar-color:var(--panel2) transparent}
 body.mws-premium[data-theme=neon]:not(:has(#gameF1Racing.active)) .sidebar .nav-scroll{scrollbar-color:var(--panel2) transparent}
 body.mws-premium[data-theme=neon]:not(:has(#gameF1Racing.active)) .sidebar :is(.nav-scroll,.nav)::-webkit-scrollbar-thumb{background:var(--panel2)!important}
 body.mws-premium[data-theme=neon]:not(:has(#gameF1Racing.active)) .sidebar .nav button.active{background:color-mix(in srgb,var(--accent) 12%,var(--panel))!important}
@@ -715,7 +715,7 @@ html body.mws-premium:has(#calendar.section.active) .app>.sidebar{
  border-inline-end:1px solid var(--cal-line)!important;border-radius:0!important;
 }
 html body.mws-premium:has(#calendar.section.active) .app>.main{
- border-radius:12px!important;
+ border-radius:0!important;
 }
 html body.mws-premium:has(#calendar.section.active) .main>.topbar{
  background:transparent!important;border-color:transparent!important;box-shadow:none!important;
