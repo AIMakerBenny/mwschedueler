@@ -433,6 +433,17 @@ try{
   // Intentional validation errors must not obscure the normal-state dashboard.
   await until(()=>browser.evaluate("getComputedStyle(document.getElementById('toast')).display==='none'"),'Prior test notification expired');
   await nav(['dashboard']);await capture('dashboard');
+  geom.dashboardScale=await browser.evaluate(`(()=>{const root=document.getElementById('dashboardOverviewMode'),track=root.querySelector('.dashboard-stats-track-v1'),date=root.querySelector('.dashboard-stats-date-v1'),range=document.getElementById('dashboardStatsRangeV1'),cards=[...root.querySelectorAll('.dashboard-kpi-grid-local>.card')];return {workspace:root.clientWidth,track:track.getBoundingClientRect().height,label:parseFloat(getComputedStyle(date).fontSize),metricMin:Math.min(...cards.map(c=>c.getBoundingClientRect().height)),columns:cards.length,overflow:Math.max(0,root.scrollWidth-root.clientWidth),selectAppearance:getComputedStyle(range).appearance,selectOptions:range.options.length}})()`);
+  const ds=geom.dashboardScale;
+  assert(ds.columns===6&&ds.overflow<=1&&ds.selectAppearance==='auto'&&ds.selectOptions===3,'Dashboard scale and native selection '+JSON.stringify(ds));
+  if(ds.workspace>=1500)assert(ds.track>=150&&ds.track<=261&&ds.label>=11&&ds.metricMin>=96,'High resolution dashboard scale '+JSON.stringify(ds));
+  else assert(Math.abs(ds.track-98)<=1,'Compact dashboard chart density '+JSON.stringify(ds));
+  const statsRangeOriginal=await browser.evaluate("(()=>{const range=document.getElementById('dashboardStatsRangeV1');range.focus();return range.value})()");
+  await browser.keyPress('Home');
+  await until(()=>browser.evaluate("document.getElementById('dashboardStatsRangeV1').value==='7'&&document.getElementById('dashboardStatsChartV1').children.length===7"),'Native dashboard select keyboard selection');
+  await capture('dashboard-range-keyboard');
+  await browser.evaluate("(()=>{const range=document.getElementById('dashboardStatsRangeV1');range.value="+JSON.stringify(statsRangeOriginal)+";range.dispatchEvent(new Event('change',{bubbles:true}));range.blur()})()");
+  await until(()=>browser.evaluate("document.getElementById('dashboardStatsChartV1').children.length==="+Number(statsRangeOriginal)),'Dashboard range restored');
   if(viewport[0]>=901){
    const brand=await browser.evaluate(`(()=>{const full=document.querySelector('.sidebar .logo-full'),mini=document.querySelector('.sidebar .logo-mini'),pin=document.getElementById('sidebarPinBtn'),f=full.getBoundingClientRect(),p=pin.getBoundingClientRect();return {mark:getComputedStyle(full,'::before').maskImage.includes('data:image/svg+xml'),miniMark:getComputedStyle(mini,'::before').maskImage.includes('data:image/svg+xml'),fits:full.scrollWidth<=full.clientWidth+1&&f.right<=p.left+1}})()`);
    assert(brand.mark&&brand.miniMark&&brand.fits,'Shared dashboard brand must not disappear or overlap '+JSON.stringify(brand));

@@ -32,6 +32,13 @@
 #eventModal .mws-event-editor-v6 .event-editor-tools-v6{
  background:color-mix(in srgb,var(--panel) 65%,var(--sidebar));border-inline-start:1px solid var(--border)!important;
 }
+/* Keep native select semantics and keyboard support; custom group pickers
+   own their own appearance. */
+#eventModal .mws-event-editor-v6 .field select:not([multiple],.calendar-group-underlying-select-v3){
+ appearance:auto;cursor:pointer;
+}
+#eventModal .mws-event-editor-v6 .field select option{background:var(--panel);color:var(--text)}
+#eventModal .mws-event-editor-v6 .field select:disabled{cursor:default;opacity:.6}
 #eventModal .mws-event-editor-v6 .event-memo-panel{
  display:block;min-width:0;min-height:0;padding:0!important;margin:0;border:0!important;border-radius:0;background:none;overflow:visible!important;
 }

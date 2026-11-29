@@ -384,7 +384,7 @@ body.mws-premium #dashboard #dashboardOverviewMode .dashboard-statistics-v1{
 #dashboard .dashboard-stats-totals-v1 strong{display:block;font-size:clamp(13px,1.4vw,20px);line-height:1.4;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:var(--text)}
 #dashboard .dashboard-stats-chart-wrap-v1{display:flex;align-items:stretch;gap:7px;min-width:0;padding:8px;background:var(--stats-track);border-radius:8px;box-shadow:inset 0 0 0 1px var(--stats-line)}
 #dashboard .dashboard-stats-axis-v1{flex:0 0 auto;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;color:var(--muted);font-size:10px;line-height:1.2;padding:0 0 20px;max-width:80px;overflow-wrap:anywhere}
-#dashboard .dashboard-stats-chart-v1{display:grid;grid-template-columns:repeat(var(--stats-days,30),minmax(22px,1fr));gap:3px;overflow-x:auto;min-width:0;flex:1;scrollbar-width:thin}
+#dashboard .dashboard-stats-chart-v1{display:grid;grid-template-columns:repeat(var(--stats-days,30),minmax(22px,1fr));gap:3px;overflow-x:auto;min-width:0;flex:1;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 45%,transparent) transparent}
 #dashboard .dashboard-stats-column-v1{display:flex;min-width:0;flex-direction:column;align-items:stretch;gap:4px;padding:0 0 2px!important;background:none!important;border:0!important;border-radius:4px!important;box-shadow:none!important;transform:none!important;scale:none!important}
 #dashboard .dashboard-stats-track-v1{height:98px;display:flex;align-items:flex-end;justify-content:center;position:relative;border-radius:4px;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),var(--stats-line) calc(25% - 1px),var(--stats-line) 25%);border-bottom:1px solid var(--stats-line)}
 #dashboard .dashboard-stats-bar-v1{width:68%;height:calc(var(--stats-bar-ratio,0) * 100%);min-height:1px;border-radius:3px 3px 0 0;background:var(--accent);box-shadow:none;transform-origin:bottom;animation:mwsStatsBarV1 220ms cubic-bezier(.2,.75,.25,1) both}
@@ -397,6 +397,25 @@ body.mws-premium #dashboard #dashboardOverviewMode .dashboard-statistics-v1{
 #dashboard .dashboard-stats-day-v1{min-height:1.5em;margin-top:9px;font-size:12px;color:var(--text);overflow-wrap:anywhere}
 #dashboard .dashboard-stats-note-v1{font-size:10px;color:var(--muted);line-height:1.5;margin-top:4px}
 @keyframes mwsStatsBarV1{from{transform:scaleY(.1);opacity:.6}to{transform:none;opacity:1}}
+/* Scale information, not empty cards, with the actual dashboard workspace.
+   Compact windows retain their existing density and chart height. */
+@container dashboard-overview (min-width:1500px){
+  #dashboard #dashboardOverviewMode .dashboard-kpi-grid-local>.card{min-height:clamp(96px,4.1cqw,148px)!important;padding:clamp(16px,.65cqw,24px)!important}
+  #dashboard #dashboardOverviewMode .dashboard-kpi-grid-local .kpi{font-size:clamp(13px,.48cqw,17px)}
+  #dashboard #dashboardOverviewMode .dashboard-kpi-grid-local .kpi strong{font-size:clamp(25px,1.05cqw,36px)}
+  #dashboard .dashboard-stats-track-v1{height:clamp(150px,7cqw,260px)}
+  #dashboard .dashboard-stats-bar-v1{max-width:58px}
+  #dashboard .dashboard-stats-date-v1{font-size:clamp(11px,.36cqw,13px);min-height:18px}
+  #dashboard .dashboard-stats-axis-v1{font-size:clamp(12px,.4cqw,14px);padding-bottom:26px}
+  #dashboard .dashboard-stats-totals-v1 span{font-size:13px}
+  #dashboard .dashboard-stats-totals-v1 strong{font-size:clamp(20px,.8cqw,29px)}
+  #dashboard .dashboard-stats-day-v1{font-size:14px}
+  #dashboard .dashboard-stats-note-v1{font-size:12px}
+}
+#dashboard #dashboardStatsRangeV1{appearance:auto;cursor:pointer;min-height:32px}
+#dashboard #dashboardStatsRangeV1 option{background:var(--panel);color:var(--text)}
+#dashboard #dashboardStatsRangeV1:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#dashboard #dashboardStatsRangeV1:disabled{cursor:default;opacity:.6}
 @container dashboard-overview (max-width:530px){#dashboard .dashboard-stats-totals-v1{grid-template-columns:repeat(2,minmax(0,1fr))}}
 html[data-mws-motion=reduced] #dashboard .dashboard-stats-bar-v1{animation:none}
 @media(prefers-reduced-motion:reduce){#dashboard .dashboard-stats-bar-v1{animation:none}}
