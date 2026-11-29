@@ -359,7 +359,7 @@ body.mws-premium .event-details-popover-v2 .event-details-section-v1 h3{font-siz
    overflow:hidden!important;outline:1px solid var(--mws-material-edge);outline-offset:-1px;
  }
  body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section #calendarGrid .mini-event[data-evid]>.mws-steam-slot-v111.linked img{
-   object-fit:contain!important;background:var(--mws-material-well);
+   object-fit:contain!important;background:var(--cal-well,var(--mws-material-well));
  }
  body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section #calendarGrid .mini-event[data-evid]>.mws-steam-slot-v111:focus-visible{
    outline:2px solid var(--text)!important;outline-offset:-2px;
@@ -507,22 +507,28 @@ body.mws-premium #eventModal .mws-event-editor-v6 .event-date-time-v7 :is(#evDat
   grid-row:1;width:100%;min-height:0;font-size:calc(12px * var(--ui-text-scale,1))!important;line-height:1.15!important;font-weight:700!important;
   white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
  }
+ /* Use spare vertical room only on lightly populated dates. Dense dates
+    keep their existing single-line rows and scrolling capacity. */
+ body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day[data-calendar-density=normal] .mini-event[data-evid]:not(.rest-event) .calendar-card-title-v2{
+  display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  white-space:normal!important;overflow-wrap:anywhere;word-break:keep-all;max-height:2.3em;
+ }
  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-start-v2{
-  grid-row:2;max-width:100%;color:color-mix(in srgb,var(--text) 72%,var(--panel))!important;margin:0!important;min-height:0;font-size:calc(10px * var(--ui-text-scale,1))!important;line-height:1.2!important;font-weight:500!important;
+  grid-row:2;max-width:100%;color:color-mix(in srgb,var(--text) 72%,var(--panel))!important;margin:0!important;min-height:0;font-size:calc(10px * var(--ui-text-scale,1))!important;line-height:1.2!important;font-weight:500!important;font-variant-numeric:tabular-nums;
  }
  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-game-reserved=true]:not(:has(.calendar-event-drag-handle-v4)){
   padding-left:35px!important;padding-right:5px!important;
  }
  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-game-reserved=true]>.mws-steam-slot-v111{
   position:absolute!important;inset:3px auto 3px 3px!important;width:27px!important;min-width:27px!important;height:auto!important;min-height:0!important;
-  transform:none!important;border-radius:5px!important;outline:none!important;box-shadow:none!important;
+  transform:none!important;border-radius:5px!important;outline:none!important;box-shadow:none!important;overflow:hidden!important;background:var(--cal-well)!important;
  }
  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:not([data-calendar-game-reserved=true])>.mws-steam-slot-v111{
   position:absolute!important;inset:50% 3px auto auto!important;width:24px!important;min-width:24px!important;height:24px!important;min-height:24px!important;transform:translateY(-50%)!important;
   background:transparent!important;box-shadow:none!important;border:0!important;font-size:12px!important;
  }
  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]>.calendar-vr-badge-v1{
-  inset:auto 30px 0px auto!important;width:17px;height:11px;transform:none;border-radius:3px;font-size:8px;border:0;
+  inset:auto 30px 0px auto!important;width:17px;height:11px;transform:none;border-radius:3px;font-size:8px;border:0;letter-spacing:.035em;background:color-mix(in srgb,var(--text) 10%,var(--cal-raised));color:var(--text);
  }
  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-game-reserved=true]>.calendar-vr-badge-v1{right:4px!important}
  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:not([data-calendar-game-reserved=true]) .calendar-start-v2{padding-right:0}
