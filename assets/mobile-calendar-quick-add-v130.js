@@ -97,19 +97,23 @@ function syncNavOffset(){
   const nav=document.querySelector('.mws-mobile-tabs');
   const rect=nav?.getBoundingClientRect?.();
   const height=rect&&rect.height>0?Math.ceil(rect.height):68;
-  bar.style.setProperty('--mws-mobile-nav-offset-v130',height+'px');
+  const offset=height+'px';
+  if(bar.style.getPropertyValue('--mws-mobile-nav-offset-v130')!==offset)bar.style.setProperty('--mws-mobile-nav-offset-v130',offset);
 }
 function sync(){
-  syncNavOffset();
   const mobileMonth=isMobileMonth();
   const show=mobileMonth&&!document.body.classList.contains('mws-mobile-day-detail-open-v130');
+  // Desktop and hidden mobile views do not need a bottom-nav geometry read.
+  // In particular, body class changes during desktop modal transitions must
+  // not force a synchronous layout just to measure an unused mobile bar.
+  if(show)syncNavOffset();
   if(mobileMonth){
     if(button.parentNode!==bar)bar.appendChild(button);
-    bar.hidden=!show;
-    bar.classList.toggle('is-visible',show);
+    if(bar.hidden===show)bar.hidden=!show;
+    if(bar.classList.contains('is-visible')!==show)bar.classList.toggle('is-visible',show);
   }else{
-    bar.classList.remove('is-visible');
-    bar.hidden=true;
+    if(bar.classList.contains('is-visible'))bar.classList.remove('is-visible');
+    if(!bar.hidden)bar.hidden=true;
     restoreButton();
   }
 }
