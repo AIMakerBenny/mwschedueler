@@ -898,8 +898,9 @@ body.mws-achievement-manager-open{overflow:hidden!important}
   .achievement-detail-info{max-height:none;overflow:visible;padding:0}
   .achievement-detail-info h2{font-size:25px;margin-right:42px}
   .achievement-detail-fields>div{padding:12px 0}
-  .achievement-detail-reset{min-height:44px}
-  .achievement-detail-close{width:44px;height:44px}
+  /* Keep a small physical margin above the 44px interaction minimum. */
+  .achievement-detail-reset{min-height:46px}
+  .achievement-detail-close{width:46px;height:46px}
 }
 @media(pointer:coarse){
   .achievement-detail-modal{

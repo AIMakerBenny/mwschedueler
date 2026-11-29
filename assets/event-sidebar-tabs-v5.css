@@ -98,11 +98,11 @@
 #eventModal .event-datetime-quick-grid-v177{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 #eventModal .participant-box{padding:10px!important;border:0!important;background:none!important;display:flex;flex-direction:column;gap:8px;border-radius:10px}
 #eventModal .participant-topline{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#eventModal .selected-people{min-height:0!important;margin:0!important;max-height:168px;overflow:auto;scrollbar-width:thin;align-content:start;gap:5px}
+#eventModal .selected-people{min-height:0!important;margin:0!important;max-height:168px;overflow:auto;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 45%,transparent) transparent;align-content:start;gap:5px}
 #eventModal .selected-people .muted.small:only-child{padding:3px 0}
 #eventModal .participant-search-wrap{width:100%;min-width:0}
 #eventModal .participant-search-wrap input{width:100%;padding-left:34px!important}
-#eventModal .participant-results{margin:0!important;min-height:0;max-height:208px;overflow:auto;scrollbar-width:thin;gap:5px}
+#eventModal .participant-results{margin:0!important;min-height:0;max-height:208px;overflow:auto;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 45%,transparent) transparent;gap:5px}
 #eventModal .person-result{min-width:0;gap:8px;min-height:42px}
 #eventModal .person-result>.row{min-width:0;flex-wrap:wrap}
 #eventModal .person-result>.row:first-child{flex:1}
