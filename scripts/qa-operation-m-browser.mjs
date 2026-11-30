@@ -347,7 +347,10 @@ for(const [w,h] of [[1366,768],[1726,892],[1715,894],[1920,1080],[2560,1440],[25
  const order=[],timings=[],fullCount=w===1726?20:5;
  for(let i=0;i<20;i++){
    const tier=['S','A','B','C','D'][i%5],last=i===19;
-   const observed=await b.evaluate(`(async()=>{
+   const profileRank=i===0&&[1920,2560,3440,3840].includes(w);
+   if(profileRank)await b.startRenderTrace();
+   let observed,rankTrace;
+   try{observed=await b.evaluate(`(async()=>{
      const tier=${JSON.stringify(tier)},last=${last},full=${i<fullCount},q=s=>document.querySelector(s),stage=q('.op-guided-stage'),card=q('[data-op-current]'),old=card?.dataset.opCurrent;
      if(!old||!q('.op-deck-phase-reveal')||stage!==window.qaStage||document.querySelectorAll('[data-op-current]').length!==1)throw Error('missing single open card');
      const before=window.mwsOperationM.motionReport().events.length,start=performance.now();
@@ -367,7 +370,8 @@ for(const [w,h] of [[1366,768],[1726,892],[1715,894],[1920,1080],[2560,1440],[25
        if(![...document.querySelectorAll('[data-op-assign]')].every(x=>x.disabled))throw Error('input unlocked before next card');
        await new Promise(r=>setTimeout(r,15));
      }throw Error('transition timeout '+tier)
-   })()`);
+   })()`)}finally{if(profileRank)rankTrace=await b.stopRenderTrace()}
+   if(profileRank){assert(!rankTrace.dataLoss,'Operation M rank trace lost events');console.log('OPERATION_M_RANK_RENDER_PROFILE',JSON.stringify({w,h,tier,elapsed:observed.elapsed,trace:rankTrace}));}
    order.push(observed.old);assert(observed.same&&observed.open&&observed.enabled,JSON.stringify(observed));
    if(i<fullCount){
      const min=1160+(last?0:690);
