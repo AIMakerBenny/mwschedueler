@@ -732,8 +732,10 @@ body:has(#operationM.active) .main>.topbar:not(:has(.mws-sync-needs-attention)){
 #operationM .op-single-stage .op-reveal-card.op-deal-flow .op-card-front,
 #operationM .op-single-stage .op-reveal-card.op-is-flipping .op-card-front{border:0;outline:0;box-shadow:none;background:none}
 #operationM .op-single-stage .op-reveal-card.op-deal-flow .op-card-back{inset:0}
-#operationM .op-rank-flow{will-change:transform,opacity;transform-style:flat}
-#operationM .op-rank-flow .op-flow-frame,#operationM .op-rank-flow .op-flow-plate,#operationM .op-rank-flow .op-flow-badge{will-change:opacity}
+/* Match the actual single-card owner's specificity: its idle will-change:auto
+   must not override the transient promotion while the card is in flight. */
+#operationM .op-single-stage .op-reveal-card.op-rank-flow{will-change:transform,opacity;transform-style:flat}
+#operationM .op-rank-flow .op-flow-frame,#operationM .op-rank-flow .op-flow-plate,#operationM .op-rank-flow .op-flow-badge,#operationM .op-rank-flow .op-portrait-seal,#operationM .op-rank-flow .op-flow-frame b{will-change:opacity}
 #operationM .op-portrait-forge{position:absolute;inset:0;z-index:5;pointer-events:none;display:block;overflow:hidden;border-radius:inherit;isolation:isolate}
 #operationM .op-portrait-forge .op-portrait-seal,#operationM .op-flow-frame{position:absolute;inset:0;opacity:0;pointer-events:none;border-radius:inherit;box-sizing:border-box;border:var(--op-rank-edge,2px) solid color-mix(in srgb,var(--tier) 80%,white);box-shadow:inset 0 0 0 1px var(--glow),0 0 10px color-mix(in srgb,var(--glow) 38%,transparent)}
 #operationM .op-flow-frame{z-index:7}
