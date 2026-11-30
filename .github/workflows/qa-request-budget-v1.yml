@@ -84,7 +84,7 @@ jobs:
           node scripts/qa-first-paint-guard-v1-browser.mjs
   calendar-idle:
     needs: [offline-contracts, navigation-audit]
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'request-trace-live-idle-nov24' || github.ref == 'refs/heads/qa-stage19-idle-20261130'
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'request-trace-live-idle-nov24' || github.ref == 'refs/heads/qa-stage19-idle-20261130' || github.head_ref == 'qa-stage19-idle-20261130'
     strategy:
       fail-fast: false
       matrix:
