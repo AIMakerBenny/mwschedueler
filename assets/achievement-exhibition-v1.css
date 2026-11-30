@@ -383,7 +383,12 @@ html[data-mws-motion="reduced"] #achievements .achievement-card-open::after{disp
     transform:translate3d(0,-2px,0);
   }
 }
-#achievements .achievement-card-open:is(:hover,:focus-visible) .achievement-card-peek{
+@media(hover:hover) and (pointer:fine){
+  #achievements .achievement-card-open:hover .achievement-card-peek{
+    visibility:visible;opacity:1;transform:translate3d(0,0,0);
+  }
+}
+#achievements .achievement-card-open:focus-visible .achievement-card-peek{
   visibility:visible;opacity:1;transform:translate3d(0,0,0);
 }
 #achievements .achievement-card-open:focus-visible .achievement-card-thumb::before{opacity:.36}
@@ -430,8 +435,13 @@ html[data-mws-motion="reduced"] #achievements .achievement-card-open::after{disp
   from{opacity:.78;transform:translate3d(0,11px,0)}
   to{opacity:1;transform:translate3d(0,0,0)}
 }
-@media(hover:none),(pointer:coarse){
+/* Wide remote desktops can report hover:none even with real mouse events.
+   Keep their description mounted so opacity/visibility can interpolate.
+   Small touch layouts retain the existing hidden description treatment. */
+@media(max-width:760px) and (hover:none),(max-width:760px) and (pointer:coarse){
   #achievements .achievement-card-peek{display:none}
+}
+@media(hover:none),(pointer:coarse){
   #achievements .achievement-card-open:active{scale:.988;transition:scale .13s ease!important}
 }
 html[data-mws-motion="reduced"] #achievements .achievement-card-open,
