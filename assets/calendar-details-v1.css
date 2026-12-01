@@ -792,3 +792,12 @@ html body.mws-premium:has(#calendar.section.active) #calendar.section.active #ca
  background:color-mix(in srgb,var(--accent) 14%,var(--cal-workspace-surface))!important;
  outline:1px solid var(--accent)!important;outline-offset:-1px;
 }
+
+/* Stage 20-3: use saved favorite status as the importance signal.
+   Inset highlights consume no space; no new labels, animation or image requests.
+   Leave selection, group-hover and drag paint to their existing owners. */
+body.mws-premium #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-priority=favorite]:not(:is(.rest-event,.event-details-selected-v1,.calendar-group-selected-v2,.mws-ui-group-highlight,.mws-calendar-event-pointer-dragging-v174)){
+  box-shadow:inset 0 1px color-mix(in srgb,#e8bd6d 65%,transparent),inset 0 -1px #d8a54a50,0 2px 3px #0003!important;
+}
+body.mws-premium #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-calendar-priority=favorite] .calendar-card-title-v2{font-weight:800!important}
+body.mws-premium #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-start-v2[data-clock-state=known]{font-variant-numeric:tabular-nums}

@@ -321,3 +321,84 @@ body.mws-premium #toolMatrix .mws-matrix-size-v106 input[type=range]{accent-colo
 body.mws-premium #toolMatrix .mws-matrix-size-v106 output{font-variant-numeric:tabular-nums}
 html[data-mws-motion=reduced] body.mws-premium :is(#dashboard,#contacts,#friendFinder,#posts,#contentApplications,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) button{transition:none!important;scale:none!important}
 @media(prefers-reduced-motion:reduce){html:not([data-mws-motion=full]) body.mws-premium :is(#dashboard,#contacts,#friendFinder,#posts,#contentApplications,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) button{transition:none!important;scale:none!important}}
+
+/* Stage 20-3: contact cards are portrait index records, not collectible cards.
+   Use the actual status and preserve the directory's measured portrait/text tracks. */
+body.mws-premium #contacts .contact-grid>.contact-card{
+  background:linear-gradient(155deg,color-mix(in srgb,var(--panel) 94%,var(--text)),var(--panel) 48%,color-mix(in srgb,var(--panel) 92%,var(--bg)))!important;
+  box-shadow:inset 0 1px color-mix(in srgb,var(--text) 11%,transparent),inset 0 -1px #0002,0 3px 9px #0003!important;
+}
+body.mws-premium #contacts .contact-grid>.contact-card:is(.is-self,.pending-card,.has-upcoming){
+  box-shadow:inset 0 2px var(--person-state),inset 0 -1px #0002,0 3px 9px #0003!important;
+}
+body.mws-premium #contacts .contact-grid>.contact-card .contact-card-avatar-lg{
+  border-color:color-mix(in srgb,var(--text) 22%,var(--border))!important;
+  box-shadow:0 0 0 1px var(--people-rim),0 4px 8px #0005!important;
+}
+body.mws-premium #contacts .contact-grid>.contact-card .contact-card-name{color:var(--text);font-weight:800}
+body.mws-premium #contacts .contact-grid>.contact-card .contact-card-last{color:var(--muted);font-size:12px}
+body.mws-premium #contacts .contact-grid>.contact-card .contact-card-last strong{font-weight:700}
+body.mws-premium #contacts .contact-grid>.contact-card .contact-card-tags .chip{
+  border-color:color-mix(in srgb,var(--border) 85%,var(--text));background:var(--people-well)!important;
+}
+@media(hover:hover) and (pointer:fine),(hover:none) and (pointer:none) and (min-width:901px){
+ body.mws-premium #contacts .contact-grid>.contact-card:not(.mws-ui-drag-source):hover{
+  box-shadow:inset 0 1px color-mix(in srgb,var(--text) 16%,transparent),inset 0 -2px var(--person-state),0 5px 12px #0005!important;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--panel) 90%,var(--accent)),var(--panel) 62%)!important;
+ }
+}
+body.mws-premium #contacts .contact-grid>.contact-card:active:not(:has(button:active)){box-shadow:inset 0 1px 4px #0005,inset 0 0 0 1px var(--person-state)!important}
+
+/* Tier workbench: a machined colored rank rail, with matching card rim.
+   The inline color is the user's existing tier color, not an inferred rank.
+   Engraved corner linework is an embedded SVG, no extra image fetch. */
+body.mws-premium #toolTier .mws-tier-row{
+  --tier-ink:color-mix(in srgb,var(--mws-tier-color,#8b5cf6) 75%,#fff);
+  border-color:color-mix(in srgb,var(--mws-tier-color,#8b5cf6) 24%,var(--border))!important;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--panel) 95%,var(--mws-tier-color,#8b5cf6)),var(--panel) 65%)!important;
+  box-shadow:inset 0 1px #ffffff0b,0 2px 5px #0003;
+}
+body.mws-premium #toolTier .mws-tier-meta{
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='144' viewBox='0 0 160 144'%3E%3Cpath d='M9 33V9h24M127 9h24v24M9 111v24h24m94 0h24v-24M14 14h132v116H14z' fill='none' stroke='%23ffffff' stroke-opacity='.24'/%3E%3Cpath d='M4 45L45 4M115 140l41-41M4 51L51 4M109 140l47-47' stroke='%23ffffff' stroke-opacity='.13' fill='none'/%3E%3C/svg%3E") center/100% 100% no-repeat,
+    linear-gradient(145deg,color-mix(in srgb,var(--mws-tier-color,#8b5cf6) 82%,#fff),var(--mws-tier-color,#8b5cf6) 44%,color-mix(in srgb,var(--mws-tier-color,#8b5cf6) 65%,#181923))!important;
+  box-shadow:inset 0 1px #ffffff55,inset -1px 0 #0005,inset 0 -2px #0003;
+}
+body.mws-premium #toolTier .mws-tier-rank{
+  border:1px solid #ffffff69!important;background:linear-gradient(160deg,#202330,#12141c)!important;
+  color:var(--tier-ink)!important;text-shadow:0 1px 2px #0008;
+  box-shadow:inset 0 1px #ffffff27,inset 0 -2px #0006,0 3px 5px #0004;
+}
+body.mws-premium #toolTier .mws-tier-title-v106{
+  background:#fffdf0e8!important;border:1px solid #ffffff70!important;box-shadow:inset 0 1px 3px #0002;
+}
+body.mws-premium #toolTier .mws-tier-drop{
+  background:linear-gradient(90deg,color-mix(in srgb,var(--mws-tier-color,#8b5cf6) 6%,transparent),transparent 58%);
+}
+body.mws-premium #toolTier .mws-tier-drop .mws-placed{
+  border-color:color-mix(in srgb,var(--mws-tier-color,#8b5cf6) 52%,var(--border))!important;
+  box-shadow:0 3px 8px #0005,0 0 0 1px color-mix(in srgb,var(--mws-tier-color,#8b5cf6) 15%,transparent)!important;
+}
+body.mws-premium #toolTier .mws-tier-drop .mws-placed::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
+  box-shadow:inset 0 0 0 1px #ffffff30,inset 0 -2px var(--mws-tier-color,#8b5cf6);
+  background:linear-gradient(140deg,#ffffff16,transparent 27%,transparent 85%,#0002);
+}
+@media(hover:hover) and (pointer:fine),(hover:none) and (pointer:none) and (min-width:901px){
+ body.mws-premium #toolTier .mws-tier-drop .mws-placed:hover{
+  box-shadow:0 5px 12px #0006,0 0 0 1px var(--mws-tier-color,#8b5cf6)!important;
+ }
+}
+body.mws-premium #toolTier .mws-tier-drop .mws-placed:focus-within>b{opacity:1!important;transform:none!important}
+@media(hover:none),(pointer:coarse){
+ body.mws-premium #toolTier .mws-tier-drop .mws-placed>b{opacity:1!important;transform:none!important;padding:4px!important}
+}
+/* Matrix nodes prioritize data position and name; never alter their scale or transform. */
+body.mws-premium #toolMatrix .mws-matrix-node{
+  background:linear-gradient(155deg,color-mix(in srgb,var(--panel2) 90%,var(--text)),var(--input))!important;
+  border-color:color-mix(in srgb,var(--border) 75%,var(--text))!important;
+  box-shadow:inset 0 1px #ffffff18,0 3px 7px #0005!important;
+}
+body.mws-premium #toolMatrix .mws-matrix-node:is(:hover,:focus-within){border-color:var(--accent)!important;box-shadow:inset 0 1px #ffffff23,0 4px 9px #0005!important}
+html[data-mws-motion=reduced] body.mws-premium #toolTier .mws-tier-drop .mws-placed>b{transition:none!important}
+@media(prefers-reduced-motion:reduce){html:not([data-mws-motion=full]) body.mws-premium #toolTier .mws-tier-drop .mws-placed>b{transition:none!important}}
