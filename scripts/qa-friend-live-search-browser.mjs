@@ -39,7 +39,7 @@ window.fetch=async(input,init={})=>{
 window.renderFriendFinderV5=renderFriendFinderV5;
 $('friendFinderSearchV5').addEventListener('input',renderFriendFinderV5);renderFriendFinderV5();
 `;
-const fixture='<!doctype html><meta charset="utf-8"><body data-mws-mode="public"><section id="friendFinder" class="section active"><div><input id="friendFinderSearchV5" placeholder="검색"><button id="friendFinderRefreshV5">라이브 새로고침</button></div><div id="friendFinderGridV5"></div></section><script src="/fixture.js"></script><script src="/assets/friend-finder-v120.js"></script>';
+const fixture='<!doctype html><meta charset="utf-8"><body data-mws-mode="public"><section id="friendFinder" class="section active"><div class="friend-finder-toolbar-v5"><div><div class="friend-finder-title-v5">친구 찾기</div><div class="friend-finder-sub-v5">연락처 즐겨찾기의 SOOP LIVE 상태를 확인합니다.</div></div><div class="friend-finder-actions-v5"><input id="friendFinderSearchV5" placeholder="검색"><button id="friendFinderRefreshV5">라이브 새로고침</button></div></div><div id="friendFinderGridV5"></div></section><script src="/fixture.js"></script><script src="/assets/friend-finder-v120.js"></script>';
 const server=createServer((req,res)=>{const p=new URL(req.url,'http://localhost').pathname;if(p==='/'){res.setHeader('content-type','text/html; charset=utf-8');return res.end(fixture)}if(p==='/fixture.js'){res.setHeader('content-type','application/javascript; charset=utf-8');return res.end(mock)}if(p==='/assets/friend-finder-v120.js'){res.setHeader('content-type','application/javascript; charset=utf-8');return res.end(readFileSync(path.join(root,p.slice(1))))}res.writeHead(404).end()});
 const dir=mkdtempSync(path.join(os.tmpdir(),'friend-search-'));let b;
 try{
@@ -50,6 +50,9 @@ try{
  await b.evaluate('releaseBatch()');await wait(850);
  const getVisible=()=>b.evaluate("[...document.querySelectorAll('.friend-finder-card-v5:not(.mws-category-hidden-v120)')].map(x=>x.dataset.id)");
  assert.deepEqual(await getVisible(),['1']);
+ assert.equal(await b.evaluate("document.querySelectorAll('.friend-finder-title-v5').length"),0,'duplicate title removed from actual toolbar markup');
+ assert.equal(await b.evaluate("document.querySelector('.mws-friend-query-help .friend-finder-sub-v5').textContent"),'연락처 즐겨찾기의 SOOP LIVE 상태를 확인합니다.');
+ assert.deepEqual(await b.evaluate("[...document.querySelector('.mws-friend-querybar').children].slice(0,3).map(x=>x.id)"),['friendFinderSearchV5','mwsFriendCategorySelect','friendFinderRefreshV5']);
  const before=await b.evaluate('apiCalls');
  for(const q of ['월드 오브','월드오브워크레프트','월드 오브 워크래프트','와우','WOW Forever','와포','재계약','독고혜지','버튜버']){
   await b.evaluate("document.getElementById('friendFinderSearchV5').value="+JSON.stringify(q)+";document.getElementById('friendFinderSearchV5').dispatchEvent(new Event('input',{bubbles:true}));");await wait(50);

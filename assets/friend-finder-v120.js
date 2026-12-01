@@ -212,13 +212,14 @@ function installStyle(){
 .mws-live-category-v120{margin-top:7px;font-size:11px;font-weight:800;color:#7dd3fc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mws-live-category-v120.offline{display:none}
 .mws-category-hidden-v120{display:none!important}
-#friendFinder .mws-friend-querybar{display:grid!important;grid-template-columns:minmax(180px,1fr) minmax(140px,220px) auto auto;align-items:center;gap:7px!important;flex:1;min-width:0}
+#friendFinder .friend-finder-toolbar-v5.mws-friend-compact-toolbar{display:block!important;padding:8px!important}
+#friendFinder .mws-friend-querybar{width:100%;display:grid!important;grid-template-columns:minmax(180px,1fr) minmax(140px,220px) auto auto;align-items:center;gap:7px!important;flex:1;min-width:0}
 #friendFinder .mws-friend-querybar #friendFinderSearchV5,#friendFinder .mws-friend-querybar #mwsFriendCategorySelect{width:100%!important;min-width:0!important;max-width:none!important;box-sizing:border-box;height:38px}
 #friendFinder .mws-friend-querybar #friendFinderRefreshV5{min-height:38px;white-space:nowrap}
 #friendFinder .mws-friend-query-help{position:relative;min-width:0;font-size:11px;color:var(--muted)}
 #friendFinder .mws-friend-query-help>summary{cursor:pointer;white-space:nowrap;padding:7px 4px}
 #friendFinder .mws-friend-query-help[open]{grid-column:1/-1}
-#friendFinder .mws-friend-query-help>p,#friendFinder .mws-friend-query-help>.subtle,#friendFinder .mws-friend-query-help>.muted{margin:3px 0;line-height:1.5}
+#friendFinder .mws-friend-query-help>p,#friendFinder .mws-friend-query-help>.subtle,#friendFinder .mws-friend-query-help>.muted,#friendFinder .mws-friend-query-help>.friend-finder-sub-v5{margin:3px 0;line-height:1.5}
 #friendFinder .mws-friend-querybar :is(input,select,button,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:760px){
  #friendFinder .mws-friend-querybar{width:100%;grid-template-columns:minmax(0,1fr) auto;gap:6px!important}
@@ -360,12 +361,16 @@ async function ensureCategoryControl(root){
     }
     // The selected navigation tab already names this workspace. Retain its usage note
     // as an optional native disclosure rather than another permanent heading.
-    const heading=[...root.querySelectorAll('h1,h2,h3')].find(el=>el.textContent.trim()==='친구 찾기');
-    const note=heading?.nextElementSibling;
-    if(heading&&note?.matches('p,.subtle,.muted')&&note.textContent.includes('LIVE')&&heading.parentElement!==root){
+    const toolbar=host.closest('.friend-finder-toolbar-v5');
+    const heading=toolbar?.querySelector('.friend-finder-title-v5');
+    const note=toolbar?.querySelector('.friend-finder-sub-v5');
+    if(heading&&note&&heading.parentElement===note.parentElement&&heading.parentElement!==host){
+      const oldGroup=heading.parentElement;
       const help=document.createElement('details');help.className='mws-friend-query-help';
       const summary=document.createElement('summary');summary.textContent='사용 방법';
       help.append(summary,note);host.append(help);heading.remove();
+      if(!oldGroup.children.length&&!oldGroup.textContent.trim())oldGroup.remove();
+      toolbar.classList.add('mws-friend-compact-toolbar');
     }
     select.onchange=()=>decorate(root);
     if(search)search.placeholder='이름, 태그, 방송 제목, 카테고리 검색';

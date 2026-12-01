@@ -269,3 +269,55 @@ body.mws-premium #posts.section .post-saved-item.active{
     scale:none!important;
   }
 }
+
+/* Stage 20-2: tactile workbench controls. Keep geometry, existing ownership,
+   special game controls and modal/calendar animation paths unchanged. */
+body.mws-premium :is(#dashboard,#contacts,#friendFinder,#posts,#contentApplications,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations){
+  --mws-ctl-face:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 92%,var(--text)),var(--panel) 100%);
+  --mws-ctl-hover:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 87%,var(--accent)),color-mix(in srgb,var(--panel) 92%,var(--accent)));
+  --mws-ctl-edge:color-mix(in srgb,var(--border) 76%,var(--text));
+  --mws-ctl-depth:inset 0 1px 0 color-mix(in srgb,var(--text) 13%,transparent),0 2px 4px #0003;
+  --mws-ctl-pressed:inset 0 2px 5px #0004;
+  --mws-ctl-accent:linear-gradient(180deg,color-mix(in srgb,var(--accent) 88%,white),color-mix(in srgb,var(--accent) 86%,#171621));
+}
+body.mws-premium :is(#dashboard,#contacts,#friendFinder,#posts,#contentApplications,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) :is(button.secondary,button.ghost,button.mws-tool-btn,button.primary):not(:is(.mws-tier-delete-v106,.mws-x)){
+  background:var(--mws-ctl-face)!important;border-color:var(--mws-ctl-edge)!important;
+  box-shadow:var(--mws-ctl-depth)!important;
+  transition:color 90ms,scale 80ms!important;
+}
+body.mws-premium :is(#dashboard,#contacts,#friendFinder,#posts,#contentApplications,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) :is(button.primary,.mws-tool-btn.primary){
+  background:var(--mws-ctl-accent)!important;
+  border-color:color-mix(in srgb,var(--accent) 72%,white)!important;
+  color:#fff!important;
+  box-shadow:inset 0 1px 0 #ffffff38,0 2px 5px #0004!important;
+}
+body.mws-premium :is(#dashboard,#contacts,#friendFinder,#posts,#contentApplications,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) :is(button.secondary,button.ghost,button.mws-tool-btn,button.primary):is([aria-pressed=true],[aria-selected=true],[aria-expanded=true],.active){
+  background:color-mix(in srgb,var(--accent) 20%,var(--panel))!important;color:var(--text)!important;
+  border-color:var(--accent)!important;box-shadow:inset 0 -2px var(--accent),var(--mws-ctl-depth)!important;
+}
+@media(hover:hover) and (pointer:fine),(hover:none) and (pointer:none) and (min-width:901px){
+ body.mws-premium :is(#dashboard,#contacts,#friendFinder,#posts,#contentApplications,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) :is(button.secondary,button.ghost,button.mws-tool-btn):not(.primary):not(:disabled):not([aria-disabled=true]):not([aria-busy=true]):not(.active):not([aria-pressed=true]):not([aria-selected=true]):not([aria-expanded=true]):hover{
+  background:var(--mws-ctl-hover)!important;border-color:color-mix(in srgb,var(--accent) 55%,var(--mws-ctl-edge))!important;box-shadow:inset 0 1px 0 #ffffff24,0 3px 6px #0005!important;
+ }
+ body.mws-premium :is(#dashboard,#contacts,#friendFinder,#posts,#contentApplications,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) button.primary:not(:disabled):not([aria-busy=true]):hover{
+  box-shadow:inset 0 1px 0 #ffffff65,inset 0 0 0 1px #ffffff17,0 4px 8px #0004!important;
+ }
+}
+body.mws-premium :is(#dashboard,#contacts,#friendFinder,#posts,#contentApplications,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) :is(button.secondary,button.ghost,button.mws-tool-btn,button.primary):not(:disabled):not([aria-disabled=true]):not([aria-busy=true]):active{box-shadow:var(--mws-ctl-pressed)!important;scale:.975!important}
+body.mws-premium :is(#dashboard,#contacts,#friendFinder,#posts,#contentApplications,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) :is(button.secondary,button.ghost,button.mws-tool-btn,button.primary):is(:disabled,[aria-disabled=true]){opacity:.52!important;box-shadow:none!important;scale:none!important;cursor:not-allowed}
+body.mws-premium :is(#dashboard,#contacts,#friendFinder,#posts,#contentApplications,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) :is(button.secondary,button.ghost,button.mws-tool-btn,button.primary)[aria-busy=true]{cursor:progress;scale:none!important;box-shadow:inset 0 -2px var(--accent),var(--mws-ctl-pressed)!important}
+body.mws-premium :is(#contacts,#friendFinder,#posts,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) :is(input.search,input[type=search],.mws-tool-title-v109,.mws-person-search-v106,select):not([type=color]){
+  box-shadow:inset 0 2px 4px #0003,inset 0 -1px 0 #ffffff0b!important;
+}
+body.mws-premium :is(#contacts,#friendFinder,#posts,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) :is(input.search,input[type=search],.mws-tool-title-v109,.mws-person-search-v106,select):focus-visible{
+  outline:2px solid var(--accent)!important;outline-offset:2px;
+  border-color:var(--accent)!important;
+}
+body.mws-premium :is(#contacts,#friendFinder,#posts,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) :is(input,select,textarea)[aria-invalid=true]{
+  border-color:var(--danger,#e66c80)!important;box-shadow:inset 0 0 0 1px var(--danger,#e66c80)!important;
+}
+body.mws-premium :is(#contacts,#friendFinder,#posts,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) :is(input,select,textarea)[aria-invalid=true]:focus-visible{outline-color:var(--danger,#e66c80)!important}
+body.mws-premium #toolMatrix .mws-matrix-size-v106 input[type=range]{accent-color:var(--accent);cursor:ew-resize}
+body.mws-premium #toolMatrix .mws-matrix-size-v106 output{font-variant-numeric:tabular-nums}
+html[data-mws-motion=reduced] body.mws-premium :is(#dashboard,#contacts,#friendFinder,#posts,#contentApplications,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) button{transition:none!important;scale:none!important}
+@media(prefers-reduced-motion:reduce){html:not([data-mws-motion=full]) body.mws-premium :is(#dashboard,#contacts,#friendFinder,#posts,#contentApplications,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) button{transition:none!important;scale:none!important}}
