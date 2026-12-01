@@ -126,3 +126,26 @@ html[data-mws-motion=reduced] body.mws-premium:has(#calendar.active) .app>.main>
  body.mws-premium[data-theme=neon]:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 :is(button,select):focus-visible{outline:2px solid var(--accent)!important;outline-offset:1px!important}
  body.mws-premium[data-theme=neon]:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 :is(button,select):disabled{opacity:.55;box-shadow:none!important}
 }
+
+/* Stage 20-1: one shared game heading, with its original instructions attached. */
+.main>.topbar .top-left.mws-game-heading{display:flex!important;align-items:center;flex-wrap:wrap;gap:7px;min-width:0}
+.main>.topbar .mws-game-help-slot{display:inline-flex;align-items:center;flex:0 0 auto}
+.main>.topbar .mws-game-help-slot[hidden],.main>.topbar .mws-game-help-slot .mws-section-help[hidden]{display:none!important}
+.main>.topbar .mws-game-help-slot .mws-section-help{margin:0;z-index:110}
+.main>.topbar .mws-game-help-slot .mws-section-help>summary{width:28px;height:28px}
+.main>.topbar .mws-game-help-slot .mws-section-help>p{left:0;right:auto;min-width:0;width:min(340px,calc(100vw - 160px));z-index:120}
+@media(max-width:760px){.main>.topbar .mws-game-help-slot .mws-section-help>p{width:min(300px,calc(100vw - 32px));left:50%;transform:translateX(-50%)}}
+@media(max-width:480px){.main>.topbar .mws-game-help-slot .mws-section-help>p{position:fixed;top:70px;left:16px;right:16px;width:auto;transform:none}}
+/* Horse controls and race scenery have independent layout ownership. */
+#gamePachinko .horse-race-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;position:relative;z-index:1}
+#gamePachinko .horse-race-toolbar>.row{display:flex;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%}
+#gamePachinko .horse-race-stage-legend{min-width:0;gap:5px}
+#gamePachinko .horse-race-stage-legend>span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:900px){
+ #gamePachinko .horse-race-stage-card{min-height:0}
+ #gamePachinko .horse-race-stage{min-height:clamp(230px,45vh,440px)}
+ #gamePachinko .horse-race-toolbar>.row{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #gamePachinko .horse-race-toolbar>.row>button{min-width:0;white-space:normal;min-height:40px}
+ #gamePachinko #pachinkoStartBtn{grid-column:1/-1}
+ #gamePachinko .horse-race-stage-legend>span{font-size:9px;padding:5px 3px;border-radius:6px}
+}

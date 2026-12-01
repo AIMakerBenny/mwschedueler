@@ -5021,10 +5021,12 @@ body:not(.sidebar-pinned) .sidebar:not(.mws-sidebar-expanded-v2) .nav-game-divid
 .coin-front .coin-ribbon::before{content:"★ ";letter-spacing:normal}.coin-back .coin-ribbon::before{content:"✦ ";letter-spacing:normal}
 
 .horse-race-stage-card{position:relative;overflow:hidden}
-.horse-race-stage-card::before{content:"";position:absolute;left:16px;right:16px;top:86px;height:150px;border-radius:18px;background:linear-gradient(180deg,#a9d7ff 0%,#d8efff 52%,#86bf66 53%,#75ad51 70%,#6f8e39 71%,transparent 72%);box-shadow:inset 0 -22px 30px rgba(0,0,0,.12);pointer-events:none}
-.horse-race-stage-card::after{content:"";position:absolute;left:40px;right:40px;top:112px;height:86px;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.38) 18%,transparent 19%),linear-gradient(180deg,rgba(52,70,100,.28),rgba(52,70,100,0) 48%),repeating-linear-gradient(90deg,rgba(66,89,120,.22) 0 28px,transparent 28px 56px);clip-path:polygon(0 58%,100% 0,100% 100%,0 100%);opacity:.45;pointer-events:none}
+
+
 .horse-race-stage{display:flex;flex-direction:column;gap:12px;padding:18px 16px 16px;border:1px solid var(--border);border-radius:18px;background:linear-gradient(180deg,rgba(8,12,21,.55),rgba(8,12,21,.92));min-height:585px;overflow:hidden;position:relative}
-.horse-race-stage::before{content:"";position:absolute;left:18px;right:18px;top:76px;height:155px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0));pointer-events:none}
+.horse-race-stage{isolation:isolate}
+.horse-race-stage::before{content:"";position:absolute;inset:0 0 auto;height:150px;background:linear-gradient(180deg,#a9d7ff 0%,#d8efff 44%,#86bf66 45%,#75ad51 62%,#6f8e39 63%,transparent 82%);pointer-events:none;z-index:-2}
+.horse-race-stage::after{content:"";position:absolute;left:8%;right:8%;top:26px;height:86px;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.30) 18%,transparent 19%),repeating-linear-gradient(90deg,rgba(66,89,120,.22) 0 28px,transparent 28px 56px);clip-path:polygon(0 58%,100% 0,100% 100%,0 100%);opacity:.45;pointer-events:none;z-index:-1}
 .horse-lane{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;align-items:center}.horse-lane-index{width:42px;height:42px;border-radius:12px;background:rgba(14,19,30,.82);border:1px solid rgba(255,255,255,.08);display:grid;place-items:center;font-size:11px;font-weight:950;color:#dbe5ff}
 .horse-track{position:relative;height:88px;border-radius:18px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,#274924 0 15%,#417531 15% 18%,#d5b786 18% 82%,#6ea347 82% 85%,#2b4f27 85% 100%);overflow:hidden;box-shadow:inset 0 8px 18px rgba(255,255,255,.08),inset 0 -10px 16px rgba(0,0,0,.2)}
 .horse-track::before{content:"";position:absolute;left:18px;right:30px;top:50%;height:34px;transform:translateY(-50%);border-top:2px dashed rgba(255,255,255,.24);border-bottom:2px dashed rgba(255,255,255,.16);border-radius:100px;opacity:.75}
