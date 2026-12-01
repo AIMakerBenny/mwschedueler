@@ -149,3 +149,24 @@ html[data-mws-motion=reduced] body.mws-premium:has(#calendar.active) .app>.main>
  #gamePachinko #pachinkoStartBtn{grid-column:1/-1}
  #gamePachinko .horse-race-stage-legend>span{font-size:9px;padding:5px 3px;border-radius:6px}
 }
+
+/* Stage 20-1: editable document names are controls, not duplicate page headings. */
+:is(#toolTier,#toolMatrix,#toolRelations) .mws-tools-head{align-items:center!important;gap:8px!important;margin-bottom:9px!important}
+:is(#toolTier,#toolMatrix,#toolRelations) .mws-tools-head-left{min-width:0!important;flex:1 1 210px!important}
+:is(#toolTier,#toolMatrix,#toolRelations) .mws-tool-name-field{display:flex;align-items:center;gap:8px;min-width:0}
+:is(#toolTier,#toolMatrix,#toolRelations) .mws-tool-name-field>span{font-size:11px;color:var(--muted);white-space:nowrap;flex:0 0 auto}
+:is(#toolTier,#toolMatrix,#toolRelations) .mws-tool-title-v109{min-width:0!important;width:100%!important;max-width:380px!important;font-size:14px!important;line-height:1.35!important;padding:7px 9px!important;border:1px solid var(--border)!important;border-radius:8px!important;background:var(--input)!important;font-weight:650!important}
+:is(#toolTier,#toolMatrix,#toolRelations) .mws-tool-title-v109:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:is(#toolTier,#toolMatrix,#toolRelations) .mws-tools-sub{font-size:11px!important;margin-top:4px!important}
+:is(#toolTier,#toolMatrix,#toolRelations) .mws-tool-btn{min-height:36px;padding:7px 10px!important}
+@media(max-width:760px){
+ :is(#toolTier,#toolMatrix,#toolRelations) .mws-tools-head{display:grid!important;grid-template-columns:minmax(0,1fr) auto}
+ :is(#toolTier,#toolMatrix,#toolRelations) .mws-tools-head-left{grid-column:1/-1;width:100%}
+ :is(#toolTier,#toolMatrix,#toolRelations) .mws-tools-head .mws-v108-save-actions{margin-left:0!important;justify-self:end;gap:5px!important}
+ #toolMatrix .mws-matrix-actions-v106{grid-column:1/-1;display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:6px!important;margin-left:0!important;width:100%}
+ #toolMatrix .mws-matrix-size-v106{min-width:0!important;width:100%!important}
+ #toolMatrix .mws-matrix-size-v106 input{min-width:0!important;max-width:100%}
+ #toolTier .mws-tools-head>.primary{justify-self:start}
+ #toolTier .mws-tools-head>.mws-tool-open-v109{justify-self:end}
+ #toolTier .mws-tools-head>.mws-v108-save-actions{grid-column:1/-1}
+}
