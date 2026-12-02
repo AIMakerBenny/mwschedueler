@@ -402,3 +402,49 @@ body.mws-premium #toolMatrix .mws-matrix-node{
 body.mws-premium #toolMatrix .mws-matrix-node:is(:hover,:focus-within){border-color:var(--accent)!important;box-shadow:inset 0 1px #ffffff23,0 4px 9px #0005!important}
 html[data-mws-motion=reduced] body.mws-premium #toolTier .mws-tier-drop .mws-placed>b{transition:none!important}
 @media(prefers-reduced-motion:reduce){html:not([data-mws-motion=full]) body.mws-premium #toolTier .mws-tier-drop .mws-placed>b{transition:none!important}}
+
+/* Stage 20-6: Matrix is a relative-position board, not a numerical score.
+   Use percentage grid divisions which stay aligned as the board resizes.
+   The existing node transforms, saved coordinates and drop bounds are untouched. */
+body.mws-premium #toolMatrix .mws-matrix-board{
+ --matrix-grid:color-mix(in srgb,var(--text) 8%,transparent);
+ --matrix-major:color-mix(in srgb,var(--text) 16%,transparent);
+ --matrix-axis:color-mix(in srgb,var(--accent) 52%,var(--muted));
+ border:1px solid color-mix(in srgb,var(--border) 70%,var(--text))!important;
+ border-radius:10px!important;
+ background:
+   linear-gradient(90deg,var(--matrix-major) 1px,transparent 1px) 0 0/25% 100%,
+   linear-gradient(0deg,var(--matrix-major) 1px,transparent 1px) 0 0/100% 25%,
+   linear-gradient(90deg,var(--matrix-grid) 1px,transparent 1px) 0 0/5% 100%,
+   linear-gradient(0deg,var(--matrix-grid) 1px,transparent 1px) 0 0/100% 5%,
+   radial-gradient(ellipse at center,color-mix(in srgb,var(--panel) 94%,var(--accent)),var(--input))!important;
+ box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--text) 4%,transparent),inset 0 2px 9px #0002;
+}
+body.mws-premium #toolMatrix .mws-matrix-board::before,
+body.mws-premium #toolMatrix .mws-matrix-board::after{
+ background:var(--matrix-axis)!important;pointer-events:none;
+}
+body.mws-premium #toolMatrix .mws-matrix-board::before{width:2px!important;transform:translateX(-50%)}
+body.mws-premium #toolMatrix .mws-matrix-board::after{height:2px!important;transform:translateY(-50%)}
+body.mws-premium #toolMatrix .mws-matrix-board.dragover{
+ border-color:var(--accent)!important;
+ box-shadow:inset 0 0 0 2px var(--accent),inset 0 2px 9px #0002!important;
+}
+body.mws-premium #toolMatrix .mws-axis-input{
+ color:var(--text)!important;font-size:12px!important;
+ background:linear-gradient(155deg,var(--panel2),var(--input))!important;
+ border:1px solid color-mix(in srgb,var(--border) 75%,var(--text))!important;
+ box-shadow:inset 0 1px color-mix(in srgb,var(--text) 8%,transparent);
+}
+body.mws-premium #toolMatrix .mws-axis-input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+body.mws-premium #toolMatrix .mws-matrix-node:is(:hover,:focus-within){z-index:5}
+@media(max-width:700px){
+ body.mws-premium #toolMatrix .mws-matrix-wrap{
+  grid-template-columns:34px minmax(0,1fr)!important;
+  grid-template-rows:clamp(280px,46dvh,400px) 34px!important;
+  gap:5px!important;
+ }
+ body.mws-premium #toolMatrix .mws-axis-x .mws-axis-input{max-width:100%;width:100%}
+ body.mws-premium #toolMatrix .mws-axis-y .mws-axis-input{max-width:calc(clamp(280px,46dvh,400px) - 16px)}
+ body.mws-premium #toolMatrix .mws-matrix-size-v106>span{white-space:nowrap}
+}

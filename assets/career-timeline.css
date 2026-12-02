@@ -220,3 +220,51 @@ html[data-mws-motion=reduced] .cv-pair .cv-card{opacity:1}
 html[data-mws-motion=reduced] .cv-record::after{transition:none}
 html[data-mws-motion=reduced] .cv-step,html[data-mws-motion=reduced] .cv-junction::before{transition:none;transform:none}
 @media(prefers-reduced-motion:reduce){html:not([data-mws-motion=full]) .cv-step,html:not([data-mws-motion=full]) .cv-junction::before{transition:none;transform:none}}
+
+/* Stage 20-6: semantic timeline junctions and result instruments.
+   No new records, images, layout shifts or scroll animation controllers. */
+#careerTimeline .cv-pair[data-tone=gold]{--cv-junction-tone:#dfb65f}
+#careerTimeline .cv-pair[data-tone=silver]{--cv-junction-tone:#a7b7cf}
+#careerTimeline .cv-pair[data-tone=bronze]{--cv-junction-tone:#c98d67}
+#careerTimeline .cv-pair[data-tone=role]{--cv-junction-tone:#a899ed}
+#careerTimeline .cv-pair[data-tone=creative]{--cv-junction-tone:#63b8d0}
+#careerTimeline .cv-pair[data-tone=neutral]{--cv-junction-tone:var(--cv-muted)}
+#careerTimeline .cv-junction::before{
+ background:var(--cv-junction-tone,var(--cv-accent));
+ box-shadow:0 0 0 2px var(--bg),0 0 0 3px color-mix(in srgb,var(--cv-junction-tone,var(--cv-accent)) 65%,transparent);
+}
+#careerTimeline .cv-has-outcomes .cv-junction::before{
+ width:12px;height:12px;border-radius:3px;rotate:45deg;
+ box-shadow:0 0 0 2px var(--bg),0 0 0 3px color-mix(in srgb,var(--cv-junction-tone,var(--cv-accent)) 75%,transparent);
+}
+#careerTimeline .cv-junction:is(:hover,:focus-visible,[aria-pressed=true])::before{
+ box-shadow:0 0 0 2px var(--bg),0 0 0 5px color-mix(in srgb,var(--cv-junction-tone,var(--cv-accent)) 42%,transparent);
+}
+#careerTimeline .cv-year-heading{
+ background:linear-gradient(150deg,color-mix(in srgb,var(--panel) 91%,var(--cv-ink)),var(--bg));
+ box-shadow:inset 0 1px color-mix(in srgb,var(--cv-ink) 9%,transparent),0 3px 8px #0003;
+}
+#careerTimeline .cv-year-heading[data-current=true]{box-shadow:inset 0 -2px var(--cv-accent),0 3px 8px #0003}
+#careerTimeline .cv-map-year[aria-current=true],#careerTimeline .cv-legacy-link[aria-current=true]{background:linear-gradient(0deg,color-mix(in srgb,var(--cv-accent) 14%,transparent),transparent)}
+#careerTimeline .cv-month-title[data-current=true]{background:color-mix(in srgb,var(--cv-accent) 10%,var(--panel))}
+#careerTimeline .cv-card{
+ background:linear-gradient(135deg,color-mix(in srgb,var(--cv-card-bg) 92%,var(--cv-tone,var(--cv-accent))),var(--cv-card-bg) 56%,color-mix(in srgb,var(--cv-card-bg) 94%,var(--bg)));
+ box-shadow:inset 0 1px color-mix(in srgb,var(--cv-ink) 8%,transparent),0 3px 8px #0003;
+}
+#careerTimeline .cv-entry:is([data-tone=gold],[data-tone=silver],[data-tone=bronze]) .cv-card::before{
+ width:3px;background:linear-gradient(180deg,var(--cv-tone),color-mix(in srgb,var(--cv-tone) 60%,var(--panel)));opacity:.9;
+}
+#careerTimeline .cv-outcome-title{font-variant-numeric:tabular-nums}
+#careerTimeline .cv-outcome::before{
+ background:linear-gradient(180deg,color-mix(in srgb,var(--cv-result-tone) 70%,white),var(--cv-result-tone));
+ box-shadow:0 0 0 1px color-mix(in srgb,var(--cv-result-tone) 15%,transparent);
+}
+#careerTimeline .cv-card[open]{border-color:var(--cv-tone,var(--cv-accent))}
+#careerTimeline .cv-entry[data-selected=true] .cv-card{border-color:var(--cv-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--cv-accent) 25%,transparent)}
+@media(hover:hover) and (pointer:fine){
+ #careerTimeline .cv-card:hover{box-shadow:inset 0 1px color-mix(in srgb,var(--cv-ink) 13%,transparent),0 5px 13px #0004}
+}
+@media(max-width:700px){
+ #careerTimeline .cv-year-heading{font-variant-numeric:tabular-nums}
+ #careerTimeline .cv-outcome-title{font-size:17px}
+}
