@@ -44,7 +44,7 @@ const test=()=>{
     content.click();check(visible(tab('bsandong'))&&visible(tab('wardogs'))&&!visible(tab('gameMajoku'))&&!visible(tab('contentPlanner')),'Content group affects other groups');
     content.click();check(!visible(tab('bsandong'))&&!visible(tab('wardogs')),'Content group collapse');
     const precedes=(a,b)=>Boolean(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING);
-    check(tab('careerTimeline').nextElementSibling===tab('mawangArchive')&&tab('mawangArchive').nextElementSibling===tab('achievements')&&precedes(tab('achievements'),mini),'Timeline, archive and achievements must remain outside mini-games');
+    check(tab('careerTimeline').nextElementSibling===tab('achievements')&&tab('achievements').nextElementSibling===tab('mawangArchive')&&precedes(tab('mawangArchive'),mini),'Timeline, achievements and archive must remain outside mini-games');
     check(tab('gameMultiDraw').nextElementSibling===tab('gameMajoku'),'Chat game must follow Gacha');
     check(tab('gameMajoku').title==='채팅연동게임'&&tab('gameMajoku').querySelector('.nav-label').textContent==='채팅연동게임','Chat game label incorrect');
     for(const id of ['gameMajoku','gameLadder','gameF1Racing','gameMultiDraw']){
