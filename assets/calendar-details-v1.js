@@ -76,7 +76,7 @@
   }
   function close({restoreFocus=true,immediate=false}={}){
     if(!drawer)return;
-    if(immediate){++motionGeneration;motion?.cancel();motion=null;if(positionFrame)cancelAnimationFrame(positionFrame);positionFrame=0;current=null;anchor=null;previousFocus=null;drawer.inert=true;drawer.hidden=true;drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');markSelected('');return}
+    if(immediate){if(!current&&drawer.hidden&&!motion&&!positionFrame)return;++motionGeneration;motion?.cancel();motion=null;if(positionFrame)cancelAnimationFrame(positionFrame);positionFrame=0;current=null;anchor=null;previousFocus=null;drawer.inert=true;drawer.hidden=true;drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');markSelected('');return}
     if(!current)return;
     const from=Number(getComputedStyle(drawer).opacity);
     const wasInside=drawer.contains(document.activeElement)||document.activeElement===document.body;

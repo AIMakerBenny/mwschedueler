@@ -919,7 +919,7 @@ function setTab(tab){
       return;
     }
   }
-  hideCalendarEventPreview();lastCalendarPreviewPointerV2=null;
+  window.mwsResetCalendarPreviewV1?.();
   window.mwsCalendarDetailsV1?.close({restoreFocus:false,immediate:true});
   window.mwsCalendarContinuousSeriesV1?.clearHighlight?.(document.getElementById('calendarGrid'));
   if(tab==='reminders'){tab='dashboard';dashboardMode='reminders'}
@@ -1422,6 +1422,7 @@ function hideCalendarEventPreview(){
   preview.setAttribute('aria-hidden','true');
 }
 window.hideCalendarEventPreview=hideCalendarEventPreview;
+window.mwsResetCalendarPreviewV1=()=>{lastCalendarPreviewPointerV2=null;hideCalendarEventPreview()};
 
 
 function ensureCalendarYearOptions(){
@@ -2302,14 +2303,14 @@ function renderCalendar(){
   const pointerPreview=e=>{
     if(!isCalendarTabActive()){hideCalendarEventPreview();return}
     lastCalendarPreviewPointerV2={x:e.clientX,y:e.clientY};
-    if(calendarPointerEventDragV174?.dragging||document.querySelector('.modal.open')||window.mwsCalendarDetailsV1?.isOpen()){return}
+    if(calendarPointerEventDragV174?.dragging||document.querySelector('.modal.open')||window.mwsCalendarDetailsV1?.isOpen()){hideCalendarEventPreview();return}
     const node=e.target?.closest?.('.mini-event[data-evid]');
     if(node&&grid.contains(node))showCalendarEventPreview(node.dataset.evid,e.clientX,e.clientY);
     else hideCalendarEventPreview();
   };
   grid.onpointermove=pointerPreview;
   grid.onpointerover=pointerPreview;
-  grid.onpointerleave=()=>{hideCalendarEventPreview()};
+  grid.onpointerleave=grid.onpointercancel=()=>window.mwsResetCalendarPreviewV1();
   if(lastCalendarPreviewPointerV2){
     const {x,y}=lastCalendarPreviewPointerV2;
     requestAnimationFrame(()=>{
