@@ -122,7 +122,7 @@
     }
     let active='',pointer='',keyboard='';
     const cardFor=node=>node instanceof Element?node.closest('.mini-event[data-mws-ui-group]'):null;
-    const allowed=()=>!document.body.matches('.mws-calendar-event-pointer-active-v174,.calendar-template-dragging,.calendar-pointer-template-dragging,.calendar-copy-source-dragging')&&!grid.closest('#calendar')?.classList.contains('calendar-group-select-active-v2')&&!document.querySelector('.modal.open')&&!root.mwsCalendarDetailsV1?.isOpen();
+    const allowed=()=>grid.closest('#calendar')?.classList.contains('active')!==false&&!document.body.matches('.mws-calendar-event-pointer-active-v174,.calendar-template-dragging,.calendar-pointer-template-dragging,.calendar-copy-source-dragging')&&!grid.closest('#calendar')?.classList.contains('calendar-group-select-active-v2')&&!document.querySelector('.modal.open')&&!root.mwsCalendarDetailsV1?.isOpen();
     function paint(id){
       if(id===active)return;
       for(const n of nodes.get(active)||[])n.classList.remove('mws-ui-group-highlight');
@@ -241,5 +241,5 @@
       for(let week=0;week<weeks.length;week++)if(cells[week*7])observer.observe(cells[week*7]);
     }
   }
-  root.mwsCalendarContinuousSeriesV1=Object.freeze({streaks,weekSegments,render,safeColor,groupsById,contextFor});
+  root.mwsCalendarContinuousSeriesV1=Object.freeze({streaks,weekSegments,render,safeColor,groupsById,contextFor,clearHighlight:grid=>interactions.get(grid)?.clear()});
 })(typeof window!=='undefined'?window:globalThis);
