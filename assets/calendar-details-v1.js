@@ -199,7 +199,7 @@
         return {day,list,number:day.querySelector('.daynum'),count:cards.length,visible,overflow,cap:overflow?Math.min(room,visible?lastBottom+pad:0):null};
       }).filter(Boolean);
       for(const {day,list,number,count,visible,overflow,cap} of measurements){
-        const limit=cap===null?'':Math.max(0,Math.floor(cap*10)/10)+'px';
+        const limit=cap===null?'':Math.max(0,Math.ceil(cap*10)/10)+'px';
         if(list.style.getPropertyValue('--mws-calendar-fit-height')!==limit){
           if(limit)list.style.setProperty('--mws-calendar-fit-height',limit);
           else list.style.removeProperty('--mws-calendar-fit-height');
@@ -222,7 +222,7 @@
     new MutationObserver(fit).observe(grid,{childList:true});
     // Text scale changes without altering the outer grid dimensions.
     new MutationObserver(fit).observe(document.documentElement,{attributes:true,attributeFilter:['style']});
-    new MutationObserver(fit).observe(document.body,{attributes:true,attributeFilter:['data-device-mode','data-resolution']});
+    new MutationObserver(fit).observe(document.body,{attributes:true,attributeFilter:['data-device-mode','data-resolution','style']});
     if(typeof ResizeObserver==='function'){
       const observer=new ResizeObserver(fit);observer.observe(grid);
       const header=document.querySelector('.topbar');if(header)observer.observe(header);
