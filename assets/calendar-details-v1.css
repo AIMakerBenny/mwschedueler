@@ -466,7 +466,7 @@ html body[data-background-custom=true] #calendar.section.active #calendarGrid.ca
  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-card-title-v2{
   display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;
   grid-row:1;width:100%;min-height:0!important;max-height:none!important;
-  font-size:var(--cal-title-size)!important;line-height:1.2!important;
+  font-size:var(--cal-title-size)!important;line-height:1.36!important;
   white-space:normal!important;word-break:keep-all;overflow-wrap:anywhere;overflow:hidden!important;text-overflow:ellipsis!important;
  }
  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day[data-calendar-density=dense] .mini-event[data-evid] .calendar-card-title-v2{
@@ -475,7 +475,7 @@ html body[data-background-custom=true] #calendar.section.active #calendarGrid.ca
  }
  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-start-v2{
   display:block!important;grid-row:2;margin:0!important;min-height:0!important;
-  font-size:var(--cal-time-size)!important;line-height:1.13!important;overflow:hidden!important;
+  font-size:var(--cal-time-size)!important;line-height:1.22!important;overflow:hidden!important;
  }
  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].mws-steam-host-v111:not([data-calendar-game-reserved=true]){padding-right:27px!important}
  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-game-reserved=true]{padding-left:calc(var(--cal-cover-width) + 7px)!important;padding-right:5px!important}
