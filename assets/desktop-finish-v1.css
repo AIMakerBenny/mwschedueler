@@ -180,3 +180,14 @@ html body.mws-premium #mwsAccessTools :is(button,.mws-access-badge):not(.save-fa
  border-radius:4px!important;
  background-image:var(--finish-lighting)!important;
 }
+
+/* Keep the editor's own action colors, but finish the explicitly scoped
+   save/cancel surfaces after its high-specificity legacy paint rules. */
+html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 #saveEventBtn{
+ background-image:linear-gradient(110deg,color-mix(in srgb,var(--accent) 83%,var(--text)),var(--accent2,var(--accent)))!important;
+ border-radius:3px!important;
+}
+html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 #eventEditorCancelV13{
+ background-image:var(--finish-lighting)!important;
+ border-radius:3px!important;
+}
