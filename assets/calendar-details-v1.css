@@ -468,7 +468,8 @@ html body[data-background-custom=true] #calendar.section.active #calendarGrid.ca
   white-space:normal!important;word-break:keep-all;overflow-wrap:anywhere;overflow:hidden!important;text-overflow:ellipsis!important;
  }
  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day[data-calendar-density=dense] .mini-event[data-evid] .calendar-card-title-v2{
-  display:block!important;white-space:nowrap!important;
+  /* Dense cells still allow two lines for a title that needs them. The whole-row fitter handles the extra height. */
+  display:-webkit-box!important;-webkit-line-clamp:2;white-space:normal!important;
  }
  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-start-v2{
   display:block!important;grid-row:2;margin:0!important;min-height:0!important;
