@@ -40,7 +40,7 @@ const noCardOverlap=getComputedStyle(slot).position==='static'?titleRect.top>=sl
 const heading=getComputedStyle($('#pageTitle')).fontSize;
 const shellPaint=getComputedStyle($('.main')),gridPaint=getComputedStyle($('#calendarGrid')),railPaint=getComputedStyle($('.sidebar')),theme=getComputedStyle(document.body);
 const modernShell=shellPaint.backgroundImage==='none'&&railPaint.backgroundImage==='none'&&shellPaint.boxShadow==='none'&&railPaint.boxShadow==='none'&&!gridPaint.backgroundImage.includes('url(')&&!theme.getPropertyValue('--mws-calendar-brush').trim();
-const charcoalShell=theme.backgroundColor==='rgb(13, 15, 20)'&&shellPaint.backgroundColor==='rgb(23, 23, 28)'&&railPaint.backgroundColor===shellPaint.backgroundColor&&theme.getPropertyValue('--panel').trim()==='#171920'&&theme.getPropertyValue('--text').trim()==='#f5f5f7';
+const navyShell=theme.backgroundColor==='rgb(18, 25, 35)'&&shellPaint.backgroundColor==='rgb(27, 38, 51)'&&railPaint.backgroundColor===shellPaint.backgroundColor&&theme.getPropertyValue('--panel').trim()==='#1b2633'&&theme.getPropertyValue('--text').trim()==='#e5edf5'&&theme.getPropertyValue('--accent').trim()==='#669dce';
 document.body.dataset.theme='rose';const alternateThemeKept=getComputedStyle(document.body).getPropertyValue('--bg').trim()==='#160d14'&&getComputedStyle(document.body).getPropertyValue('--accent').trim()==='#e65b9c'&&getComputedStyle($('.main')).backgroundColor===getComputedStyle($('.sidebar')).backgroundColor;document.body.dataset.theme='neon';
 const headerFit=rect($('.top-left')).right<=rect($('.clock')).left||rect($('.top-left')).bottom<=rect($('.clock')).top;
 const tab=$('[data-calendar-view-tab="timeline"]');tab.click();
@@ -61,7 +61,7 @@ window.resetPageTextScaleV54();controlButtons[1].click();const scaleIncrease=lab
 controlButtons[0].click();const scaleDecrease=label.textContent==='100%';controlButtons[1].click();
 $('#calendar').classList.remove('active');$('#gameF1Racing').classList.add('active');applyPageTextScalesV54();const scalePerPage=label.textContent==='100%';
 $('#gameF1Racing').classList.remove('active');$('#calendar').classList.add('active');applyPageTextScalesV54();const scaleRetained=label.textContent==='105%';controlButtons[2].click();const scaleReset=label.textContent==='100%';
-const result={noCardOverlap,headingOK:parseFloat(heading)<=20,modernShell,charcoalShell,alternateThemeKept,headerFit,gameTitle,searchTitle,monthTitle,inactiveTitleSafe,f1ShellRestored,scaleInSidebar,scaleIncrease,scaleDecrease,scalePerPage,scaleRetained,scaleReset,noMutation:base===JSON.stringify(events),noRootOverflow:document.documentElement.scrollWidth<=innerWidth+3};
+const result={noCardOverlap,headingOK:parseFloat(heading)<=20,modernShell,navyShell,alternateThemeKept,headerFit,gameTitle,searchTitle,monthTitle,inactiveTitleSafe,f1ShellRestored,scaleInSidebar,scaleIncrease,scaleDecrease,scalePerPage,scaleRetained,scaleReset,noMutation:base===JSON.stringify(events),noRootOverflow:document.documentElement.scrollWidth<=innerWidth+3};
 document.querySelector('#result').textContent=JSON.stringify(result);
 `;
 const temp=mkdtempSync(path.join(os.tmpdir(),'mws-workspace-clean-'));
