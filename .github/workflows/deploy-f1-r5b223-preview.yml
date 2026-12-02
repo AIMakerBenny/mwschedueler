@@ -1,0 +1,69 @@
+name: Deploy isolated F1 R5-b223 preview
+
+on:
+  push:
+    branches:
+      - f1-unified-redesign-v11-20261012
+    paths:
+      - '.github/workflows/deploy-f1-r5b223-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: f1-r5b223-isolated-preview
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    name: Publish isolated static F1 preview without production data bindings
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout approved F1 development branch
+        uses: actions/checkout@v4
+      - name: Set up Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify frozen F1 engine and Majoku-only access
+        run: |
+          node --check assets/f1-racing-v1.js
+          node scripts/qa-f1-unified-v11-smoke.mjs
+          node --test scripts/qa-f1-v12-r5b177-held-corridor.test.mjs
+          node scripts/qa-f1-v12-r5b48-single-track-access.mjs
+      - name: Generate isolated static-only Cloudflare config
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const config={
+            name:'mawang-f1-r5b223-preview',
+            compatibility_date:'2026-09-10',
+            assets:{directory:'./',not_found_handling:'single-page-application'},
+            vars:{MWS_ENV:'f1-isolated-static-preview'}
+          };
+          // Deliberately NO main, D1, R2, services, secrets, routes, or production name.
+          fs.writeFileSync('wrangler.f1-isolated-preview.json',JSON.stringify(config,null,2));
+          if(config.name==='mawang-scheduler'||config.d1_databases||config.r2_buckets||config.main)
+            throw new Error('Production isolation failed');
+          NODE
+      - name: Install Wrangler
+        run: npm install --no-audit --no-fund
+      - name: Deploy separate preview Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config wrangler.f1-isolated-preview.json
+      - name: Validate public preview HTML and exact F1 engine asset
+        run: |
+          set -euo pipefail
+          BASE="https://mawang-f1-r5b223-preview.majoku.workers.dev"
+          curl -fsSL --retry 5 --retry-delay 3 --max-time 30 "$BASE/" -o /tmp/f1-preview-index.html
+          curl -fsSL --retry 5 --retry-delay 3 --max-time 30 "$BASE/assets/f1-racing-v1.js?sha=$GITHUB_SHA" -o /tmp/f1-preview-engine.js
+          grep -Fq 'id="f1RacingShellV180"' /tmp/f1-preview-index.html
+          grep -Fq 'finishingFormerAttackV12' /tmp/f1-preview-engine.js
+          node --check /tmp/f1-preview-engine.js
+          echo "ISOLATED_STATIC_PREVIEW_DEPLOYED=$BASE"
+          echo "NOTE: Static visual preview only. Admin/data APIs are deliberately unavailable."
