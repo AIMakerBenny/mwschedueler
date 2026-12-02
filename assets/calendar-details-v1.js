@@ -191,8 +191,8 @@
         if(list.classList.contains('mws-day-list-expand-v1'))return null;
         const box=list.getBoundingClientRect(),cell=day.getBoundingClientRect(),ds=getComputedStyle(day),ls=getComputedStyle(list);
         const bottom=px(ds.paddingBottom)+px(ds.borderBottomWidth),pad=px(ls.paddingBottom);
-        const scale=day.offsetHeight>0?cell.height/day.offsetHeight:1;
-        const unit=Number.isFinite(scale)&&scale>0?scale:1;
+        const zoom=day.currentCSSZoom;
+        const unit=Number.isFinite(zoom)&&zoom>0?zoom:1;
         const room=Math.max(0,(cell.bottom-box.top)/unit-bottom);
         let visible=0,lastBottom=0;
         for(const card of cards){
@@ -201,7 +201,7 @@
           visible++;lastBottom=end;
         }
         const overflow=visible<cards.length;
-        return {day,list,number:day.querySelector('.daynum'),count:cards.length,visible,overflow,cap:overflow?Math.min(room,visible?lastBottom+pad:0):null};
+        return {day,list,number:day.querySelector('.daynum'),count:cards.length,visible,overflow,cap:overflow?Math.max(0,visible?lastBottom+pad:0):null};
       }).filter(Boolean);
       for(const {day,list,number,count,visible,overflow,cap} of measurements){
         const limit=cap===null?'':Math.max(0,Math.ceil(cap*10)/10)+'px';

@@ -446,7 +446,7 @@ html body[data-background-custom=true] #calendar.section.active #calendarGrid.ca
   margin:0!important;padding:0 2px 3px!important;box-sizing:border-box;
   overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior-y:auto;
  }
- html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-day-events-v2:not(.mws-day-list-expand-v1){max-height:var(--mws-calendar-fit-height,none);scroll-snap-type:y proximity}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-day-events-v2:not(.mws-day-list-expand-v1){max-height:var(--mws-calendar-fit-height,none)!important;scroll-snap-type:y proximity;scroll-behavior:auto!important;flex:0 0 auto!important}
  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-day-events-v2::-webkit-scrollbar{display:none}
  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-day-events-v2:empty{padding:0!important;margin:0!important;height:0!important;pointer-events:none}
  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day.mws-day-expand-v1{overflow:visible!important}
