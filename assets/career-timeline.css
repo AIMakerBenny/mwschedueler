@@ -11,7 +11,7 @@
 .career-month li{margin:.4rem 0}
 .career-tags{display:flex;gap:.5rem;font-size:.8rem}
 .cv-panel{max-width:1240px;margin:0 auto;min-width:0;color:var(--cv-ink);position:relative;isolation:isolate;overflow-anchor:none}
-.cv-panel::before{content:'';position:absolute;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(ellipse 40% 290px at 50% var(--cv-light,260px),color-mix(in srgb,var(--cv-accent) 9%,transparent),transparent 100%)}
+.cv-scroll-glow-v2{position:absolute;left:50%;top:0;width:80%;height:580px;pointer-events:none;z-index:-2;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--cv-accent) 9%,transparent),transparent 72%);transform:translate3d(-50%,-30px,0);will-change:transform;contain:paint}
 .cv-panel button,.cv-panel input{font:inherit;color:inherit;box-sizing:border-box}
 .cv-panel button{cursor:var(--mws-cursor-pointer,pointer)}
 .cv-panel button:focus-visible,.cv-panel input:focus-visible,.cv-panel summary:focus-visible{outline:2px solid var(--cv-accent);outline-offset:3px}
@@ -53,7 +53,7 @@
   isolation:isolate;
 }
 .cv-axis::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;transform:translateX(-50%);background:color-mix(in srgb,var(--cv-ink) 17%,transparent);z-index:-1}
-.cv-axis::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;transform:translateX(-50%);background:radial-gradient(ellipse 2px 90px at 50% var(--cv-focus,0px),var(--cv-accent),transparent);pointer-events:none;z-index:-1;opacity:.8}
+.cv-scroll-line-v2{position:absolute;left:50%;top:0;width:2px;height:180px;transform:translate3d(-50%,-90px,0);background:radial-gradient(ellipse at center,var(--cv-accent),transparent);pointer-events:none;z-index:-1;opacity:.8;will-change:transform;contain:paint}
 .cv-year{position:relative;margin:0;padding:28px 0 12px}
 .cv-year-heading{position:relative;width:max-content;max-width:100%;display:flex;align-items:baseline;gap:9px;margin:0 auto 18px;padding:5px 16px;background:var(--bg);border:1px solid var(--border);border-radius:10px;font-size:40px;line-height:1.18;font-weight:780;letter-spacing:-.045em;color:var(--cv-ink)}
 .cv-year-heading small{font-size:11px;font-weight:550;color:var(--cv-muted);letter-spacing:0}
@@ -110,7 +110,7 @@
   transition:border-color .18s,box-shadow .18s,background .18s;
 }
 .cv-card:hover,.cv-card[open]{border-color:var(--cv-tone,var(--cv-accent));box-shadow:0 8px 25px #0003,0 0 0 1px color-mix(in srgb,var(--cv-tone) 18%,transparent)}
-.cv-pair .cv-card{border-color:color-mix(in srgb,var(--cv-tone,var(--cv-accent)) calc(var(--cv-p) * 22%),var(--border))}
+.cv-pair .cv-card{border-color:color-mix(in srgb,var(--cv-tone,var(--cv-accent)) 22%,var(--border))}
 .cv-pair .cv-card:hover,.cv-pair .cv-card[open]{border-color:var(--cv-tone,var(--cv-accent))}
 .cv-card[open]{background:linear-gradient(145deg,color-mix(in srgb,var(--cv-tone) 9%,var(--cv-card-bg)),var(--cv-card-bg) 70%)}
 .cv-record{position:relative;display:grid;align-items:center;gap:13px;min-height:90px;padding:13px 27px 13px 17px;cursor:var(--mws-cursor-pointer,pointer);list-style:none;overflow-wrap:anywhere}
@@ -181,7 +181,7 @@
   .cv-map-label small{font-size:10px}
   .cv-legacy-link{font-size:10px!important;padding:4px;min-height:30px!important;height:30px!important}
   .cv-axis{--cv-shift:24px;--cv-half-gap:20px;--cv-travel-extra:0%;--cv-scale-loss:.04;--cv-lift:8px;padding:0 var(--cv-shift) 12px 4px}
-  .cv-axis::before,.cv-axis::after{left:23px}
+  .cv-axis::before,.cv-scroll-line-v2{left:23px}
   .cv-year{padding-top:12px}
   .cv-year::before{left:-4px}
   .cv-year-heading{margin:4px 0 12px 4px;padding:6px 10px;font-size:27px}
@@ -268,3 +268,7 @@ html[data-mws-motion=reduced] .cv-step,html[data-mws-motion=reduced] .cv-junctio
  #careerTimeline .cv-year-heading{font-variant-numeric:tabular-nums}
  #careerTimeline .cv-outcome-title{font-size:17px}
 }
+
+/* Decorative glow is clipped at the document edges without clipping card focus. */
+.cv-scroll-glow-v2,.cv-scroll-line-v2{user-select:none}
+#careerTimeline:not(.active) :is(.cv-scroll-glow-v2,.cv-scroll-line-v2){will-change:auto}
