@@ -6,11 +6,11 @@ body.mws-premium{
  --finish-shell:color-mix(in srgb,var(--bg) 88%,var(--panel2));
  --finish-rail:color-mix(in srgb,var(--sidebar) 74%,var(--panel2));
  --finish-rail-edge:color-mix(in srgb,var(--text) 13%,var(--sidebar));
- --finish-face:color-mix(in srgb,var(--panel) 84%,var(--panel2));
- --finish-face-light:color-mix(in srgb,var(--finish-face) 92%,var(--text));
+ --finish-face:var(--navy-card,color-mix(in srgb,var(--panel) 84%,var(--panel2)));
+ --finish-face-light:var(--navy-hover,color-mix(in srgb,var(--finish-face) 92%,var(--text)));
  --finish-face-dark:color-mix(in srgb,var(--finish-face) 90%,var(--bg));
  --finish-well:color-mix(in srgb,var(--input) 92%,var(--bg));
- --finish-line:color-mix(in srgb,var(--text) 13%,var(--panel));
+ --finish-line:var(--navy-soft-edge,color-mix(in srgb,var(--text) 13%,var(--panel)));
  --finish-edge:color-mix(in srgb,var(--text) 12%,transparent);
  --finish-muted:color-mix(in srgb,var(--muted) 88%,var(--text));
  --finish-ink:color-mix(in srgb,var(--text) 96%,var(--panel));
@@ -82,7 +82,7 @@ html body.mws-premium :is(#dashboard,#contacts,#contactFrequency,#contentApplica
 }
 html body.mws-premium :is(#dashboard,#contacts,#contactFrequency,#contentApplications,#posts,#friendFinder,#sniper,#targets,#memos,#worldtime,#bsandong,#legacy,#export,#settings) button.primary:not([style*="background"]):not(.card){
  background-color:var(--accent2,var(--accent))!important;
- background-image:linear-gradient(110deg,color-mix(in srgb,var(--accent) 81%,var(--text)),var(--accent2,var(--accent)))!important;
+ background-image:var(--navy-primary,linear-gradient(110deg,color-mix(in srgb,var(--accent) 81%,var(--text)),var(--accent2,var(--accent))))!important;
  border-color:color-mix(in srgb,var(--accent) 64%,var(--text))!important;
 }
 html body.mws-premium :is(#dashboard,#contacts,#contactFrequency,#contentApplications,#posts,#friendFinder,#sniper,#targets,#memos,#worldtime,#bsandong,#legacy,#export,#settings) :is(button.secondary,button.ghost,button.pillbtn):not([style*="background"]):not(.card):not(:is(.active,[aria-selected=true],[aria-pressed=true],[aria-expanded=true])){
@@ -121,12 +121,12 @@ html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile
 }
 html body.mws-premium:has(#calendar.section.active) .app>.main>.topbar #newEventBtn{
  border-radius:4px!important;
- background-image:linear-gradient(120deg,color-mix(in srgb,var(--accent) 80%,var(--text)),var(--accent2,var(--accent)))!important;
+ background-image:var(--navy-primary,linear-gradient(120deg,color-mix(in srgb,var(--accent) 80%,var(--text)),var(--accent2,var(--accent))))!important;
  color:var(--text)!important;box-shadow:var(--finish-rim)!important;
 }
 html body.mws-premium:not([data-background-custom=true]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1{
- --cal-well:color-mix(in srgb,var(--panel) 91%,var(--panel2));
- --cal-raised:color-mix(in srgb,var(--panel) 78%,var(--panel2));
+ --cal-well:var(--calendar-grid-surface,color-mix(in srgb,var(--panel) 91%,var(--panel2)));
+ --cal-raised:var(--navy-card,color-mix(in srgb,var(--panel) 78%,var(--panel2)));
  --cal-seam:color-mix(in srgb,var(--text) 12%,transparent);
 }
 html body.mws-premium #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]{
@@ -167,7 +167,7 @@ html body.mws-premium :is(#eventModal,#contactModal) :is(button.primary,button.s
  background-image:var(--finish-lighting)!important;
 }
 html body.mws-premium :is(#eventModal,#contactModal) button.primary:not([style*="background"]){
- background-image:linear-gradient(110deg,color-mix(in srgb,var(--accent) 81%,var(--text)),var(--accent2,var(--accent)))!important;
+ background-image:var(--navy-primary,linear-gradient(110deg,color-mix(in srgb,var(--accent) 81%,var(--text)),var(--accent2,var(--accent))))!important;
 }
 html body.mws-premium :is(#eventModal,#contactModal) :is(input:not([type=color]):not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea):not([aria-invalid=true]){
  border-radius:3px!important;
@@ -184,7 +184,7 @@ html body.mws-premium #mwsAccessTools :is(button,.mws-access-badge):not(.save-fa
 /* Keep the editor's own action colors, but finish the explicitly scoped
    save/cancel surfaces after its high-specificity legacy paint rules. */
 html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 #saveEventBtn{
- background-image:linear-gradient(110deg,color-mix(in srgb,var(--accent) 83%,var(--text)),var(--accent2,var(--accent)))!important;
+ background-image:var(--navy-primary,linear-gradient(110deg,color-mix(in srgb,var(--accent) 83%,var(--text)),var(--accent2,var(--accent))))!important;
  border-radius:3px!important;
 }
 html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 #eventEditorCancelV13{

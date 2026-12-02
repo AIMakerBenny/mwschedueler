@@ -343,10 +343,10 @@ html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1{
  --cal-seam:color-mix(in srgb,var(--text) 11%,transparent);
  --cal-ink:color-mix(in srgb,var(--text) 93%,var(--panel));
  --cal-muted-ink:color-mix(in srgb,var(--text) 68%,var(--panel));
- --cal-hover-card:color-mix(in srgb,var(--cal-raised) 92%,var(--text));
+ --cal-hover-card:var(--navy-hover,color-mix(in srgb,var(--cal-raised) 92%,var(--text)));
  --cal-active-card:color-mix(in srgb,var(--accent) 19%,var(--cal-raised));
- --cal-group-hover-card:color-mix(in srgb,var(--cal-raised) 94%,var(--text));
- --cal-hover-edge:color-mix(in srgb,var(--accent) 32%,var(--cal-raised));
+ --cal-group-hover-card:var(--navy-card-light,color-mix(in srgb,var(--cal-raised) 96%,var(--text)));
+ --cal-hover-edge:var(--navy-hover-edge,color-mix(in srgb,var(--accent) 32%,var(--cal-raised)));
  --cal-selection-edge:color-mix(in srgb,var(--accent) 68%,var(--muted));
  --cal-title-size:calc(12.5px * var(--ui-text-scale,1));
  --cal-time-size:calc(10.5px * var(--ui-text-scale,1));
@@ -428,11 +428,11 @@ html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .
  html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:active:not(:has(button:active)){background:var(--cal-active-card)!important}
 }
 html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-continuous-ribbon-v1{
- background:color-mix(in srgb,var(--series-color) 40%,var(--panel))!important;
+ background:color-mix(in srgb,var(--series-color) 88%,var(--text))!important;
  box-shadow:none!important;border-radius:2px;height:3px!important;
 }
-html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-continuous-ribbon-v1.mws-ui-group-highlight{background:color-mix(in srgb,var(--series-color) 53%,var(--cal-raised))!important;overflow:visible;z-index:4}
-html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-continuous-ribbon-v1.mws-ui-group-highlight::after{content:attr(data-series-title);position:absolute;left:0;bottom:5px;max-width:min(240px,100%);padding:3px 6px;border-radius:4px;background:var(--panel);color:var(--text);font-size:11px;line-height:1.3;border:1px solid var(--cal-hover-edge);overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-continuous-ribbon-v1.mws-ui-group-highlight{background:color-mix(in srgb,var(--series-color) 76%,var(--text))!important;overflow:visible;z-index:4}
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-continuous-ribbon-v1.mws-ui-group-highlight::after{content:attr(data-series-title);position:absolute;left:0;bottom:5px;max-width:min(240px,100%);padding:3px 6px;border-radius:4px;background:var(--panel);color:var(--text);font-size:11px;line-height:1.3;border:1px solid color-mix(in srgb,var(--series-color) 75%,var(--text));overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 html body[data-background-custom=true] #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1{
  background-image:linear-gradient(rgb(0 0 0 / var(--custom-bg-dim)),rgb(0 0 0 / var(--custom-bg-dim))),var(--custom-bg-image)!important;
  background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;

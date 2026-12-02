@@ -25,7 +25,7 @@
   padding:0;
   border:0;
   border-radius:4px;
-  background:color-mix(in srgb,var(--series-color) 54%,var(--panel,#171920));
+  background:color-mix(in srgb,var(--series-color) 88%,var(--text));
   box-shadow:none;
   overflow:hidden;
   white-space:nowrap;

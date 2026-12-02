@@ -40,7 +40,7 @@ const noCardOverlap=getComputedStyle(slot).position==='static'?titleRect.top>=sl
 const heading=getComputedStyle($('#pageTitle')).fontSize;
 const shellPaint=getComputedStyle($('.main')),gridPaint=getComputedStyle($('#calendarGrid')),railPaint=getComputedStyle($('.sidebar')),theme=getComputedStyle(document.body);
 const modernShell=shellPaint.backgroundImage==='none'&&railPaint.backgroundImage==='none'&&shellPaint.boxShadow==='none'&&railPaint.boxShadow==='none'&&!gridPaint.backgroundImage.includes('url(')&&!theme.getPropertyValue('--mws-calendar-brush').trim();
-const navyShell=theme.backgroundColor==='rgb(18, 25, 35)'&&shellPaint.backgroundColor==='rgb(27, 38, 51)'&&railPaint.backgroundColor===shellPaint.backgroundColor&&theme.getPropertyValue('--panel').trim()==='#1b2633'&&theme.getPropertyValue('--text').trim()==='#e5edf5'&&theme.getPropertyValue('--accent').trim()==='#669dce';
+const navyShell=theme.backgroundColor==='rgb(15, 20, 27)'&&shellPaint.backgroundColor==='rgb(19, 26, 36)'&&railPaint.backgroundColor===shellPaint.backgroundColor&&theme.getPropertyValue('--panel').trim()==='#131a24'&&theme.getPropertyValue('--text').trim()==='#e6eef7'&&theme.getPropertyValue('--accent').trim()==='#66c0f4';
 document.body.dataset.theme='rose';const alternateThemeKept=getComputedStyle(document.body).getPropertyValue('--bg').trim()==='#160d14'&&getComputedStyle(document.body).getPropertyValue('--accent').trim()==='#e65b9c'&&getComputedStyle($('.main')).backgroundColor===getComputedStyle($('.sidebar')).backgroundColor;document.body.dataset.theme='neon';
 const headerFit=rect($('.top-left')).right<=rect($('.clock')).left||rect($('.top-left')).bottom<=rect($('.clock')).top;
 const tab=$('[data-calendar-view-tab="timeline"]');tab.click();
