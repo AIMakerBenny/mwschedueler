@@ -21,7 +21,7 @@
       raf=0;
       const cards=[...grid.children].filter(e=>e.classList.contains('post-applicant-card'));
       if(!active()||!cards.length){
-        grid.classList.remove('mws-post-masonry-v3');
+        if(grid.classList.contains('mws-post-masonry-v3'))grid.classList.remove('mws-post-masonry-v3');
         for(const card of watched)observer.unobserve(card);
         watched.clear();return;
       }
@@ -35,7 +35,7 @@
         if(card.style.getPropertyValue('--post-masonry-span')!==span)card.style.setProperty('--post-masonry-span',span);
         if(!watched.has(card)){watched.add(card);observer.observe(card);}
       }
-      grid.classList.add('mws-post-masonry-v3');
+      if(!grid.classList.contains('mws-post-masonry-v3'))grid.classList.add('mws-post-masonry-v3');
     }
     observer.observe(grid);
     new MutationObserver(schedule).observe(grid,{childList:true,attributes:true,attributeFilter:['class','style']});
