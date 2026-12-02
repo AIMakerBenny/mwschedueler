@@ -717,7 +717,7 @@ body.mws-premium:has(#calendar.section.active){
 }
 body.mws-premium[data-theme=neon]:has(#calendar.section.active){
  --cal-workspace-surface:var(--panel);
- --cal-control-surface:color-mix(in srgb,var(--panel) 78%,var(--panel2));
+ --cal-control-surface:var(--navy-card-light,color-mix(in srgb,var(--panel) 78%,var(--panel2)));
  --cal-line:color-mix(in srgb,var(--text) 10%,transparent);
 }
 html body.mws-premium:has(#calendar.section.active) .app>:is(.main,.sidebar){

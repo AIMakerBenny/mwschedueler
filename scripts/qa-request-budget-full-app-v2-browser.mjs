@@ -212,6 +212,17 @@ try{
   const checkFinish=async label=>{const result=await verifyFinishGeometry();assert(result.baseline||result.loaded&&result.checked>0&&result.changed.length===0,'Paint-only geometry '+label+' '+JSON.stringify(result));console.log('DESKTOP_FINISH_GEOMETRY '+label+' '+JSON.stringify(result))};
   await checkFinish('calendar');
   await capture('calendar');
+  if(viewport[0]>=901){
+   const point=await browser.evaluate(`(()=>{const cards=[...document.querySelectorAll('#calendarGrid .day .mini-event[data-evid]:not(.rest-event):not(.event-details-selected-v1):not(.mws-agenda-link-v1):not(.calendar-group-selected-v2)')];for(const c of cards){const r=c.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(document.elementFromPoint(x,y)?.closest('.mini-event')===c)return {id:c.dataset.evid,x,y,rect:[r.x,r.y,r.width,r.height]}}throw Error('No visible hover target')})()`);
+   await browser.movePoint(point.x,point.y);
+   await pause(180);
+   const state=await browser.evaluate(`(()=>{const c=[...document.querySelectorAll('#calendarGrid .mini-event[data-evid]')].find(n=>n.dataset.evid===`+JSON.stringify(point.id)+`&&n.matches(':hover'));if(!c)return null;const s=getComputedStyle(c),r=c.getBoundingClientRect();return {outline:s.outlineStyle,width:s.outlineWidth,shadow:s.boxShadow,rect:[r.x,r.y,r.width,r.height],transform:s.transform}})()`);
+   assert(state&&state.outline==='solid'&&state.width==='1px'&&state.shadow==='none'&&state.transform==='none'&&JSON.stringify(state.rect)===JSON.stringify(point.rect),'Direct pointer hover geometry/material '+JSON.stringify(state));
+   await capture('calendar-pointer-hover');
+   await browser.movePoint(viewport[0]-10,0);
+   await pause(180);
+   assert(await browser.evaluate("!document.querySelector('#calendarGrid .mini-event:hover')"),'Pointer hover must clear');
+  }
   // Real upload and removal through the existing settings handlers.
   // Synthetic image is confined to isolated QA; never a product asset.
   const wallpaperBefore=calls.length;
@@ -279,7 +290,7 @@ try{
    assert((geom.cardMaterial.normal.paint==='none'||geom.cardMaterial.normal.paint.includes('linear-gradient'))&&geom.cardMaterial.normal.shadow==='none'&&geom.cardMaterial.normal.transform==='none'&&geom.cardMaterial.selected.outline==='solid'&&geom.cardMaterial.group.width==='2px'&&geom.cardMaterial.drag.outline==='dashed'&&geom.cardMaterial.unknown==='solid'&&geom.cardMaterial.rest&&[geom.cardMaterial.selected,geom.cardMaterial.group,geom.cardMaterial.drag].every(v=>v.stable&&v.transform==='none'),'Card state material '+JSON.stringify(geom.cardMaterial));
    assert(geom.cardMaterial.hoverGroup.outline==='none'&&geom.cardMaterial.hoverGroup.shadow==='none'&&geom.cardMaterial.hoverGroup.background!==geom.cardMaterial.normal.background&&geom.cardMaterial.hoverGroup.background!==geom.cardMaterial.selected.background&&geom.cardMaterial.hoverGroup.weight===geom.cardMaterial.normal.weight&&geom.cardMaterial.hoverGroup.stable,'Group hover must be a distinct restrained paint state '+JSON.stringify(geom.cardMaterial));
    geom.navyTheme=await browser.evaluate(`(()=>{const previous=document.body.dataset.theme;try{document.body.dataset.theme='neon';const s=getComputedStyle(document.body);return {bg:s.getPropertyValue('--bg').trim(),panel:s.getPropertyValue('--panel').trim(),accent:s.getPropertyValue('--accent').trim(),name:document.querySelector('#themeSelect option[value=neon]')?.textContent}}finally{document.body.dataset.theme=previous}})()`);
-   assert.deepEqual(geom.navyTheme,{bg:'#121923',panel:'#1b2633',accent:'#669dce',name:'딥 네이비'});
+   assert.deepEqual(geom.navyTheme,{bg:'#0f141b',panel:'#131a24',accent:'#66c0f4',name:'딥 네이비'});
    geom.gameSlots=await browser.evaluate(`(async()=>{const slots=[...document.querySelectorAll('#calendarGrid .mws-steam-slot-v111.linked:has(img)')];await Promise.all(slots.map(b=>b.firstElementChild.decode()));return slots.map(b=>{const card=b.closest('.mini-event'),title=card.querySelector('.calendar-card-title-v2'),vr=card.querySelector('.calendar-vr-badge-v1'),r=b.getBoundingClientRect(),t=title.getBoundingClientRect(),v=vr?.getBoundingClientRect(),day=card.closest('.day'),style=getComputedStyle(day),width=day.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);return {id:card.dataset.evid,width:r.width,height:r.height,decoded:b.firstElementChild.naturalWidth>0,titleClear:t.left>=r.right-1,vrClear:!v||v.left>=r.right-1,wide:width>=215,fit:title.scrollWidth<=title.clientWidth+1,label:b.getAttribute('aria-label')}})})()`);
    assert(geom.gameSlots.length===2&&geom.gameSlots.every(x=>x.decoded&&x.titleClear&&x.vrClear&&x.height>=20&&x.width>=(x.wide?40:27)&&x.fit&&x.label.includes('게임 수정')),'Linked game slot geometry '+JSON.stringify(geom.gameSlots));
    if(viewport[0]>=2200&&viewport[1]>=1200){
