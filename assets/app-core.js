@@ -168,9 +168,9 @@ function mwsThemeHexV1(v){return typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?
 function mwsThemeColorsV1(v){const out={};for(const [k] of MWS_THEME_FIELDS_V1)out[k]=mwsThemeHexV1(v?.[k])||MWS_THEME_DEFAULT_V1[k];return out}
 function mwsThemeLibraryV1(v){return (Array.isArray(v)?v:[]).filter(x=>x&&typeof x.name==='string'&&x.name.trim()&&x.colors&&MWS_THEME_FIELDS_V1.every(([k])=>mwsThemeHexV1(x.colors[k]))).slice(0,16).map(x=>({name:x.name.trim().slice(0,40),colors:mwsThemeColorsV1(x.colors)}))}
 function mwsApplyThemePaintV1(){
- const body=document.body,custom=data.theme==='custom';
+ const body=document.body,custom=data.theme==='custom',colors=mwsThemeColorsV1(data.customTheme);
  body.dataset.theme=custom||THEME_META.some(t=>t.id===data.theme)?data.theme:'neon';
- for(const [k] of MWS_THEME_FIELDS_V1){const prop='--mws-custom-'+k;if(custom)body.style.setProperty(prop,mwsThemeColorsV1(data.customTheme)[k]);else body.style.removeProperty(prop)}
+ for(const [k] of MWS_THEME_FIELDS_V1){const prop='--mws-custom-'+k;if(custom)body.style.setProperty(prop,colors[k]);else body.style.removeProperty(prop)}
 }
 function mwsReadThemeColorsV1(){
  if(data.theme==='custom')return mwsThemeColorsV1(data.customTheme);
@@ -184,10 +184,10 @@ function mwsThemeContrastV1(a,b){
 function mwsThemeStatusV1(){
  const el=document.getElementById('mwsThemeContrastV1');if(!el)return;const c=mwsReadThemeColorsV1(),surfaces=[c.bg,c.panel,c.card],ratio=Math.min(...surfaces.map(s=>mwsThemeContrastV1(c.ink,s)),...surfaces.map(s=>mwsThemeContrastV1(c.muted,s)));el.textContent=ratio>=4.5?'텍스트 대비 '+ratio.toFixed(1)+':1':'텍스트 대비 '+ratio.toFixed(1)+':1 · 가독성 보정 권장';el.dataset.low=String(ratio<4.5)
 }
-function mwsThemeSetColorsV1(colors,{refresh=true}={}){
- data.customTheme=mwsThemeColorsV1(colors);data.theme='custom';mwsApplyThemePaintV1();updateUpcomingAccent();mwsSaveDevicePrefs(data);
+function mwsThemeSetColorsV1(colors,{refresh=true,save=true}={}){
+ data.customTheme=mwsThemeColorsV1(colors);data.theme='custom';mwsApplyThemePaintV1();updateUpcomingAccent();if(save)mwsSaveDevicePrefs(data);
  const select=document.getElementById('themeSelect');if(select)select.value='custom';
- if(refresh)renderThemeGrid();else{document.querySelectorAll('#themeGrid .theme-card').forEach(b=>b.classList.toggle('active',b.dataset.themeId==='custom'));mwsThemeStatusV1()}
+ if(refresh)renderThemeGrid();else{document.querySelectorAll('#themeGrid .theme-card').forEach(b=>b.classList.toggle('active',b.dataset.themeId==='custom'));const swatches=document.querySelectorAll('#themeGrid [data-theme-id=custom] .theme-swatch');[data.customTheme.bg,data.customTheme.panel,data.customTheme.accent].forEach((c,i)=>{if(swatches[i])swatches[i].style.background=c});mwsThemeStatusV1()}
 }
 function mwsRenderThemeEditorV1(){
  const host=document.getElementById('mwsThemeEditorV1');if(!host)return;
@@ -198,10 +198,10 @@ function mwsRenderThemeEditorV1(){
    const title=document.createElement('span');title.textContent=label;
    const picker=document.createElement('input');picker.type='color';picker.dataset.colorKey=k;picker.setAttribute('aria-label',label+' 색상');
    const hex=document.createElement('input');hex.type='text';hex.maxLength=7;hex.spellcheck=false;hex.dataset.hexKey=k;hex.setAttribute('aria-label',label+' HEX');hex.autocomplete='off';
-   const set=v=>{const color=mwsThemeHexV1(v);if(!color){hex.setAttribute('aria-invalid','true');return}hex.removeAttribute('aria-invalid');picker.value=color;hex.value=color;mwsThemeSetColorsV1({...mwsReadThemeColorsV1(),[k]:color},{refresh:false})};
-   picker.addEventListener('input',()=>set(picker.value));picker.addEventListener('change',()=>set(picker.value));
+   const set=(v,save=true)=>{const color=mwsThemeHexV1(v);if(!color){hex.setAttribute('aria-invalid','true');return}hex.removeAttribute('aria-invalid');picker.value=color;hex.value=color;mwsThemeSetColorsV1({...mwsReadThemeColorsV1(),[k]:color},{refresh:false,save})};
+   picker.addEventListener('input',()=>set(picker.value,false));picker.addEventListener('change',()=>set(picker.value));
    hex.addEventListener('change',()=>set(hex.value));hex.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();set(hex.value);hex.blur()}});
-   row.append(title,picker,hex);fields.append(row)
+   const reset=document.createElement('button');reset.type='button';reset.className='secondary';reset.textContent='↺';reset.title=label+' 기본색 복원';reset.setAttribute('aria-label',label+' 기본색 복원');reset.onclick=e=>{e.preventDefault();set(MWS_THEME_DEFAULT_V1[k])};row.append(title,picker,hex,reset);fields.append(row)
   }
   host.querySelector('[data-theme-reset]').onclick=()=>applyTheme('neon');
   host.querySelector('[data-theme-contrast]').onclick=()=>{const c=mwsReadThemeColorsV1();const surfaces=[c.bg,c.panel,c.card];for(const k of ['ink','muted'])if(Math.min(...surfaces.map(s=>mwsThemeContrastV1(c[k],s)))<4.5){const opts=['#ffffff','#000000'].sort((a,b)=>Math.min(...surfaces.map(s=>mwsThemeContrastV1(b,s)))-Math.min(...surfaces.map(s=>mwsThemeContrastV1(a,s))));c[k]=opts[0]}mwsThemeSetColorsV1(c)};

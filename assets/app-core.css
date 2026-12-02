@@ -6267,8 +6267,8 @@ body:not(.sidebar-pinned) .sidebar:not(.mws-sidebar-expanded-v2)::after{display:
 
 /* Device-local theme editor; no external assets or layout changes outside settings. */
 #settings #mwsThemeEditorV1{margin-top:14px;border-top:1px solid var(--border);padding-top:12px;display:grid;gap:10px;min-width:0}
-#settings #mwsThemeEditorV1 [data-theme-fields]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:7px}
-#settings #mwsThemeEditorV1 .mws-theme-field-v1{display:grid;grid-template-columns:minmax(0,1fr) 34px 80px;gap:7px;align-items:center;background:var(--input);border:1px solid var(--border);border-radius:4px;padding:6px;color:var(--text);font-size:12px}
+#settings #mwsThemeEditorV1 [data-theme-fields]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:7px}
+#settings #mwsThemeEditorV1 .mws-theme-field-v1{display:grid;grid-template-columns:minmax(0,1fr) 32px 73px 25px;gap:5px;align-items:center;background:var(--input);border:1px solid var(--border);border-radius:4px;padding:6px;color:var(--text);font-size:12px}
 #settings #mwsThemeEditorV1 input[type=color]{appearance:auto;width:34px;height:30px;min-width:0;padding:2px;border:1px solid var(--border);border-radius:4px;cursor:pointer}
 #settings #mwsThemeEditorV1 [data-hex-key]{width:100%;min-width:0;padding:5px;font-family:monospace;font-size:12px}
 #settings #mwsThemeEditorV1 [aria-invalid=true]{border-color:var(--danger)}
@@ -6276,3 +6276,5 @@ body:not(.sidebar-pinned) .sidebar:not(.mws-sidebar-expanded-v2)::after{display:
 #settings #mwsThemeEditorV1 .mws-theme-actions-v1 :is(input,select){flex:1 1 130px;min-width:0}
 #settings #mwsThemeContrastV1[data-low=true]{color:var(--warning)}
 #settings #themeGrid{max-height:185px}
+
+#settings #mwsThemeEditorV1 .mws-theme-field-v1 button{min-width:0;width:25px;height:30px;padding:0;line-height:1;font-size:15px}
