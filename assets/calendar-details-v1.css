@@ -365,7 +365,7 @@ html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .
  outline:1px solid var(--accent)!important;outline-offset:-1px;box-shadow:none!important;
 }
 html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-date-number-v3{
- font-family:inherit!important;font-weight:500!important;font-size:calc(13px * var(--ui-text-scale,1))!important;
+ font-family:inherit!important;font-weight:500!important;font-size:calc(14px * var(--ui-text-scale,1))!important;
  color:var(--cal-muted-ink);line-height:1!important;letter-spacing:0;text-shadow:none!important;
  background:transparent!important;box-shadow:none!important;border-radius:6px!important;
 }
@@ -413,7 +413,7 @@ html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .
 }
 html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-continuous-ribbon-v1{
  background:color-mix(in srgb,var(--series-color) 50%,var(--panel))!important;
- box-shadow:none!important;border-radius:2px;
+ box-shadow:none!important;border-radius:2px;height:5px!important;
 }
 html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-continuous-ribbon-v1.mws-ui-group-highlight{background:var(--series-color)!important}
 html body[data-background-custom=true] #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1{
@@ -430,9 +430,9 @@ html body[data-background-custom=true] #calendar.section.active #calendarGrid.ca
  }
  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .daynum{
   display:flex;align-items:center;justify-content:flex-start;position:relative;flex:none;
-  min-height:24px;margin-bottom:3px!important;padding:0 2px!important;
+  min-height:25px;margin-bottom:3px!important;padding:0 2px!important;
  }
- html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-date-number-v3{width:26px;height:24px}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-date-number-v3{width:28px;height:25px}
  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-day-more-v2{
   position:absolute;right:17px;top:3px;float:none;border:0!important;border-radius:4px!important;
   padding:0 4px!important;box-shadow:none!important;background:transparent!important;font-weight:500!important;
@@ -478,7 +478,7 @@ html body[data-background-custom=true] #calendar.section.active #calendarGrid.ca
  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-game-reserved=true]{padding-left:calc(var(--cal-cover-width) + 10px)!important;padding-right:6px!important}
  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]>.mws-steam-slot-v111{
   position:absolute!important;inset:50% 3px auto auto!important;transform:translateY(-50%)!important;
-  display:grid!important;place-items:center!important;grid-area:auto!important;
+  display:grid!important;grid-template: minmax(0,1fr) / minmax(0,1fr)!important;place-items:center!important;grid-area:auto!important;
   width:24px!important;min-width:24px!important;height:24px!important;min-height:24px!important;max-height:24px!important;
   margin:0!important;padding:0!important;border:0!important;border-radius:4px!important;
   background:transparent!important;box-shadow:none!important;outline:none!important;opacity:.72;
@@ -496,7 +496,7 @@ html body[data-background-custom=true] #calendar.section.active #calendarGrid.ca
   object-fit:contain!important;object-position:center!important;border:0!important;border-radius:3px!important;
   background:transparent!important;box-shadow:none!important;transform:none!important;scale:none!important;transition:none!important;
  }
- html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]>.mws-steam-slot-v111:hover{opacity:1;background:transparent!important;outline:1px solid var(--cal-marker,var(--accent))!important;outline-offset:-1px}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]>.mws-steam-slot-v111:hover{opacity:1;background:transparent!important;outline:1px solid var(--cal-card-marker,var(--accent))!important;outline-offset:-1px}
  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]>.mws-steam-slot-v111:focus-visible{outline:2px solid var(--accent)!important;outline-offset:-2px}
  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]>.calendar-vr-badge-v1{
   position:absolute!important;inset:auto 30px 4px auto!important;transform:none!important;
@@ -516,8 +516,11 @@ html body[data-background-custom=true] #calendar.section.active #calendarGrid.ca
   html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]{--cal-cover-width:27px;--cal-cover-height:20px}
  }
 }
+@media(min-width:1700px){
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1{--cal-title-size:calc(14px * var(--ui-text-scale,1));--cal-time-size:calc(11px * var(--ui-text-scale,1))}
+}
 @media(min-width:2200px) and (min-height:1200px){
- html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1{--cal-title-size:calc(14px * var(--ui-text-scale,1));--cal-time-size:calc(12px * var(--ui-text-scale,1))}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1{--cal-title-size:calc(15px * var(--ui-text-scale,1));--cal-time-size:calc(12px * var(--ui-text-scale,1))}
  @container mws-calendar-day (min-width:235px){
   html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]{--cal-cover-width:48px;--cal-cover-height:28px;min-height:40px!important;padding-block:4px!important}
  }
