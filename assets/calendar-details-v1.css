@@ -1,16 +1,16 @@
 /* Calendar details: anchored popover, compact cards and focused editor. */
 body{--calendar-detail-surface-v3:var(--panel,#171920);--calendar-detail-glass-v4:color-mix(in srgb,var(--calendar-detail-surface-v3) 88%,transparent);--calendar-detail-border-v3:var(--border,#252730)}
 #calendarMoveStatusV4{display:none!important}
-#calendar #calendarGrid .mini-event[data-evid]:not(:has(.calendar-event-drag-handle-v4)){
+#calendar #calendarGrid:not(.calendar-redesign-v1) .mini-event[data-evid]:not(:has(.calendar-event-drag-handle-v4)){
   grid-template-columns:minmax(0,1fr)!important;grid-template-rows:2.8em!important;
 }
-#calendar #calendarGrid .mini-event[data-evid]:not(:has(.calendar-event-drag-handle-v4)) .mini-event-main{grid-column:1!important;grid-row:1!important}
-#calendar #calendarGrid .mini-event.mws-steam-host-v111:not(:has(.calendar-event-drag-handle-v4)){padding-right:43px!important}
-#calendar #calendarGrid .mini-event.mws-steam-host-v111:not(:has(.calendar-event-drag-handle-v4))>.mws-steam-slot-v111{
+#calendar #calendarGrid:not(.calendar-redesign-v1) .mini-event[data-evid]:not(:has(.calendar-event-drag-handle-v4)) .mini-event-main{grid-column:1!important;grid-row:1!important}
+#calendar #calendarGrid:not(.calendar-redesign-v1) .mini-event.mws-steam-host-v111:not(:has(.calendar-event-drag-handle-v4)){padding-right:43px!important}
+#calendar #calendarGrid:not(.calendar-redesign-v1) .mini-event.mws-steam-host-v111:not(:has(.calendar-event-drag-handle-v4))>.mws-steam-slot-v111{
   position:absolute!important;inset:3px 3px 3px auto!important;width:34px!important;min-width:34px!important;
   height:auto!important;min-height:0!important;grid-area:auto!important;
 }
-#calendar #calendarGrid .mini-event.event-details-selected-v1{outline:1px solid var(--accent);outline-offset:1px}
+#calendar #calendarGrid:not(.calendar-redesign-v1) .mini-event.event-details-selected-v1{outline:1px solid var(--accent);outline-offset:1px}
 .event-details-popover-v2{
   position:fixed;inset:auto;left:12px;top:12px;width:min(460px,calc(100% - 24px));max-height:min(680px,calc(100dvh - 24px));z-index:8000;
   box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--calendar-detail-surface-v3);color:var(--text,#f5f5f7);backdrop-filter:none;
@@ -107,20 +107,20 @@ body #calendar.section #calendarGrid .day.today .calendar-date-number-v3{backgro
 body #calendar.section #calendarGrid .day.out{opacity:1!important;background:color-mix(in srgb,var(--panel) 70%,var(--bg))!important}
 body #calendar.section #calendarGrid .day.out .calendar-date-number-v3{opacity:.52}
 /* Matte event rows: restrained category tint, one accent edge and soft elevation. */
-body #calendar.section #calendarGrid .mini-event[data-evid]{
+body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .mini-event[data-evid]{
   border:0!important;border-left:3px solid var(--content-group-color,var(--accent))!important;
   border-radius:5px!important;background:color-mix(in srgb,var(--content-group-color,var(--accent)) 23%,var(--panel))!important;
   color:var(--text)!important;box-shadow:0 1px 2px #0003!important;transform:none!important;
   transition:background-color 140ms ease,box-shadow 140ms ease!important;
 }
-body #calendar.section #calendarGrid .mini-event[data-evid]:hover,body #calendar.section #calendarGrid .mini-event.event-details-selected-v1{
+body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .mini-event[data-evid]:hover,body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .mini-event.event-details-selected-v1{
   background:color-mix(in srgb,var(--content-group-color,var(--accent)) 34%,var(--panel))!important;
   filter:none!important;transform:none!important;box-shadow:0 2px 5px #0004!important;
 }
-body #calendar.section #calendarGrid .mini-event.calendar-content-group-event-v2:not(.calendar-group-selected-v2):not(.event-details-selected-v1){outline:none}
-body #calendar.section #calendarGrid .mini-event[data-evid]:focus-visible{outline:2px solid var(--accent)!important;outline-offset:-2px}
-body #calendar.section #calendarGrid .mini-event.event-details-selected-v1{outline:1px solid var(--content-group-color,var(--accent))!important;outline-offset:-1px}
-body #calendar.section #calendarGrid .mini-event.calendar-group-selected-v2{outline:2px solid #f8fafc!important;outline-offset:-2px}
+body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .mini-event.calendar-content-group-event-v2:not(.calendar-group-selected-v2):not(.event-details-selected-v1){outline:none}
+body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .mini-event[data-evid]:focus-visible{outline:2px solid var(--accent)!important;outline-offset:-2px}
+body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .mini-event.event-details-selected-v1{outline:1px solid var(--content-group-color,var(--accent))!important;outline-offset:-1px}
+body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .mini-event.calendar-group-selected-v2{outline:2px solid #f8fafc!important;outline-offset:-2px}
 body #calendar.section #calendarGrid .calendar-day-more-v2{border-radius:12px!important;transition:background-color 140ms ease!important}
 body #calendar.section #calendarGrid .calendar-day-more-v2:hover{background:color-mix(in srgb,var(--text) 10%,transparent)!important}
 body #calendar.section .calendar-timeline-day-v1{transition:background-color 140ms ease!important}
@@ -217,17 +217,17 @@ body[data-theme=neon] #calendar .calendar-timeline-tooltip-v1{background:var(--p
 /* Adaptive month event layout. Narrow cells keep time above the full-width
    title, and wider date cells use a single row. Original buttons remain live. */
 @media(min-width:901px){
- body #calendar.section #calendarGrid .mini-event[data-evid]>.mws-steam-slot-v111:not(.linked){opacity:.65}
- body #calendar.section #calendarGrid .mini-event[data-evid]>.mws-steam-slot-v111:hover{opacity:1;background:color-mix(in srgb,var(--text) 15%,var(--panel))!important}
+ body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .mini-event[data-evid]>.mws-steam-slot-v111:not(.linked){opacity:.65}
+ body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .mini-event[data-evid]>.mws-steam-slot-v111:hover{opacity:1;background:color-mix(in srgb,var(--text) 15%,var(--panel))!important}
 
 }
 
 /* VR-only environment badge. Reserve space beside the existing game control;
    the passive marker never intercepts the card or thumbnail interaction. */
-body #calendar.section #calendarGrid .mini-event[data-evid].mws-steam-host-v111.calendar-event-vr-v1:not(:has(.calendar-event-drag-handle-v4)){
+body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .mini-event[data-evid].mws-steam-host-v111.calendar-event-vr-v1:not(:has(.calendar-event-drag-handle-v4)){
   padding-right:66px!important;
 }
-body #calendar.section #calendarGrid .mini-event[data-evid]>.calendar-vr-badge-v1{
+body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .mini-event[data-evid]>.calendar-vr-badge-v1{
   position:absolute;right:41px;top:50%;transform:translateY(-50%);
   display:grid;place-items:center;box-sizing:border-box;width:20px;height:20px;
   border:1px solid color-mix(in srgb,var(--text) 30%,transparent);
@@ -302,239 +302,6 @@ body.mws-premium .event-details-popover-v2 .event-details-section-v1 h3{font-siz
  body.mws-premium .event-details-popover-v2 .calendar-preview-people{grid-template-columns:minmax(0,1fr)!important}
 }
 
-/* Pass N: the monthly card is a compact schedule record.
-   Keep the normal 24px game action and dense-day height. The existing Steam
-   renderer owns linked images and their click behavior; no duplicated image. */
-@media(min-width:901px){
- body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section #calendarGrid .mini-event[data-evid]:not(.rest-event) .calendar-card-title-v2{
-   font-weight:650!important;
- }
- body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section #calendarGrid .mini-event[data-evid] .calendar-start-v2{
-   font-variant-numeric:tabular-nums;
- }
- body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section #calendarGrid .calendar-start-v2[data-clock-state=unknown]{
-   color:color-mix(in srgb,var(--text) 65%,#d8a64b)!important;font-style:italic;
- }
- body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section #calendarGrid .mini-event[data-evid]>.mws-steam-slot-v111.linked{
-   overflow:hidden!important;outline:1px solid var(--mws-material-edge);outline-offset:-1px;
- }
- body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section #calendarGrid .mini-event[data-evid]>.mws-steam-slot-v111.linked img{
-   object-fit:contain!important;background:var(--cal-well,var(--mws-material-well));
- }
- body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section #calendarGrid .mini-event[data-evid]>.mws-steam-slot-v111:focus-visible{
-   outline:2px solid var(--text)!important;outline-offset:-2px;
- }
- body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section #calendarGrid .mini-event.rest-event{
-   color:color-mix(in srgb,var(--text) 85%,var(--muted))!important;
- }
- @media(hover:hover) and (pointer:fine){
-   body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section #calendarGrid .mini-event[data-evid]>.mws-steam-slot-v111.linked:hover{
-     outline:1px solid var(--accent);outline-offset:-1px;
-   }
-   body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section #calendarGrid .mini-event[data-evid]>.mws-steam-slot-v111:not(.linked):hover{
-     color:var(--text)!important;opacity:1;outline:1px solid var(--mws-material-edge);outline-offset:-1px;
-   }
- }
- }
-
-/* Pass U: matte schedule instruments with separate physical interaction
-   states. Paint inside the existing card bounds; no scale, translate, layout
-   changes, blur, extra DOM, timers, or new image resources. */
-@media(min-width:901px){
- body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid .mini-event[data-evid]:not(.rest-event):has(.calendar-start-v2[data-clock-state=unknown]) .calendar-start-v2{
-   color:color-mix(in srgb,var(--text) 62%,#e3b66b)!important;
-   font-style:italic;
-   text-decoration:underline dotted;
-   text-underline-offset:2px;
- }
-
- body.mws-premium #calendar.section.active #calendarGrid .mini-event[data-evid]:focus-visible{outline:2px solid var(--accent)!important;outline-offset:-2px}
-}
-html[data-mws-motion=reduced] body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid .mini-event[data-evid]{transition:none!important}
-@media(prefers-reduced-motion:reduce){body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid .mini-event[data-evid]{transition:none!important}}
-
-
-/* Pass AA: press feedback never changes card or button geometry. */
-@media(hover:hover) and (pointer:fine){
- body.mws-premium #calendar.section.active #calendarGrid .mini-event[data-evid]>.mws-steam-slot-v111:not(:disabled):active{
-  box-shadow:inset 0 2px 4px #0007!important;transform:none!important;scale:none!important;
- }
- body.mws-premium #calendar.section.active #calendarGrid button.calendar-date-number-v3:not(:disabled):active{
-  box-shadow:inset 0 1px 4px #0006!important;transform:none!important;scale:none!important;
- }
-}
-
- /* Calendar redesign v1: one shared surface, title-led schedule objects.
-   Existing month height, event identity, focus, drag, thumbnail and expansion
-   contracts remain owned by the original modules. No resources or timers. */
-#calendarGrid.calendar.calendar-redesign-v1{
- --cal-well:color-mix(in srgb,var(--cal-workspace-surface,var(--panel)) 88%,var(--bg));
- --cal-raised:var(--cal-control-surface,color-mix(in srgb,var(--panel) 91%,var(--text)));
- --cal-seam:color-mix(in srgb,var(--text) 4%,transparent);
- --cal-highlight:color-mix(in srgb,var(--text) 5%,transparent);
- --cal-depth:0 1px 2px #0003,0 2px 5px #0001;
-}
-@media(min-width:901px){
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1{
-  gap:0!important;border:0!important;border-radius:0 0 12px 12px!important;
-  background-color:var(--cal-well)!important;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day:not(.drag-over):not(.template-drag-over){
-  border:0!important;border-radius:0!important;outline:none!important;padding:3px 5px 3px!important;
-  background:linear-gradient(180deg,var(--cal-seam),transparent 8px),var(--cal-well)!important;
-  box-shadow:inset -1px 0 var(--cal-seam),inset 0 -1px var(--cal-seam)!important;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day.out:not(.drag-over):not(.template-drag-over){
-  background:color-mix(in srgb,var(--cal-well) 78%,var(--bg))!important;
- }
- body[data-background-custom=true]:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day:not(.drag-over):not(.template-drag-over){
-  background:color-mix(in srgb,var(--cal-well) 72%,transparent)!important;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .daynum{
-  justify-content:flex-start;min-height:26px;padding:0 2px!important;margin-bottom:2px!important;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .calendar-date-number-v3{
-  width:29px;height:26px;font-size:16px!important;font-weight:700;
-  border-radius:7px;background:transparent!important;color:inherit;text-shadow:none!important;box-shadow:none!important;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day.today .calendar-date-number-v3{
-  background:var(--text)!important;color:var(--bg)!important;box-shadow:0 1px 3px #0004!important;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day.mws-agenda-date-v1:not(.today) .calendar-date-number-v3{
-  background:color-mix(in srgb,var(--accent) 22%,var(--panel))!important;outline:1px solid var(--accent)!important;outline-offset:-1px;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-day-events-v2:not(.mws-day-list-expand-v1){
-  scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--text) 24%,transparent) transparent;
-  margin-inline:-2px;padding:1px 2px 3px;overscroll-behavior-y:auto;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-day-events-v2:empty{
-  padding:0!important;margin:0!important;min-height:0!important;height:0!important;pointer-events:none;
- }
- /* The cover is the left-hand leading object, not an accessory appended
-    after the title. Unlinked game controls use the lower right metadata row. */
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:not(:has(.calendar-event-drag-handle-v4)){
-  display:grid!important;position:relative!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;
-  min-height:32px!important;height:auto!important;margin:2px 0!important;padding:3px 6px!important;
-  border:0!important;border-left:2px solid var(--content-group-color,var(--accent))!important;border-radius:8px!important;
-  background:linear-gradient(180deg,var(--cal-highlight),transparent 72%),color-mix(in srgb,var(--cal-raised) 94%,var(--content-group-color,var(--accent)))!important;
-  box-shadow:inset 0 1px var(--cal-highlight),var(--cal-depth)!important;
-  transition:scale var(--mws-ui-card,150ms) var(--mws-ui-ease,cubic-bezier(.2,.7,.3,1)),transform 120ms cubic-bezier(.2,.75,.25,1),box-shadow 140ms ease-out,background-color 120ms ease-out!important;
-  overflow:hidden!important;flex-shrink:0;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:not(.rest-event) .mini-event-main{
-  display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:0;align-items:center;
-  width:100%;min-width:0;max-height:none!important;overflow:hidden!important;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-card-title-v2{
-  grid-row:1;width:100%;min-height:0;font-size:calc(12px * var(--ui-text-scale,1))!important;line-height:1.15!important;font-weight:700!important;
-  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
- }
- /* Use spare vertical room only on lightly populated dates. Dense dates
-    keep their existing single-line rows and scrolling capacity. */
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day[data-calendar-density=normal] .mini-event[data-evid]:not(.rest-event) .calendar-card-title-v2{
-  display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;
-  white-space:normal!important;overflow-wrap:anywhere;word-break:keep-all;max-height:2.3em;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-start-v2{
-  grid-row:2;max-width:100%;color:color-mix(in srgb,var(--text) 72%,var(--panel))!important;margin:0!important;min-height:0;font-size:calc(10px * var(--ui-text-scale,1))!important;line-height:1.2!important;font-weight:500!important;font-variant-numeric:tabular-nums;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-game-reserved=true]:not(:has(.calendar-event-drag-handle-v4)){
-  padding-left:35px!important;padding-right:5px!important;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-game-reserved=true]>.mws-steam-slot-v111{
-  position:absolute!important;inset:3px auto 3px 3px!important;width:27px!important;min-width:27px!important;height:auto!important;min-height:0!important;
-  transform:none!important;border-radius:5px!important;outline:none!important;box-shadow:none!important;overflow:hidden!important;background:var(--cal-well)!important;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:not([data-calendar-game-reserved=true])>.mws-steam-slot-v111{
-  position:absolute!important;inset:50% 3px auto auto!important;width:24px!important;min-width:24px!important;height:24px!important;min-height:24px!important;transform:translateY(-50%)!important;
-  background:transparent!important;box-shadow:none!important;border:0!important;font-size:12px!important;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]>.calendar-vr-badge-v1{
-  inset:auto 30px 0px auto!important;width:17px;height:11px;transform:none;border-radius:3px;font-size:8px;border:0;letter-spacing:.035em;background:color-mix(in srgb,var(--text) 10%,var(--cal-raised));color:var(--text);
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-game-reserved=true]>.calendar-vr-badge-v1{right:4px!important}
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:not([data-calendar-game-reserved=true]) .calendar-start-v2{padding-right:0}
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].calendar-event-vr-v1 .calendar-start-v2{padding-right:19px}
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-game-reserved=true].calendar-event-vr-v1 .calendar-start-v2{padding-right:19px}
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day[data-calendar-density=dense] .mini-event[data-evid]:not(.rest-event):not(:has(.calendar-event-drag-handle-v4)){
-  min-height:27px!important;padding-block:1px!important;margin-block:1px!important;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day[data-calendar-density=dense] .mini-event[data-evid] .calendar-card-title-v2{line-height:1.08!important;min-height:0!important}
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day[data-calendar-density=dense] .mini-event[data-evid] .calendar-start-v2{line-height:1.05!important;min-height:0!important}
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day[data-calendar-density=dense] .mini-event[data-evid][data-calendar-game-reserved=true]>.mws-steam-slot-v111{top:1px!important;bottom:1px!important}
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event.rest-event{min-height:24px!important;background:var(--cal-well)!important;box-shadow:inset 0 1px var(--cal-seam)!important}
- @media(hover:hover) and (pointer:fine){
-  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:where(:not(.mws-calendar-event-pointer-dragging-v174,.calendar-group-selected-v2,.event-details-selected-v1,.mws-ui-group-highlight,.mws-agenda-link-v1)):hover{
-   transform:translateY(-1px)!important;box-shadow:inset 0 1px var(--cal-highlight),0 3px 6px #0004,0 6px 12px #0002!important;z-index:2;
-  }
-  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:active{transform:translateY(0)!important;box-shadow:inset 0 2px 4px #0004!important}
- }
- @container mws-calendar-day (min-width:215px){
-  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-card-title-v2{font-size:calc(13px * var(--ui-text-scale,1))!important}
- }
-}
-@media(prefers-reduced-motion:reduce){
- #calendarGrid.calendar.calendar-redesign-v1 .mini-event{transition:none!important;transform:none!important}
-}
-html[data-mws-motion=reduced] #calendarGrid.calendar.calendar-redesign-v1 .mini-event{transition:none!important;transform:none!important}
-
-/* Maintain separate selected, hover and drag appearance without a new
-   event handler. All three state classes come from the existing modules. */
-@media(min-width:901px){
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:is(.event-details-selected-v1,.calendar-group-selected-v2,.mws-ui-group-highlight,.mws-agenda-link-v1){
-  outline:1px solid color-mix(in srgb,var(--content-group-color,var(--accent)) 65%,var(--text))!important;outline-offset:-1px;
-  box-shadow:inset 0 1px var(--cal-highlight),0 2px 5px #0003!important;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].calendar-group-selected-v2{outline:2px solid var(--text)!important;outline-offset:-2px}
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].mws-calendar-event-pointer-dragging-v174{opacity:.5;transition:none!important}
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:focus-visible{outline:2px solid var(--accent)!important;outline-offset:-2px}
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]>.mws-steam-slot-v111:focus-visible{outline:2px solid var(--text)!important;outline-offset:-2px}
-}
-
-@media(min-width:901px){
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].mws-steam-host-v111:not([data-calendar-game-reserved=true]):not(:has(.calendar-event-drag-handle-v4)){
-   padding-right:30px!important;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-game-reserved=true]>.mws-steam-slot-v111{min-height:24px!important}
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].mws-calendar-event-pointer-dragging-v174{outline:1px dashed var(--text)!important;outline-offset:-1px}
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .calendar-date-number-v3:focus-visible{outline:2px solid var(--accent)!important;outline-offset:1px}
- @container mws-calendar-day (min-width:215px){
-  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-game-reserved=true]:not(:has(.calendar-event-drag-handle-v4)){padding-left:44px!important}
-  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-game-reserved=true]>.mws-steam-slot-v111{width:36px!important;min-width:36px!important}
- }
-}
-@media(min-width:2200px) and (min-height:1200px){
- @container mws-calendar-day (min-width:235px){
-  /* Tall, spacious days get a readable cover and two-line title.
-     Dense days keep the compact layout; do not grow every event. */
-  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day[data-calendar-density=normal] .mini-event[data-evid]:not(.rest-event):not(:has(.calendar-event-drag-handle-v4)){
-    min-height:48px!important;padding-block:6px!important;padding-inline-end:10px!important;
-  }
-  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day[data-calendar-density=normal] .mini-event[data-evid]:not(.rest-event) .calendar-card-title-v2{
-    font-size:calc(16px * var(--ui-text-scale,1))!important;
-  }
-  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day[data-calendar-density=normal] .mini-event[data-evid]:not(.rest-event) .calendar-start-v2{
-    font-size:calc(12px * var(--ui-text-scale,1))!important;
-  }
-  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day[data-calendar-density=normal] .mini-event[data-evid][data-calendar-game-reserved=true]:not(:has(.calendar-event-drag-handle-v4)){
-    padding-left:62px!important;
-  }
-  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day[data-calendar-density=normal] .mini-event[data-evid][data-calendar-game-reserved=true]>.mws-steam-slot-v111{
-    width:54px!important;min-width:54px!important;
-  }
-  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day[data-calendar-density=normal] .mini-event[data-evid].mws-steam-host-v111:not([data-calendar-game-reserved=true]):not(:has(.calendar-event-drag-handle-v4)){
-    padding-inline-end:30px!important;
-  }
-  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-card-title-v2{font-size:calc(14px * var(--ui-text-scale,1))!important}
-  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-game-reserved=true]:not(:has(.calendar-event-drag-handle-v4)){padding-left:50px!important}
-  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-game-reserved=true]>.mws-steam-slot-v111{width:42px!important;min-width:42px!important}
- }
-}
-@media(prefers-reduced-motion:reduce){
- body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:is(:hover,:active){transition:none!important;transform:none!important}
-}
-html[data-mws-motion=reduced] body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:is(:hover,:active){transition:none!important;transform:none!important}
-
 @media(min-width:901px){
  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-responsive-scroll-v1:has(>#calendarGrid.calendar-redesign-v1){
   border:0!important;border-radius:12px!important;box-shadow:none!important;
@@ -566,90 +333,218 @@ body:has(#calendar.section.active) .event-details-popover-v2 .event-details-acti
  border-radius:8px!important;
 }
 
+/* MONTH VISUAL SYSTEM V2 — sole month-card paint, typography and image
+   layout owner. Previous matte, dense, favorite and layered material
+   variations have been consolidated. Data, event identity and handlers stay
+   in their existing modules. All colors derive from the user's theme. */
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1{
+ --cal-well:var(--panel);
+ --cal-raised:color-mix(in srgb,var(--panel) 93%,var(--text));
+ --cal-seam:color-mix(in srgb,var(--text) 11%,transparent);
+ --cal-ink:color-mix(in srgb,var(--text) 93%,var(--panel));
+ --cal-muted-ink:color-mix(in srgb,var(--text) 68%,var(--panel));
+ --cal-hover-card:color-mix(in srgb,var(--cal-raised) 92%,var(--text));
+ --cal-active-card:color-mix(in srgb,var(--accent) 13%,var(--cal-raised));
+ --cal-title-size:calc(13px * var(--ui-text-scale,1));
+ --cal-time-size:calc(11px * var(--ui-text-scale,1));
+ font-family:Pretendard,"Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif;
+ font-synthesis:none;
+ gap:0!important;border:0!important;border-radius:0!important;
+ background:var(--cal-well)!important;box-shadow:none!important;
+}
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day:not(:is(.drag-over,.template-drag-over)){
+ background:var(--cal-well)!important;box-shadow:none!important;
+ border:0!important;border-right:1px solid var(--cal-seam)!important;border-bottom:1px solid var(--cal-seam)!important;
+ border-radius:0!important;outline:none!important;transform:none!important;
+}
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day.out:not(:is(.drag-over,.template-drag-over)){
+ background:color-mix(in srgb,var(--cal-well) 76%,var(--bg))!important;
+}
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day:is(.drag-over,.template-drag-over){
+ background:color-mix(in srgb,var(--accent) 12%,var(--cal-well))!important;
+ outline:1px solid var(--accent)!important;outline-offset:-1px;box-shadow:none!important;
+}
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-date-number-v3{
+ font-family:inherit!important;font-weight:500!important;font-size:calc(13px * var(--ui-text-scale,1))!important;
+ color:var(--cal-muted-ink);line-height:1!important;letter-spacing:0;text-shadow:none!important;
+ background:transparent!important;box-shadow:none!important;border-radius:6px!important;
+}
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day.sun:not(.today) .calendar-date-number-v3{color:#e58b98}
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day.sat:not(.today) .calendar-date-number-v3{color:#82a6e6}
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day.today .calendar-date-number-v3{
+ background:var(--accent)!important;color:#fff!important;
+}
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day.mws-agenda-date-v1:not(.today) .calendar-date-number-v3{
+ outline:1px solid var(--accent)!important;outline-offset:-1px;
+}
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-date-number-v3:focus-visible{outline:2px solid var(--accent)!important;outline-offset:1px}
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day:not(.today) .calendar-date-number-v3:hover{background:color-mix(in srgb,var(--text) 9%,var(--panel))!important}
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]{
+ --cal-card-marker:var(--content-group-color,var(--muted));
+ position:relative!important;box-sizing:border-box!important;
+ color:var(--cal-ink)!important;background:var(--cal-raised)!important;
+ border:0!important;border-left:2px solid var(--cal-card-marker)!important;border-radius:5px!important;
+ box-shadow:none!important;text-shadow:none!important;filter:none!important;
+ transform:none!important;scale:none!important;outline:none;
+ transition:background-color 120ms ease,outline-color 120ms ease!important;
+ font-family:inherit!important;font-synthesis:none;
+}
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-priority=favorite]{--cal-card-marker:#d5ac67}
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].rest-event{--cal-card-marker:var(--content-group-color,#c87987);background:color-mix(in srgb,var(--panel) 97%,var(--text))!important}
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-card-title-v2{
+ font-family:inherit!important;font-weight:500!important;letter-spacing:0!important;
+ color:var(--cal-ink)!important;text-shadow:none!important;font-synthesis:none;
+}
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-start-v2{
+ font-family:inherit!important;font-weight:400!important;letter-spacing:0!important;
+ color:var(--cal-muted-ink)!important;text-shadow:none!important;
+ font-variant-numeric:tabular-nums;font-style:normal!important;text-decoration:none!important;
+}
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-start-v2[data-clock-state=unknown]{color:color-mix(in srgb,var(--cal-muted-ink) 75%,#d5ac67)!important}
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:is(.event-details-selected-v1,.mws-agenda-link-v1,.calendar-group-selected-v2,.mws-ui-group-highlight){
+ background:var(--cal-active-card)!important;outline:1px solid var(--cal-card-marker)!important;outline-offset:-1px;
+}
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].calendar-group-selected-v2{outline:2px solid var(--text)!important;outline-offset:-2px}
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].mws-calendar-event-pointer-dragging-v174{opacity:.5;transition:none!important;outline:1px dashed var(--text)!important;outline-offset:-1px}
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:focus-visible{outline:2px solid var(--accent)!important;outline-offset:-2px}
+@media(hover:hover) and (pointer:fine),(hover:none) and (pointer:none) and (min-width:901px){
+ html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:hover:not(:is(.event-details-selected-v1,.mws-agenda-link-v1,.calendar-group-selected-v2,.mws-ui-group-highlight,.mws-calendar-event-pointer-dragging-v174)){background:var(--cal-hover-card)!important}
+ html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:active:not(:has(button:active)){background:var(--cal-active-card)!important}
+}
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-continuous-ribbon-v1{
+ background:color-mix(in srgb,var(--series-color) 50%,var(--panel))!important;
+ box-shadow:none!important;border-radius:2px;
+}
+html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-continuous-ribbon-v1.mws-ui-group-highlight{background:var(--series-color)!important}
+html body[data-background-custom=true] #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1{
+ background-image:linear-gradient(rgb(0 0 0 / var(--custom-bg-dim)),rgb(0 0 0 / var(--custom-bg-dim))),var(--custom-bg-image)!important;
+ background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;
+}
+html body[data-background-custom=true] #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day:not(:is(.drag-over,.template-drag-over)){
+ background:color-mix(in srgb,var(--cal-well) 76%,transparent)!important;
+}
 @media(min-width:901px){
- body[data-mws-mode=public]:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].mws-steam-host-v111:not([data-calendar-game-reserved=true]){
-  padding-right:6px!important;
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day{
+  display:flex!important;flex-direction:column!important;min-width:0!important;min-height:0!important;
+  height:100%!important;overflow:hidden!important;padding:4px 5px 4px!important;
  }
- body[data-mws-mode=public]:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:not([data-calendar-game-reserved=true])>.mws-steam-slot-v111{
-  display:none!important;
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .daynum{
+  display:flex;align-items:center;justify-content:flex-start;position:relative;flex:none;
+  min-height:24px;margin-bottom:3px!important;padding:0 2px!important;
  }
- body[data-mws-mode=public]:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:not([data-calendar-game-reserved=true])>.calendar-vr-badge-v1{right:4px!important}
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-start-v2[data-clock-state=unknown]{
-  color:color-mix(in srgb,var(--text) 75%,#d8a64b)!important;font-style:italic;text-decoration:underline dotted;text-underline-offset:2px;
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-date-number-v3{width:26px;height:24px}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-day-more-v2{
+  position:absolute;right:17px;top:3px;float:none;border:0!important;border-radius:4px!important;
+  padding:0 4px!important;box-shadow:none!important;background:transparent!important;font-weight:500!important;
+  color:var(--cal-muted-ink)!important;line-height:1.2!important;
  }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day.sun:not(.today) .calendar-date-number-v3{color:#ef8b9c}
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day.sat:not(.today) .calendar-date-number-v3{color:#7da8f7}
- @media(hover:hover) and (pointer:fine){
-  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day:not(.today) .calendar-date-number-v3:hover{background:color-mix(in srgb,var(--text) 10%,var(--panel))!important}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-day-more-v2:hover{background:var(--cal-hover-card)!important;color:var(--cal-ink)!important}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-day-events-v2{
+  display:flex!important;flex-direction:column!important;gap:3px;min-width:0;min-height:0;
+  margin:0!important;padding:0 2px 3px!important;box-sizing:border-box;
+  overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior-y:auto;
+ }
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-day-events-v2:not(.mws-day-list-expand-v1){max-height:var(--mws-calendar-fit-height,none);scroll-snap-type:y proximity}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-day-events-v2::-webkit-scrollbar{display:none}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-day-events-v2:empty{padding:0!important;margin:0!important;height:0!important;pointer-events:none}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day.mws-day-expand-v1{overflow:visible!important}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-day-events-v2.mws-day-list-expand-v1{max-height:none!important;scrollbar-width:none!important;scrollbar-gutter:auto!important;padding:0 2px 3px!important}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]{
+  --cal-cover-width:42px;--cal-cover-height:24px;
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;
+  min-width:0!important;height:auto!important;min-height:36px!important;flex-shrink:0;
+  margin:0!important;padding:3px 6px!important;overflow:hidden!important;scroll-snap-align:start;
+ }
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].rest-event{min-height:25px!important;padding-block:4px!important}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .mini-event-main{
+  display:grid!important;grid-column:1!important;grid-row:1!important;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto auto;align-content:center;gap:1px;min-width:0!important;width:100%;max-height:none!important;
+  overflow:hidden!important;white-space:normal!important;
+ }
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-card-title-v2{
+  display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  grid-row:1;width:100%;min-height:0!important;max-height:none!important;
+  font-size:var(--cal-title-size)!important;line-height:1.32!important;
+  white-space:normal!important;word-break:keep-all;overflow-wrap:anywhere;overflow:hidden!important;text-overflow:ellipsis!important;
+ }
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day[data-calendar-density=dense] .mini-event[data-evid] .calendar-card-title-v2{
+  display:block!important;white-space:nowrap!important;
+ }
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-start-v2{
+  display:block!important;grid-row:2;margin:0!important;min-height:0!important;
+  font-size:var(--cal-time-size)!important;line-height:1.22!important;overflow:hidden!important;
+ }
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].mws-steam-host-v111:not([data-calendar-game-reserved=true]){padding-right:30px!important}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-game-reserved=true]{padding-left:calc(var(--cal-cover-width) + 10px)!important;padding-right:6px!important}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]>.mws-steam-slot-v111{
+  position:absolute!important;inset:50% 3px auto auto!important;transform:translateY(-50%)!important;
+  display:grid!important;place-items:center!important;grid-area:auto!important;
+  width:24px!important;min-width:24px!important;height:24px!important;min-height:24px!important;max-height:24px!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:4px!important;
+  background:transparent!important;box-shadow:none!important;outline:none!important;opacity:.72;
+  color:var(--cal-muted-ink)!important;font-size:15px!important;font-weight:400!important;overflow:hidden!important;
+ }
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-game-reserved=true]>.mws-steam-slot-v111{
+  inset:50% auto auto 4px!important;width:var(--cal-cover-width)!important;min-width:var(--cal-cover-width)!important;
+  height:var(--cal-cover-height)!important;min-height:var(--cal-cover-height)!important;max-height:var(--cal-cover-height)!important;
+  opacity:1;background:transparent!important;box-shadow:none!important;border:0!important;
+ }
+ /* Intrinsic aspect ratio: a wide capsule and a square icon use their
+    natural shape in the same neutral, borderless slot. No letterbox fill. */
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]>.mws-steam-slot-v111 img{
+  display:block!important;width:auto!important;height:auto!important;max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;object-position:center!important;border:0!important;border-radius:3px!important;
+  background:transparent!important;box-shadow:none!important;transform:none!important;scale:none!important;transition:none!important;
+ }
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]>.mws-steam-slot-v111:hover{opacity:1;background:transparent!important;outline:1px solid var(--cal-marker,var(--accent))!important;outline-offset:-1px}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]>.mws-steam-slot-v111:focus-visible{outline:2px solid var(--accent)!important;outline-offset:-2px}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]>.calendar-vr-badge-v1{
+  position:absolute!important;inset:auto 30px 4px auto!important;transform:none!important;
+  width:17px;height:11px;border:0!important;border-radius:2px;
+  background:transparent!important;color:var(--cal-muted-ink);font-size:8px;font-weight:500;pointer-events:none;
+ }
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-game-reserved=true]>.calendar-vr-badge-v1{right:5px!important}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].calendar-event-vr-v1 .calendar-start-v2{padding-right:20px!important}
+ html body[data-mws-mode=public]:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].mws-steam-host-v111:not([data-calendar-game-reserved=true]){padding-right:6px!important}
+ html body[data-mws-mode=public]:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:not([data-calendar-game-reserved=true])>.mws-steam-slot-v111{display:none!important}
+ html body[data-mws-mode=public]:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:not([data-calendar-game-reserved=true])>.calendar-vr-badge-v1{right:5px!important}
+ @container mws-calendar-day (max-width:175px){
+  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]{--cal-cover-width:34px;--cal-cover-height:22px}
+ }
+ @container mws-calendar-day (max-width:125px){
+  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-day-more-v2{right:12px;font-size:10px!important;padding-inline:2px!important}
+  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]{--cal-cover-width:27px;--cal-cover-height:20px}
  }
 }
-
+@media(min-width:2200px) and (min-height:1200px){
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1{--cal-title-size:calc(14px * var(--ui-text-scale,1));--cal-time-size:calc(12px * var(--ui-text-scale,1))}
+ @container mws-calendar-day (min-width:235px){
+  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]{--cal-cover-width:48px;--cal-cover-height:28px;min-height:40px!important;padding-block:4px!important}
+ }
+}
 @media(min-width:761px) and (max-width:900px){
- /* Tablet PC view: all seven dates remain visible, including with a pinned
-    sidebar. Only the month changes; device mode and saved preferences do not. */
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-responsive-scroll-v1:has(>#calendarGrid.calendar-redesign-v1){
-  min-width:0!important;max-width:100%!important;overflow:visible!important;scrollbar-gutter:auto!important;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-responsive-scroll-v1:has(>#calendarGrid.calendar-redesign-v1)>:is(.calendar-head,#calendarGrid){
-  width:100%!important;min-width:0!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:0!important;padding-inline:0!important;box-sizing:border-box;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1{
-  grid-auto-rows:minmax(96px,auto)!important;height:auto!important;border:0!important;border-radius:0 0 10px 10px!important;overflow:visible!important;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day{
-  min-width:0!important;min-height:96px!important;height:auto!important;display:flex!important;flex-direction:column;gap:0!important;
-  padding:3px 3px 4px!important;border:0!important;outline:none!important;border-radius:0!important;
-  background:var(--cal-well)!important;box-shadow:inset -1px 0 var(--cal-seam),inset 0 -1px var(--cal-seam)!important;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day.out{background:color-mix(in srgb,var(--cal-well) 80%,var(--bg))!important}
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .daynum{
-  display:flex;align-items:center;min-height:24px;justify-content:flex-start;padding-inline:0!important;margin-bottom:3px!important;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-date-number-v3{
-  width:25px;height:24px;font-size:14px!important;font-weight:700;border-radius:6px;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day.today .calendar-date-number-v3{background:var(--text)!important;color:var(--bg)!important}
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-day-events-v2{
-  display:flex!important;flex-direction:column;gap:3px;min-width:0;overflow:visible;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]{
-  position:relative!important;display:block!important;min-height:32px!important;height:auto!important;min-width:0!important;
-  margin:0!important;padding:4px 4px 3px!important;border:0!important;border-left:2px solid var(--content-group-color,var(--accent))!important;border-radius:6px!important;
-  background:linear-gradient(180deg,var(--cal-highlight),transparent 72%),color-mix(in srgb,var(--cal-raised) 94%,var(--content-group-color,var(--accent)))!important;box-shadow:inset 0 1px var(--cal-highlight),var(--cal-depth)!important;overflow:hidden!important;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].mws-steam-host-v111:not(:has(.calendar-event-drag-handle-v4)){padding-right:4px!important}
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .mini-event-main{display:block!important;min-width:0;width:100%;overflow:hidden!important;white-space:normal!important}
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-card-title-v2{
-  display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal!important;overflow-wrap:anywhere;font-size:calc(11px * var(--ui-text-scale,1))!important;line-height:1.25!important;font-weight:700;max-height:2.5em;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-start-v2{
-  display:block!important;font-size:calc(10px * var(--ui-text-scale,1))!important;line-height:1.3!important;margin:0!important;color:var(--muted);
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]>.calendar-vr-badge-v1{
-  display:inline-grid!important;position:static!important;inset:auto!important;transform:none!important;width:17px;height:11px;margin:2px 0 0;font-size:8px;border-radius:3px;vertical-align:middle;
- }
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].calendar-event-vr-v1>.mws-steam-slot-v111{display:inline-grid!important;margin:2px 0 0 2px!important;vertical-align:middle}
- body[data-mws-mode=public]:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].calendar-event-vr-v1:not([data-calendar-game-reserved=true])>.mws-steam-slot-v111{display:none!important}
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]>.mws-steam-slot-v111{
-  position:static!important;display:grid!important;place-items:center;width:24px!important;min-width:24px!important;height:24px!important;min-height:24px!important;margin:3px 0 0 auto!important;transform:none!important;border-radius:5px!important;
- }
- body[data-mws-mode=public]:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:not([data-calendar-game-reserved=true])>.mws-steam-slot-v111{display:none!important}
- body[data-background-custom=true]:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1{
-  background-image:linear-gradient(rgb(0 0 0 / var(--custom-bg-dim)),rgb(0 0 0 / var(--custom-bg-dim))),var(--custom-bg-image)!important;
-  background-position:center!important;background-size:cover!important;
- }
- body[data-background-custom=true]:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day:not(.drag-over):not(.template-drag-over){
-  background:color-mix(in srgb,var(--cal-well) 72%,transparent)!important;
- }
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1{height:auto!important;grid-template-rows:none!important;grid-auto-rows:minmax(96px,auto)!important;overflow:visible!important}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day{min-height:96px!important;height:auto!important;display:flex!important;flex-direction:column;gap:0!important;padding:3px!important}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .daynum{display:flex;align-items:center;justify-content:flex-start;min-height:24px;margin-bottom:3px!important}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-day-events-v2{display:flex!important;flex-direction:column;gap:3px;overflow:visible}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]{display:block!important;height:auto!important;min-height:32px!important;margin:0!important;padding:3px!important;overflow:hidden!important}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .mini-event-main{display:block!important;white-space:normal!important;min-width:0;overflow:hidden!important}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-card-title-v2{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal!important;overflow-wrap:anywhere;font-size:calc(11px * var(--ui-text-scale,1))!important;line-height:1.3!important;max-height:2.6em}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-start-v2{font-size:calc(10px * var(--ui-text-scale,1))!important;line-height:1.25!important;margin:0!important}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]>.mws-steam-slot-v111{position:static!important;display:inline-grid!important;place-items:center;width:30px!important;min-width:30px!important;height:20px!important;min-height:20px!important;inset:auto!important;transform:none!important;margin:3px 0 0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]>.mws-steam-slot-v111 img{width:auto!important;height:auto!important;max-width:100%!important;max-height:100%!important;background:transparent!important;object-fit:contain!important}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]>.calendar-vr-badge-v1{display:inline-grid!important;position:static!important;inset:auto!important;transform:none!important;width:17px;height:11px;margin:2px 3px 0 0;border:0;background:transparent;color:var(--cal-muted-ink);font-size:8px}
+ html body[data-mws-mode=public]:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:not([data-calendar-game-reserved=true])>.mws-steam-slot-v111{display:none!important}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-responsive-scroll-v1:has(>#calendarGrid.calendar-redesign-v1){min-width:0!important;max-width:100%!important;overflow:visible!important;scrollbar-gutter:auto!important}
+ html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-responsive-scroll-v1:has(>#calendarGrid.calendar-redesign-v1)>:is(.calendar-head,#calendarGrid){width:100%!important;min-width:0!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:0!important}
 }
+html body:is([data-device-mode=mobile],[data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]{border-radius:4px!important;box-shadow:none!important}
+html body:is([data-device-mode=mobile],[data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-card-title-v2{font-weight:500!important;letter-spacing:0!important;line-height:1.25!important}
+html body:is([data-device-mode=mobile],[data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].mws-mobile-event-hidden-v130{display:none!important}
+html body:is([data-device-mode=mobile],[data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]>:is(.calendar-vr-badge-v1,.mws-steam-slot-v111){display:none!important}
+@media(prefers-reduced-motion:reduce){html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]{transition:none!important}}
+html[data-mws-motion=reduced] body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]{transition:none!important}
 
-/* Expanded lists retain the same internal box as their collapsed originals.
-   A mouse entering a busy day must not resize the card under the pointer. */
-@media(min-width:901px){
- body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-day-events-v2.mws-day-list-expand-v1{
-  padding:1px 2px 3px!important;scrollbar-width:thin!important;scrollbar-gutter:stable;
- }
-}
 /* Detail document v2: title lives in the fixed header, metadata and game
    are compact rows, while participants and notes retain readable space. */
 body .event-details-popover-v2:has(.mws-detail-heading-v2){
@@ -700,15 +595,6 @@ body.mws-premium .event-details-popover-v2:has(.mws-detail-heading-v2) .calendar
  body.mws-premium .event-details-popover-v2:has(.mws-detail-heading-v2) .calendar-preview-people{grid-template-columns:minmax(0,1fr)!important}
 }
 
-/* Group focus is one shared visual state across separate titles and weeks.
-   Paint only: no row expansion, scaling or per-card animation loop. */
-body #calendar.section.active #calendarGrid.calendar-redesign-v1 .mini-event[data-mws-ui-group].mws-ui-group-highlight:not(.calendar-group-selected-v2):not(.event-details-selected-v1){
- background:linear-gradient(180deg,var(--cal-highlight),transparent 72%),color-mix(in srgb,var(--content-group-color,var(--accent)) 19%,var(--cal-raised))!important;
- outline:1px solid color-mix(in srgb,var(--content-group-color,var(--accent)) 82%,var(--text))!important;outline-offset:-1px;
-}
-body #calendar.section.active #calendarGrid.calendar-redesign-v1 .calendar-continuous-ribbon-v1.mws-ui-group-highlight{
- background:color-mix(in srgb,var(--series-color) 84%,var(--text))!important;box-shadow:none!important;
-}
 .mws-group-range-v2{display:block;font-size:11px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
 @media(min-width:1050px){
  body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 .calendar-toolbar{
@@ -783,94 +669,3 @@ body.mws-premium .event-details-popover-v2 .event-details-body-v1{animation:none
 body.mws-premium .event-details-popover-v2 .event-details-text-v1{color:var(--text);line-height:1.7;overflow-wrap:anywhere}
 body.mws-premium .event-details-popover-v2 .calendar-preview-person .status-badge{font-variant-numeric:tabular-nums;box-shadow:none}
 
-/* The wallpaper is a user preference, not part of the deleted artwork. */
-html body.mws-premium[data-background-custom=true]:has(#calendar.section.active) #calendar.section.active #calendarGrid.calendar-redesign-v1{
- background-image:linear-gradient(rgb(0 0 0 / var(--custom-bg-dim)),rgb(0 0 0 / var(--custom-bg-dim))),var(--custom-bg-image)!important;
- background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;
-}
-html body.mws-premium:has(#calendar.section.active) #calendar.section.active #calendarGrid.calendar-redesign-v1 .day:is(.drag-over,.template-drag-over){
- background:color-mix(in srgb,var(--accent) 14%,var(--cal-workspace-surface))!important;
- outline:1px solid var(--accent)!important;outline-offset:-1px;
-}
-
-/* Stage 20-3: use saved favorite status as the importance signal.
-   Inset highlights consume no space; no new labels, animation or image requests.
-   Leave selection, group-hover and drag paint to their existing owners. */
-body.mws-premium #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-priority=favorite]:not(:is(.rest-event,.event-details-selected-v1,.calendar-group-selected-v2,.mws-ui-group-highlight,.mws-calendar-event-pointer-dragging-v174)){
-  box-shadow:inset 0 1px color-mix(in srgb,#e8bd6d 65%,transparent),inset 0 -1px #d8a54a50,0 2px 3px #0003!important;
-}
-body.mws-premium #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-calendar-priority=favorite] .calendar-card-title-v2{font-weight:800!important}
-body.mws-premium #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-start-v2[data-clock-state=known]{font-variant-numeric:tabular-nums}
-
-/* December calendar: neutral surfaces, readable titles and a single accent.
-   Keep the existing month geometry, image slots, event state and drag handlers. */
-html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1{
-  --cal-seam:color-mix(in srgb,var(--text) 9%,transparent);
-  --cal-well:color-mix(in srgb,var(--panel) 94%,var(--bg));
-  --cal-raised:color-mix(in srgb,var(--panel) 94%,var(--text));
-}
-html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day:not(:is(.out,.drag-over,.template-drag-over)){
-  background-image:none!important;
-  box-shadow:inset -1px 0 var(--cal-seam),inset 0 -1px var(--cal-seam)!important;
-}
-html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:not(:is(.event-details-selected-v1,.calendar-group-selected-v2,.mws-ui-group-highlight,.mws-agenda-link-v1,.mws-calendar-event-pointer-dragging-v174)){
-  background:var(--cal-raised)!important;
-  border-radius:5px!important;
-  border-inline-start:2px solid color-mix(in srgb,var(--content-group-color,var(--accent)) 85%,var(--muted))!important;
-  box-shadow:none!important;outline:none;
-  text-shadow:none!important;
-  transition:background-color 120ms ease!important;
-}
-html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].rest-event:not(:is(.event-details-selected-v1,.calendar-group-selected-v2,.mws-ui-group-highlight,.mws-agenda-link-v1,.mws-calendar-event-pointer-dragging-v174)){
-  background:color-mix(in srgb,var(--panel) 97%,var(--text))!important;
-  border-inline-start-color:var(--muted)!important;
-}
-html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-priority=favorite]:not(:is(.event-details-selected-v1,.calendar-group-selected-v2,.mws-ui-group-highlight,.mws-agenda-link-v1,.mws-calendar-event-pointer-dragging-v174)){
-  border-inline-start-color:#d6ac61!important;
-  box-shadow:inset 0 1px color-mix(in srgb,#d6ac61 45%,transparent)!important;
-}
-html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-card-title-v2{
-  color:var(--text)!important;text-shadow:none!important;
-  font-weight:620!important;letter-spacing:-.015em;line-height:1.25!important;
-}
-html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-start-v2{
-  color:color-mix(in srgb,var(--text) 72%,var(--panel))!important;
-  font-weight:450!important;text-shadow:none!important;line-height:1.18!important;
-  font-variant-numeric:tabular-nums;
-}
-html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]>.mws-steam-slot-v111{
-  border-radius:4px!important;box-shadow:none!important;
-}
-html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid][data-calendar-game-reserved=true]>.mws-steam-slot-v111{
-  border-color:transparent!important;outline:none!important;
-}
-html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-continuous-ribbon-v1:not(.mws-ui-group-highlight){
-  background:color-mix(in srgb,var(--series-color) 48%,var(--panel))!important;
-  box-shadow:none!important;border-radius:2px;
-}
-@media(min-width:1050px){
-  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-card-title-v2{
-    font-size:calc(13px * var(--ui-text-scale,1))!important;
-  }
-  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .calendar-start-v2{
-    font-size:calc(11px * var(--ui-text-scale,1))!important;
-  }
-  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day[data-calendar-density=normal] .mini-event[data-evid]:not(.rest-event) .calendar-card-title-v2{
-    max-height:2.5em;
-  }
-  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:not(:is(.event-details-selected-v1,.calendar-group-selected-v2,.mws-ui-group-highlight,.mws-agenda-link-v1,.mws-calendar-event-pointer-dragging-v174)){min-height:34px!important}
-  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day[data-calendar-density=dense] .mini-event[data-evid]:not(:is(.event-details-selected-v1,.calendar-group-selected-v2,.mws-ui-group-highlight,.mws-agenda-link-v1,.mws-calendar-event-pointer-dragging-v174)){min-height:32px!important}
-  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].rest-event:not(:is(.event-details-selected-v1,.calendar-group-selected-v2,.mws-ui-group-highlight,.mws-agenda-link-v1,.mws-calendar-event-pointer-dragging-v174)){min-height:24px!important}
-}
-@media(hover:hover) and (pointer:fine){
-  html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:not(:is(.event-details-selected-v1,.calendar-group-selected-v2,.mws-ui-group-highlight,.mws-agenda-link-v1,.mws-calendar-event-pointer-dragging-v174)):hover{
-    background:color-mix(in srgb,var(--cal-raised) 92%,var(--text))!important;
-    transform:none!important;box-shadow:none!important;
-  }
-}
-html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:focus-visible{
-  outline:2px solid var(--accent)!important;outline-offset:-2px;
-}
-@media(prefers-reduced-motion:reduce){
-  html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]{transition:none!important}
-}
