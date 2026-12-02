@@ -429,7 +429,7 @@
           const height=entry.firstElementChild.open?entry.querySelector('summary').offsetHeight:r.height;
           items.push({entry,top:r.top-axisRect.top,bottom:r.bottom-axisRect.top,center:r.top-axisRect.top+height/2,direction:compact||entry.classList.contains('cv-right')?1:-1});
         }
-        geometry={compact,pad,items,years:[...markers].filter(([,marker])=>!marker.parentElement.hidden).map(([y,marker])=>[y,marker.getBoundingClientRect().top-axisRect.top]),months:months.filter(month=>!month.hidden&&!month.parentElement.hidden).map(month=>[month,month.getBoundingClientRect().top-axisRect.top]),legacyTop:legacyHead.getBoundingClientRect().top-axisRect.top,panelOffset:axisRect.top-panel.getBoundingClientRect().top};
+        geometry={compact,pad,items,years:[...markers].filter(([,marker])=>!marker.parentElement.hidden).map(([y,marker])=>[y,marker.getBoundingClientRect().top-axisRect.top]),months:months.filter(month=>!month.hidden&&!month.parentElement.hidden).map(month=>[month,month.getBoundingClientRect().top-axisRect.top]),legacyTop:legacyHead.getBoundingClientRect().top-axisRect.top,panelHeight:panel.offsetHeight,panelOffset:axisRect.top-panel.getBoundingClientRect().top};
         const live=new Set(items.map(item=>item.entry));
         for(const entry of motion.keys())if(!live.has(entry))motion.delete(entry);
         layoutDirty=false;
@@ -439,8 +439,11 @@
       const focus=Math.max(0,Math.min(axisRect.height,focusY-axisRect.top));
       // The glow is now bounded to a small composited surface, not a gradient
       // covering the entire scrollable document.
-      glow.style.transform='translate3d(-50%,'+(Math.round(focus+geometry.panelOffset)-290)+'px,0)';
-      focusLine.style.transform='translate3d(-50%,'+(Math.round(focus)-90)+'px,0)';
+      const glowY=Math.max(0,Math.min(Math.max(0,geometry.panelHeight-580),Math.round(focus+geometry.panelOffset)-290));
+      const lineY=Math.max(0,Math.min(Math.max(0,axisRect.height-180),Math.round(focus)-90));
+      const glowTransform='translate3d(-50%,'+glowY+'px,0)',lineTransform='translate3d(-50%,'+lineY+'px,0)';
+      if(glow.style.transform!==glowTransform)glow.style.transform=glowTransform;
+      if(focusLine.style.transform!==lineTransform)focusLine.style.transform=lineTransform;
       let current=null;
       for(const [y,pos] of geometry.years)if(pos+axisRect.top<=activeTop+Math.max(70,usable*.35))current=y;
       if(!current)current=geometry.years[0]?.[0];
