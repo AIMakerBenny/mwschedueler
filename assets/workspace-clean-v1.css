@@ -716,9 +716,9 @@ body.mws-premium:has(#calendar.section.active){
  --mws-material-inset:0 0 0 1px var(--cal-line);
 }
 body.mws-premium[data-theme=neon]:has(#calendar.section.active){
- --cal-workspace-surface:#17171c;
- --cal-control-surface:#24242c;
- --cal-line:rgb(255 255 255 / 8%);
+ --cal-workspace-surface:var(--panel);
+ --cal-control-surface:color-mix(in srgb,var(--panel) 78%,var(--panel2));
+ --cal-line:color-mix(in srgb,var(--text) 10%,transparent);
 }
 html body.mws-premium:has(#calendar.section.active) .app>:is(.main,.sidebar){
  background:var(--cal-workspace-surface)!important;
