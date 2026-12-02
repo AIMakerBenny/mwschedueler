@@ -695,3 +695,6 @@ body.mws-premium .event-details-popover-v2 .event-details-body-v1{animation:none
 body.mws-premium .event-details-popover-v2 .event-details-text-v1{color:var(--text);line-height:1.7;overflow-wrap:anywhere}
 body.mws-premium .event-details-popover-v2 .calendar-preview-person .status-badge{font-variant-numeric:tabular-nums;box-shadow:none}
 
+
+/* A calendar-only preview must never escape its workspace, even during a pending frame. */
+body:not(:has(#calendar.section.active)) :is(#calendarEventPreview,#calendarEventDetailsV1,#calendarPeopleHoverV1){display:none!important;pointer-events:none!important}

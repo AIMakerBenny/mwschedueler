@@ -74,8 +74,10 @@
       if(node.getAttribute('aria-expanded')!==String(selected))node.setAttribute('aria-expanded',String(selected));
     });
   }
-  function close({restoreFocus=true}={}){
-    if(!drawer||!current)return;
+  function close({restoreFocus=true,immediate=false}={}){
+    if(!drawer)return;
+    if(immediate){if(!current&&drawer.hidden&&!motion&&!positionFrame)return;++motionGeneration;motion?.cancel();motion=null;if(positionFrame)cancelAnimationFrame(positionFrame);positionFrame=0;current=null;anchor=null;previousFocus=null;drawer.inert=true;drawer.hidden=true;drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');markSelected('');return}
+    if(!current)return;
     const from=Number(getComputedStyle(drawer).opacity);
     const wasInside=drawer.contains(document.activeElement)||document.activeElement===document.body;
     drawer.inert=true;drawer.classList.remove('open');
@@ -120,6 +122,8 @@
     if(typeof ResizeObserver==='function')new ResizeObserver(()=>queuePlace()).observe(drawer);
   }
   function open(details){
+    if(document.getElementById('calendar')&&!document.getElementById('calendar').classList.contains('active'))return;
+    root.hideCalendarEventPreview?.();
     ensure();
     const opening=!current;
     const from=drawer.hidden?0:Number(getComputedStyle(drawer).opacity);

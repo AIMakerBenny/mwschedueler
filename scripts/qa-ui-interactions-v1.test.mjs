@@ -37,7 +37,7 @@ test('production references the shared design layer and preserves existing event
   const index=read('index.html'),core=read('assets/app-core.js'),css=read('assets/ui-interactions-v1.css');
   assert(index.includes('assets/ui-interactions-v1.css?v=5')&&index.includes('assets/ui-interactions-v1.js?v=2'));
   const group=read('assets/calendar-continuous-series-v1.js'),selection=read('assets/calendar-content-groups-v2.js');
-  assert(core.includes('data-mws-ui-group')&&core.includes('mwsCalendarContinuousSeriesV1?.render(grid,')&&core.includes('grid.onpointerleave=()=>{hideCalendarEventPreview()}'));
+  assert(core.includes('data-mws-ui-group')&&core.includes('mwsCalendarContinuousSeriesV1?.render(grid,')&&core.includes('grid.onpointerleave=grid.onpointercancel=()=>window.mwsResetCalendarPreviewV1()')&&core.includes('window.mwsResetCalendarPreviewV1?.()')&&core.includes('lastCalendarPreviewPointerV2=null;hideCalendarEventPreview()'));
   assert(group.includes('if(id===active)return')&&group.includes('previous?.controller.abort()')&&group.includes("grid.addEventListener('focusin'")&&group.includes("grid.addEventListener('pointerleave'"));
   assert(selection.includes("el.removeAttribute('role');el.tabIndex=0")&&!selection.includes("el.removeAttribute('tabindex')"));
   assert(core.includes('beginCalendarPointerEventDragV174(e,el)')&&core.includes('saveData(\'캘린더 복사 보관함 추가\')'));

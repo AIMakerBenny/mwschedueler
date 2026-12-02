@@ -219,6 +219,14 @@ try{
    const state=await browser.evaluate(`(()=>{const c=[...document.querySelectorAll('#calendarGrid .mini-event[data-evid]')].find(n=>n.dataset.evid===`+JSON.stringify(point.id)+`&&n.matches(':hover'));if(!c)return null;const s=getComputedStyle(c),r=c.getBoundingClientRect();return {outline:s.outlineStyle,width:s.outlineWidth,shadow:s.boxShadow,rect:[r.x,r.y,r.width,r.height],transform:s.transform}})()`);
    assert(state&&state.outline==='solid'&&state.width==='1px'&&state.shadow==='none'&&state.transform==='none'&&JSON.stringify(state.rect)===JSON.stringify(point.rect),'Direct pointer hover geometry/material '+JSON.stringify(state));
    await capture('calendar-pointer-hover');
+   if(await browser.evaluate("!!document.getElementById('mwsThemeEditorV1')")){
+    assert(await browser.evaluate("document.getElementById('calendarEventPreview').classList.contains('open')"),'Real pointer must show hover preview before route test');
+    await nav(['settings']);
+    assert(await browser.evaluate("(()=>{const p=document.getElementById('calendarEventPreview'),d=document.getElementById('calendarEventDetailsV1');return !p.classList.contains('open')&&p.getAttribute('aria-hidden')==='true'&&getComputedStyle(p).display==='none'&&d.hidden&&!document.querySelector('#calendarGrid .mws-ui-group-highlight')})()"),'Calendar popovers and group state must clear on tab navigation');
+    await capture('settings-no-calendar-popup');
+    await browser.movePoint(viewport[0]-10,0);await nav(['calendar']);
+    assert(await browser.evaluate("!document.getElementById('calendarEventPreview').classList.contains('open')"),'Returning to calendar cannot revive stale pointer preview');
+   }
    await browser.movePoint(viewport[0]-10,0);
    await pause(180);
    assert(await browser.evaluate("!document.querySelector('#calendarGrid .mini-event:hover')"),'Pointer hover must clear');
@@ -553,6 +561,15 @@ try{
   // Run real reload tests after the interaction budget and standard captures,
   // so startup traffic is not mistaken for background-setting traffic.
   await browser.evaluate("document.body.dataset.theme='neon'");
+  const themeEditorAvailable=await browser.evaluate("!!document.getElementById('mwsThemeEditorV1')");
+  if(themeEditorAvailable){
+   await nav(['settings']);
+   const themeBefore=calls.length;
+   const edit=await browser.evaluate(`(()=>{const root=document.getElementById('mwsThemeEditorV1');window.applyTheme('pure-black',false);const black=getComputedStyle(document.body).getPropertyValue('--bg').trim();const fields=root.querySelectorAll('[data-color-key]');const hex=root.querySelector('[data-hex-key=accent]');hex.value='#a1b2c3';hex.dispatchEvent(new Event('change',{bubbles:true}));const picker=root.querySelector('[data-color-key=card]');picker.value='#111213';picker.dispatchEvent(new Event('input',{bubbles:true}));picker.dispatchEvent(new Event('change',{bubbles:true}));const p=JSON.parse(localStorage.getItem('mws_device_preferences_v1')),style=getComputedStyle(document.body);root.querySelector('[data-theme-name]').value='QA Black';root.querySelector('[data-theme-save]').click();const lib=JSON.parse(localStorage.getItem('mws_device_preferences_v1')).customThemes;const shared=mwsStripDevicePrefs(data);return {black,fields:fields.length,theme:p.theme,accent:style.getPropertyValue('--accent').trim(),card:style.getPropertyValue('--navy-card').trim(),colors:p.customTheme,saved:lib.some(x=>x.name==='QA Black'&&x.colors.accent==='#a1b2c3'),private:!('customTheme' in shared)&&!('customThemes' in shared)}})()`);
+   assert(edit.black==='#000000'&&edit.fields===7&&edit.theme==='custom'&&edit.accent==='#a1b2c3'&&edit.card==='#111213'&&edit.colors.bg==='#000000'&&edit.saved&&edit.private,'Custom theme actual edit '+JSON.stringify(edit));
+   assert.equal(calls.slice(themeBefore).filter(x=>x.path.startsWith('/api/')).length,0,'Theme edits must not request API data');
+   await capture('settings-custom-theme');await nav(['calendar']);await capture('calendar-custom-black');
+  }
   await uploadWallpaper();
   await until(()=>browser.evaluate("document.body.dataset.backgroundCustom==='true'"),'Wallpaper uploaded before reload');
   await browser.evaluate("(()=>{const s=document.getElementById('backgroundDim');s.value='65';s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))})()");
@@ -560,6 +577,7 @@ try{
   assert(beforeReloadPrefs.backgroundImage?.startsWith('data:image/')&&beforeReloadPrefs.backgroundDim===65);
   const reloadReady=async()=>{const origin=await browser.evaluate('performance.timeOrigin');await browser.reload(false);await until(async()=>{try{return await browser.evaluate("(()=>{document.querySelector('#mwsAnnouncementDialog[open] .mws-notice-close')?.click();return performance.timeOrigin!=="+origin+"&&!!window.__mwsAppReadyV130&&!document.body.classList.contains('mws-app-loading')&&!document.body.classList.contains('mws-gated')})()")}catch{return false}},'Wallpaper reload ready');await nav(['calendar']);await until(()=>browser.evaluate("document.querySelectorAll('#calendarGrid .mini-event[data-evid]').length>=25"),'Calendar restored after wallpaper reload')};
   await reloadReady();
+  if(themeEditorAvailable){const restored=await browser.evaluate(`(()=>{const p=JSON.parse(localStorage.getItem('mws_device_preferences_v1')),s=getComputedStyle(document.body);return {theme:document.body.dataset.theme,background:s.getPropertyValue('--bg').trim(),accent:s.getPropertyValue('--accent').trim(),card:s.getPropertyValue('--navy-card').trim(),saved:p.customThemes.some(x=>x.name==='QA Black')}})()`);assert.deepEqual(restored,{theme:'custom',background:'#000000',accent:'#a1b2c3',card:'#111213',saved:true});console.log('CUSTOM_THEME_RELOAD_OK '+JSON.stringify(restored));await browser.evaluate("window.applyTheme('neon',false)")}
   const restoredWallpaper=await browser.evaluate(`(()=>{const b=document.body,p=JSON.parse(localStorage.getItem('mws_device_preferences_v1')),s=getComputedStyle(b);return {image:p.backgroundImage,dim:p.backgroundDim,active:b.dataset.backgroundCustom==='true',paint:getComputedStyle(document.getElementById('calendarGrid')).backgroundImage.includes('data:image/'),cssDim:s.getPropertyValue('--custom-bg-dim').trim(),slider:document.getElementById('backgroundDim').value,memoryMatches:data.backgroundImage===p.backgroundImage,memoryDim:data.backgroundDim,theme:b.dataset.theme}})()`);
   assert(restoredWallpaper.image===beforeReloadPrefs.backgroundImage&&restoredWallpaper.dim===65&&restoredWallpaper.active&&restoredWallpaper.paint&&Number(restoredWallpaper.cssDim)===.65&&restoredWallpaper.slider==='65'&&restoredWallpaper.memoryMatches&&restoredWallpaper.memoryDim===65,'Wallpaper and darkness must survive reload '+JSON.stringify({...restoredWallpaper,image:undefined,imageMatches:restoredWallpaper.image===beforeReloadPrefs.backgroundImage}));
   await capture('calendar-custom-background-reload');
