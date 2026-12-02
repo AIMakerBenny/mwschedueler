@@ -11,7 +11,7 @@
 .career-month li{margin:.4rem 0}
 .career-tags{display:flex;gap:.5rem;font-size:.8rem}
 .cv-panel{max-width:1240px;margin:0 auto;min-width:0;color:var(--cv-ink);position:relative;isolation:isolate;overflow-anchor:none}
-.cv-scroll-glow-v2{position:absolute;left:50%;top:0;width:80%;height:580px;pointer-events:none;z-index:-2;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--cv-accent) 9%,transparent),transparent 72%);transform:translate3d(-50%,-30px,0);will-change:transform;contain:paint}
+.cv-scroll-glow-v2{position:absolute;left:50%;top:0;width:80%;height:580px;max-height:100%;pointer-events:none;z-index:-2;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--cv-accent) 9%,transparent),transparent 72%);transform:translate3d(-50%,-30px,0);will-change:transform;contain:paint}
 .cv-panel button,.cv-panel input{font:inherit;color:inherit;box-sizing:border-box}
 .cv-panel button{cursor:var(--mws-cursor-pointer,pointer)}
 .cv-panel button:focus-visible,.cv-panel input:focus-visible,.cv-panel summary:focus-visible{outline:2px solid var(--cv-accent);outline-offset:3px}
@@ -53,7 +53,7 @@
   isolation:isolate;
 }
 .cv-axis::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;transform:translateX(-50%);background:color-mix(in srgb,var(--cv-ink) 17%,transparent);z-index:-1}
-.cv-scroll-line-v2{position:absolute;left:50%;top:0;width:2px;height:180px;transform:translate3d(-50%,-90px,0);background:radial-gradient(ellipse at center,var(--cv-accent),transparent);pointer-events:none;z-index:-1;opacity:.8;will-change:transform;contain:paint}
+.cv-scroll-line-v2{position:absolute;left:50%;top:0;width:2px;height:180px;max-height:100%;transform:translate3d(-50%,-90px,0);background:radial-gradient(ellipse at center,var(--cv-accent),transparent);pointer-events:none;z-index:-1;opacity:.8;will-change:transform;contain:paint}
 .cv-year{position:relative;margin:0;padding:28px 0 12px}
 .cv-year-heading{position:relative;width:max-content;max-width:100%;display:flex;align-items:baseline;gap:9px;margin:0 auto 18px;padding:5px 16px;background:var(--bg);border:1px solid var(--border);border-radius:10px;font-size:40px;line-height:1.18;font-weight:780;letter-spacing:-.045em;color:var(--cv-ink)}
 .cv-year-heading small{font-size:11px;font-weight:550;color:var(--cv-muted);letter-spacing:0}
