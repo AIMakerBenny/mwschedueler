@@ -6,7 +6,7 @@
 (function(root){
   'use strict';
   const DAY_MS=86400000;
-  const BAND_HEIGHT=8;
+  const BAND_HEIGHT=5;
   const BAND_GAP=3;
   let observer=null,frame=0;
   const interactions=new WeakMap();
