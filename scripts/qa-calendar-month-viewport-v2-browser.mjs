@@ -107,7 +107,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
   eventTitle.textContent=longTitle;denseTitle.textContent=longTitle;
   const normalStyle=getComputedStyle(eventTitle),denseStyle=getComputedStyle(denseTitle);
   const nr=eventTitle.getBoundingClientRect(),dr=denseTitle.getBoundingClientRect(),line=parseFloat(normalStyle.lineHeight),denseLine=parseFloat(denseStyle.lineHeight);
-  adaptiveTitleWrap=nr.height>line+1&&nr.height<=line*2+1&&dr.height<=denseLine+1&&nr.bottom<=eventTime.getBoundingClientRect().top+1&&eventMain.getBoundingClientRect().right<=eventSlot.getBoundingClientRect().left+1;
+  adaptiveTitleWrap=nr.height>line+1&&nr.height<=line*2+1&&dr.height>denseLine+1&&dr.height<=denseLine*2+1&&dr.bottom<=crowdedList.querySelector('.calendar-start-v2').getBoundingClientRect().top+1&&nr.bottom<=eventTime.getBoundingClientRect().top+1&&eventMain.getBoundingClientRect().right<=eventSlot.getBoundingClientRect().left+1;
  }finally{eventTitle.textContent=normalText;denseTitle.textContent=denseText;}
  const dateOffsets=[...document.querySelectorAll('#calendarGrid .day')].map(d=>{const box=d.getBoundingClientRect(),num=d.querySelector('.calendar-date-number-v3').getBoundingClientRect();return Math.abs(num.left-box.left-parseFloat(getComputedStyle(d).paddingLeft)-2)});
  const fixedDateAlignment=dateOffsets.every(offset=>offset<=1)&&!$('.day[data-date="2026-11-18"] .calendar-day-more-v2').hidden;
