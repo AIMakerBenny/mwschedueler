@@ -1402,3 +1402,27 @@ html[data-mws-motion=reduced] #operationM .op-tactical-scan{transform:none;trans
 @media(hover:hover) and (pointer:fine){
   #operationM .op-completed-slot:hover{border-color:var(--tier);box-shadow:inset 0 0 0 1px var(--tier),0 3px 8px #0006}
 }
+
+/* Stage 20-4: keep simultaneous seal/frame/plate/badge opacity tracks.
+   Large canvases need only one crisp rim per overlapping surface. Limit
+   expensive shadow rasterization to small areas, without changing clocks. */
+@container(min-width:1900px){
+ #operationM .op-single-stage .op-rank-flow .op-portrait-seal{
+   box-shadow:inset 0 0 0 1px var(--glow);
+ }
+ #operationM .op-single-stage .op-rank-flow .op-flow-frame{
+   box-shadow:inset 0 0 0 1px var(--glow);
+ }
+ #operationM .op-single-stage .op-rank-flow .op-flow-frame b{
+   box-shadow:inset 0 0 0 2px #fff;
+   background:linear-gradient(145deg,#ffffff16,transparent 40%,#ffffff14);
+ }
+ #operationM .op-single-stage .op-deck-phase-confirm .op-rarity-art,
+ #operationM .op-single-stage.op-deck-phase-confirm .op-reveal-card .op-rarity-art{
+   contain:paint;
+ }
+ #operationM .op-single-stage .op-shuffle-token .op-card-back{
+   background:linear-gradient(150deg,#293848,#15202c 65%,#273847) padding-box,
+     linear-gradient(135deg,#bac8d5,#53687d,#c3d1dc) border-box;
+ }
+}
