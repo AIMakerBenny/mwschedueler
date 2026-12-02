@@ -346,7 +346,7 @@ html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1{
  --cal-hover-card:color-mix(in srgb,var(--cal-raised) 92%,var(--text));
  --cal-active-card:color-mix(in srgb,var(--accent) 19%,var(--cal-raised));
  --cal-group-hover-card:color-mix(in srgb,var(--cal-raised) 94%,var(--text));
- --cal-hover-edge:color-mix(in srgb,var(--muted) 48%,var(--cal-raised));
+ --cal-hover-edge:color-mix(in srgb,var(--accent) 32%,var(--cal-raised));
  --cal-selection-edge:color-mix(in srgb,var(--accent) 68%,var(--muted));
  --cal-title-size:calc(12.5px * var(--ui-text-scale,1));
  --cal-time-size:calc(10.5px * var(--ui-text-scale,1));
@@ -388,7 +388,7 @@ html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .
  color:var(--cal-ink)!important;background:color-mix(in srgb,var(--cal-raised) 94%,var(--cal-card-marker))!important;
  border:0!important;border-left:2px solid var(--cal-card-marker)!important;border-radius:5px!important;
  box-shadow:none!important;text-shadow:none!important;filter:none!important;
- transform:none!important;scale:none!important;outline:none;
+ transform:none!important;scale:none!important;outline:1px solid transparent;outline-offset:-1px;
  transition:background-color 120ms ease,outline-color 120ms ease!important;
  font-family:inherit!important;font-synthesis:none;
 }
@@ -407,7 +407,7 @@ html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .
 /* Related entries retain their category stripe, but a passive group
    highlight is a restrained material change, not the selection state. */
 html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].mws-ui-group-highlight:not(:is(.event-details-selected-v1,.mws-agenda-link-v1,.calendar-group-selected-v2,.mws-calendar-event-pointer-dragging-v174)){
- background-color:var(--cal-group-hover-card)!important;outline:none!important;box-shadow:none!important;
+ background-color:color-mix(in srgb,var(--cal-group-hover-card) 94%,var(--cal-card-marker))!important;outline:none!important;box-shadow:none!important;
 }
 html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:is(.event-details-selected-v1,.mws-agenda-link-v1,.calendar-group-selected-v2){
  background-color:var(--cal-active-card)!important;outline:1px solid var(--cal-selection-edge)!important;outline-offset:-1px;
@@ -417,12 +417,14 @@ html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .
 html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].mws-calendar-event-pointer-dragging-v174{opacity:.5;transition:none!important;outline:1px dashed var(--text)!important;outline-offset:-1px}
 html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:focus-visible{outline:2px solid var(--accent)!important;outline-offset:-2px}
 @media(hover:hover) and (pointer:fine),(hover:none) and (pointer:none) and (min-width:901px){
+ /* Pointer focus is stronger than passive group paint; keep the category
+    stripe and keyboard focus. The inner outline does not alter geometry. */
  html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:hover:not(:is(.event-details-selected-v1,.mws-agenda-link-v1,.calendar-group-selected-v2,.mws-calendar-event-pointer-dragging-v174)){
- background-color:var(--cal-hover-card)!important;box-shadow:none!important;
-}
- html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].mws-ui-group-highlight:hover:not(:is(.event-details-selected-v1,.mws-agenda-link-v1,.calendar-group-selected-v2,.mws-calendar-event-pointer-dragging-v174)){
- background-color:var(--cal-hover-card)!important;box-shadow:none!important;
-}
+  background-color:color-mix(in srgb,var(--cal-hover-card) 94%,var(--cal-card-marker))!important;box-shadow:none!important;
+ }
+ html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:hover:not(:is(.event-details-selected-v1,.mws-agenda-link-v1,.calendar-group-selected-v2,.mws-calendar-event-pointer-dragging-v174,:focus-visible)){
+  outline:1px solid var(--cal-hover-edge)!important;outline-offset:-1px;
+ }
  html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]:active:not(:has(button:active)){background:var(--cal-active-card)!important}
 }
 html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-continuous-ribbon-v1{
