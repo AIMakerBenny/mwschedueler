@@ -20,7 +20,7 @@ body.mws-premium{
  --finish-rim:inset 0 1px 0 var(--finish-edge),inset 0 -1px 0 #0003;
  --finish-raised:var(--finish-rim),0 2px 5px #0003;
 }
-html body.mws-premium:not([data-background-custom=true]):not(:has(:is(#gameF1Racing,#operationM,#wardogs,#mawangArchive,#careerTimeline).active)) .app>.main{
+html body.mws-premium:not([data-background-custom=true]):not(:has(:is(#calendar,#gameF1Racing,#operationM,#wardogs,#mawangArchive,#careerTimeline).active)) .app>.main{
  background-color:var(--finish-shell)!important;
 }
 html body.mws-premium:not(:has(:is(#gameF1Racing,#operationM,#wardogs).active)) .app>.sidebar{
