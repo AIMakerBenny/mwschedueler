@@ -117,16 +117,16 @@ test('voice transition includes only the three broadcast stages, on the May 2023
   assert.match(may,/2023년 5월부터 RVC 기반의 AI 보이스 2\.0/);
   assert.doesNotMatch(year,/Honey|Piano Man|AI 커버|미확인/);
 });
-test('archive registered between timeline and achievements; only gallery API writes',()=>{
+test('archive follows timeline and achievements; only gallery API writes',()=>{
   const html=read('index.html'),core=read('assets/app-core.js'),ui=read('assets/workspace-ui-v176.js'),runtime=read('assets/mawang-archive-v1.js'),css=read('assets/mawang-archive-v1.css');
-  assert(/data-tab="careerTimeline"[\s\S]*?data-tab="mawangArchive"[\s\S]*?data-tab="achievements"/.test(html));
+  assert(/data-tab="careerTimeline"[\s\S]*?data-tab="achievements"[\s\S]*?data-tab="mawangArchive"/.test(html));
   assert(html.includes('id="mawangArchive"'));
   for(const asset of ['mawang-archive-v1.css','mawang-archive-v1.js','mawang-archive-data-v1.js']){
     assert(html.includes('assets/'+asset+'?v='),'versioned archive asset: '+asset);
   }
   assert(!runtime.includes('ma-gallery')&&!runtime.includes('<a ')&&!runtime.includes('ma-stage-ring')&&!runtime.includes('/api/mawang-gallery'));
   assert(core.includes("names.mawangArchive='마왕 자료실'")&&core.includes('window.mwsMawangArchiveV1?.render()'));
-  assert(ui.includes('timeline.after(archive)')&&ui.includes('beforeAchievement=archive||timeline||afterPosts'));
+  assert(ui.includes('timeline,achievement,archive].filter(Boolean)')&&ui.includes('previous.nextElementSibling!==node'));
   assert(!/\b(?:localStorage|setInterval|saveData)\s*\(/.test(runtime));
   assert(css.includes('prefers-reduced-motion:reduce')&&css.includes('data-mws-motion=reduced'));
 });

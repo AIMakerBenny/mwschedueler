@@ -336,11 +336,15 @@ function enforceExhibitionNavigationV176(){
   const button=id=>nav.querySelector('button[data-tab="'+id+'"]');
   const memo=button('memos'),achievement=button('achievements'),gacha=button('gameMultiDraw'),chat=button('gameMajoku');
   const timeline=button('careerTimeline'),archive=button('mawangArchive');
-  const afterPosts=button('sniper')||button('posts');
-  if(afterPosts&&timeline&&afterPosts.nextElementSibling!==timeline)afterPosts.after(timeline);
-  if(timeline&&archive&&timeline.nextElementSibling!==archive)timeline.after(archive);
-  const beforeAchievement=archive||timeline||afterPosts;
-  if(beforeAchievement&&achievement&&beforeAchievement.nextElementSibling!==achievement)beforeAchievement.after(achievement);
+  // Keep the primary navigation and records aligned with the static first paint.
+  // Hidden contact routes remain hidden; no element is recreated or rebound.
+  const order=[button('calendar'),button('dashboard'),button('contentApplications'),button('posts'),button('contacts'),button('sniper'),button('friendFinder'),nav.querySelector('#navContentGroupDividerV3'),timeline,achievement,archive].filter(Boolean);
+  let previous=null;
+  for(const node of order){
+    if(previous){if(previous.nextElementSibling!==node)previous.after(node)}
+    else if(nav.firstElementChild!==node)nav.prepend(node);
+    previous=node;
+  }
   const lastTool=button('toolRelations')||button('toolMatrix')||button('toolTier')||button('contentPlanner');
   if(memo&&lastTool&&lastTool.nextElementSibling!==memo)lastTool.after(memo);
   if(gacha&&chat&&gacha.nextElementSibling!==chat)gacha.after(chat);
