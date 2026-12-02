@@ -345,7 +345,7 @@
       card.append(summary,detail);entry.append(card);entries.set(r.id,entry);
       if(r.year!=='레거시')anim.push(entry);
       summary.addEventListener('click',()=>markSelected(r));
-      card.addEventListener('toggle',()=>{schedule();detail.getAnimations?.().forEach(animation=>animation.cancel());if(card.open&&!reduced()&&!entry.hidden&&detail.animate){detail.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'translateY(0)'}],{duration:260,easing:'ease-out'});}});
+      card.addEventListener('toggle',()=>{invalidateLayout();detail.getAnimations?.().forEach(animation=>animation.cancel());if(card.open&&!reduced()&&!entry.hidden&&detail.animate){detail.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'translateY(0)'}],{duration:260,easing:'ease-out'});}});
       return entry;
     }
     function makeOutcomeBranch(r){
@@ -397,79 +397,94 @@
       if(scrollRoot&&scrollRoot!==document.scrollingElement){const r=scrollRoot.getBoundingClientRect();return {top:Math.max(0,r.top),bottom:Math.min(innerHeight,r.bottom)};}
       return {top:0,bottom:innerHeight};
     };
+    // Cache untransformed document-space positions. Scroll frames read the
+    // axis/root once, then calculate motion from numbers, not every DOM node.
+    let geometry=null, layoutDirty=true, currentYear=null, activeMonth=null, legacyWasActive=null;
+    const glow=node('div','cv-scroll-glow-v2'), focusLine=node('div','cv-scroll-line-v2');
+    glow.setAttribute('aria-hidden','true');focusLine.setAttribute('aria-hidden','true');
+    panel.append(glow);axis.append(focusLine);
+    function invalidateLayout(){layoutDirty=true;schedule();}
     function readGeometry(){
-      const root=getRoot();if(root!==scrollRoot){scrollRoot=root;snapNext=true;}
+      if(layoutDirty||!scrollRoot){const root=getRoot();if(root!==scrollRoot){scrollRoot=root;snapNext=true;}}
       if(!query.value.trim()&&!restoreFrame)lastBrowsePosition=scrollTop();
-      const {top,bottom}=viewport(), h=bottom-top;
-      // The CSS sticky host stays in flow: reading its real viewport geometry
-      // keeps the arrival zone stable without detaching/repositioning the bar.
+      const {top,bottom}=viewport();
       const barBottom=bar.getBoundingClientRect().bottom;
       const activeTop=Math.max(top,Math.min(barBottom,bottom-80));
-      const usable=bottom-activeTop;
-      // The arrival zone is the lower half of the readable viewport, not the entire page.
-      // An untransformed slot is the stable reference for both directions.
+      const usable=Math.max(1,bottom-activeTop);
       const arrivalStart=activeTop+usable*.94;
-      const arrivalEnd=activeTop+usable*.48;
-      const travel=Math.max(120,arrivalStart-arrivalEnd);
+      const travel=Math.max(120,usable*.46);
+      const focusY=activeTop+usable*.48;
+      const axisRect=axis.getBoundingClientRect();
       const scrollRange=Math.max(0,(scrollRoot?.scrollHeight||0)-(scrollRoot?.clientHeight||0));
       const distanceToEnd=Math.max(0,scrollRange-scrollTop());
       const tail=scrollRange>2?ease(1-distanceToEnd/Math.max(150,usable*.38)):1;
-      const legacyTop=legacyHead.getBoundingClientRect().top;
-      const compact=matchMedia('(max-width:700px)').matches;
-      const pad=parseFloat(getComputedStyle(axis).paddingRight)||0;
-      const focusY=activeTop+usable*.48;
-      const axisRect=axis.getBoundingClientRect();
-      const focus=Math.max(0,Math.min(axisRect.height,focusY-axisRect.top));
-      axis.style.setProperty('--cv-focus',focus+'px');
-      panel.style.setProperty('--cv-light',Math.max(0,Math.min(axisRect.height,focus)+axisRect.top-panel.getBoundingClientRect().top)+'px');
-      const states=anim.filter(entry=>!entry.hidden).map(entry=>{
-        const r=entry.getBoundingClientRect();
-        const height=entry.firstElementChild.open?entry.querySelector('summary').offsetHeight:r.height;
-        const progress=ease((arrivalStart-(r.top+height/2))/travel);
-        const p=Math.max(progress,tail);
-        const drift=(compact?Math.max(12,pad-3):Math.max(32,pad-3))*(reduced()?.45:1);
-        return [entry,p,r.bottom>=activeTop-120&&r.top<=bottom+120,drift,compact||entry.classList.contains('cv-right')?1:-1,compact];
-      });
-      let current=null;
-      const visibleMarkers=[...markers].filter(([,marker])=>!marker.parentElement.hidden);
-      for(const [y,marker] of visibleMarkers){if(marker.getBoundingClientRect().top<=activeTop+Math.max(70,usable*.35))current=y;}
-      if(!current)current=visibleMarkers[0]?.[0];
-      for(const [entry,target,visible,drift,direction,compact] of states){
-        const previous=motion.get(entry);
-        const value=snapNext||reduced()||!visible||!previous?target:previous.value;
-        motion.set(entry,{value,target,visible,drift,direction,compact,applied:previous?.applied});
+      const rm=reduced();
+      if(layoutDirty||!geometry){
+        const compact=matchMedia('(max-width:700px)').matches;
+        const pad=parseFloat(getComputedStyle(axis).paddingRight)||0;
+        const items=[];
+        for(const entry of anim){
+          if(entry.hidden||!entry.getClientRects().length)continue;
+          const r=entry.getBoundingClientRect();
+          const height=entry.firstElementChild.open?entry.querySelector('summary').offsetHeight:r.height;
+          items.push({entry,top:r.top-axisRect.top,bottom:r.bottom-axisRect.top,center:r.top-axisRect.top+height/2,direction:compact||entry.classList.contains('cv-right')?1:-1});
+        }
+        geometry={compact,pad,items,years:[...markers].filter(([,marker])=>!marker.parentElement.hidden).map(([y,marker])=>[y,marker.getBoundingClientRect().top-axisRect.top]),months:months.filter(month=>!month.hidden&&!month.parentElement.hidden).map(month=>[month,month.getBoundingClientRect().top-axisRect.top]),legacyTop:legacyHead.getBoundingClientRect().top-axisRect.top,panelHeight:panel.offsetHeight,panelOffset:axisRect.top-panel.getBoundingClientRect().top};
+        const live=new Set(items.map(item=>item.entry));
+        for(const entry of motion.keys())if(!live.has(entry))motion.delete(entry);
+        layoutDirty=false;
       }
-      const legacyActive=!legacy.hidden&&(legacyTop<=activeTop+usable*.48||distanceToEnd<=2);
+      const {compact,pad,items}=geometry;
+      const drift=(compact?Math.max(12,pad-3):Math.max(32,pad-3))*(rm?.45:1);
+      const focus=Math.max(0,Math.min(axisRect.height,focusY-axisRect.top));
+      // The glow is now bounded to a small composited surface, not a gradient
+      // covering the entire scrollable document.
+      const glowY=Math.max(0,Math.min(Math.max(0,geometry.panelHeight-580),Math.round(focus+geometry.panelOffset)-290));
+      const lineY=Math.max(0,Math.min(Math.max(0,axisRect.height-180),Math.round(focus)-90));
+      const glowTransform='translate3d(-50%,'+glowY+'px,0)',lineTransform='translate3d(-50%,'+lineY+'px,0)';
+      if(glow.style.transform!==glowTransform)glow.style.transform=glowTransform;
+      if(focusLine.style.transform!==lineTransform)focusLine.style.transform=lineTransform;
+      let current=null;
+      for(const [y,pos] of geometry.years)if(pos+axisRect.top<=activeTop+Math.max(70,usable*.35))current=y;
+      if(!current)current=geometry.years[0]?.[0];
       let currentMonth=null;
-      for(const month of months){if(!month.hidden&&!month.parentElement.hidden&&month.getBoundingClientRect().top<=focusY)currentMonth=month;}
-      for(const month of months)month.firstElementChild.dataset.current=String(!legacyActive&&month===currentMonth);
-      for(const [y,b] of yearButtons){const active=!legacyActive&&current===y;b.setAttribute('aria-current',String(active));markers.get(y).dataset.current=String(active);}
-      legacyButton.setAttribute('aria-current',String(legacyActive));
+      for(const [month,pos] of geometry.months)if(pos+axisRect.top<=focusY)currentMonth=month;
+      const legacyActive=!legacy.hidden&&(geometry.legacyTop+axisRect.top<=focusY||distanceToEnd<=2);
+      for(const {entry,top:et,bottom:eb,center,direction} of items){
+        const visible=eb+axisRect.top>=activeTop-120&&et+axisRect.top<=bottom+120;
+        const target=Math.max(ease((arrivalStart-(center+axisRect.top))/travel),tail);
+        const previous=motion.get(entry);
+        const value=snapNext||rm||!visible||!previous?target:previous.value;
+        if(previous){Object.assign(previous,{value,target,visible,drift,direction,compact});}
+        else motion.set(entry,{value,target,visible,drift,direction,compact});
+      }
+      const nextMonth=legacyActive?null:currentMonth;
+      if(activeMonth!==nextMonth){if(activeMonth)activeMonth.firstElementChild.dataset.current='false';if(nextMonth)nextMonth.firstElementChild.dataset.current='true';activeMonth=nextMonth;}
+      if(currentYear!==current||legacyWasActive!==legacyActive){
+        for(const [y,b] of yearButtons){const active=!legacyActive&&current===y;b.setAttribute('aria-current',String(active));markers.get(y).dataset.current=String(active);}
+        legacyButton.setAttribute('aria-current',String(legacyActive));currentYear=current;legacyWasActive=legacyActive;
+      }
       snapNext=false;dirty=false;
     }
     function update(time){
       raf=0;
       if(!attached||document.hidden||!section.classList.contains('active')){lastFrame=0;return;}
       if(dirty)readGeometry();
-      // A short, time-based damping filter makes discrete wheel notches flow smoothly.
-      // No queued animations: new scroll input immediately replaces the target.
       const dt=lastFrame?Math.min(48,Math.max(1,time-lastFrame)):16;
       lastFrame=time;
-      const alpha=1-Math.exp(-dt/35);
+      const alpha=1-Math.exp(-dt/35),rm=reduced();
       let moving=false;
       for(const [entry,state] of motion){
         const delta=state.target-state.value;
-        state.value=Math.abs(delta)<.004||!state.visible||reduced()?state.target:state.value+delta*alpha;
+        state.value=Math.abs(delta)<.004||!state.visible||rm?state.target:state.value+delta*alpha;
         moving||=state.value!==state.target;
         const next=state.value.toFixed(3);
-        const key=[next,state.drift,state.direction,state.compact,reduced()].join(':');
+        const key=[next,state.drift,state.direction,state.compact,rm].join(':');
         if(state.applied===key)continue;
         state.applied=key;
         if(entry.style.getPropertyValue('--cv-p')!==next)entry.style.setProperty('--cv-p',next);
-        // Direct numeric transforms work even on browsers with incomplete CSS calc support.
-        const v=state.value, drift=(1-v)*state.drift, rm=reduced();
-        const card=entry.firstElementChild;
-        card.style.transform=`translate3d(${(state.direction*drift).toFixed(2)}px,${(rm?0:(1-v)*(state.compact?8:14)).toFixed(2)}px,0) scale(${(rm?1:1-(1-v)*(state.compact?.04:.06)).toFixed(4)})`;
+        const v=state.value,drift=(1-v)*state.drift,card=entry.firstElementChild;
+        card.style.transform='translate3d('+(state.direction*drift).toFixed(2)+'px,'+(rm?0:(1-v)*(state.compact?8:14)).toFixed(2)+'px,0) scale('+(rm?1:1-(1-v)*(state.compact?.04:.06)).toFixed(4)+')';
         card.style.opacity=rm?'1':(.82+.18*v).toFixed(3);
         entry.style.setProperty('--cv-drift',drift.toFixed(2)+'px');
         entry.style.setProperty('--cv-branch',String(ease((v-.28)/.72)));
@@ -478,6 +493,7 @@
       if(moving||dirty)raf=requestAnimationFrame(update);else lastFrame=0;
     }
     function schedule(){dirty=true;if(attached&&!raf&&!document.hidden)raf=requestAnimationFrame(update);}
+    function onScroll(event){if(event.target===scrollRoot||event.target===document||event.target===window)schedule();}
     function jump(target,focus=false){
       scrollRoot=getRoot();
       const r=target.getBoundingClientRect(), v=viewport();
@@ -534,7 +550,7 @@
       axis.hidden=!axis.querySelector('.cv-entry:not([hidden])');empty.hidden=!ids||ids.size>0;
       exportButton.disabled=ids?.size===0;
       count.textContent=(ids?ids.size:rows.length)+'개 기록';
-      snapNext=true;schedule();
+      snapNext=true;invalidateLayout();
     }
     function renderSearch(){
       const list=matches();
@@ -585,25 +601,25 @@
     query.addEventListener('pointerdown',()=>{if(searchOrigin===null&&!query.value.trim()){scrollRoot=getRoot();pendingOrigin=scrollTop();}});
     query.addEventListener('focus',()=>{if(searchOrigin===null&&!query.value.trim()&&pendingOrigin===null)pendingOrigin=lastBrowsePosition;});
     const outside=e=>{if(!bar.contains(e.target)&&!results.hidden){results.hidden=true;toggle.setAttribute('aria-expanded','false');}};
-    const observer=new ResizeObserver(schedule);
+    const observer=new ResizeObserver(invalidateLayout);
     const resize=()=>{
       if(!attached){
-        attached=true;window.addEventListener('scroll',schedule,{passive:true,capture:true});
-        window.addEventListener('resize',schedule,{passive:true});
+        attached=true;window.addEventListener('scroll',onScroll,{passive:true,capture:true});
+        window.addEventListener('resize',invalidateLayout,{passive:true});
         document.addEventListener('pointerdown',outside);
-        window.addEventListener('mws-motion-change',schedule);observer.observe(panel);observer.observe(bar);
+        window.addEventListener('mws-motion-change',schedule);observer.observe(panel);observer.observe(bar);observer.observe(axis);for(const entry of anim)observer.observe(entry);
       }
-      scrollRoot=getRoot();snapNext=true;schedule();
+      scrollRoot=getRoot();snapNext=true;invalidateLayout();
     };
     const suspend=()=>{
       if(!attached)return;attached=false;if(raf)cancelAnimationFrame(raf);raf=0;lastFrame=0;snapNext=true;
       if(restoreFrame)cancelAnimationFrame(restoreFrame);restoreFrame=0;
       for(const entry of anim)entry.querySelector('.cv-detail').getAnimations?.().forEach(animation=>animation.cancel());
-      window.removeEventListener('scroll',schedule,true);window.removeEventListener('resize',schedule);
+      window.removeEventListener('scroll',onScroll,true);window.removeEventListener('resize',invalidateLayout);
       document.removeEventListener('pointerdown',outside);window.removeEventListener('mws-motion-change',schedule);observer.disconnect();
       // Sticky layout has no scroll-linked inline geometry to reset.
     };
-    document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;lastFrame=0;if(restoreFrame)cancelAnimationFrame(restoreFrame);restoreFrame=0;for(const entry of anim)entry.querySelector('.cv-detail').getAnimations?.().forEach(animation=>animation.cancel());}else{snapNext=true;schedule();}});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;lastFrame=0;if(restoreFrame)cancelAnimationFrame(restoreFrame);restoreFrame=0;for(const entry of anim)entry.querySelector('.cv-detail').getAnimations?.().forEach(animation=>animation.cancel());}else{snapNext=true;invalidateLayout();}});
     resize();
     return {resize,suspend};
   }
