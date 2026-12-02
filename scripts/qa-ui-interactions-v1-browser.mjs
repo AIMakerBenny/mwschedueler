@@ -50,7 +50,8 @@ try{
       assert.notEqual(pressed.paint,hover.paint,'Press must remain distinct from hover');
       assert.deepEqual(pressed.card,before.card);
       await browser.mouseUp(x+width/2,y+height/2);
-      await browser.movePoint(2,2);await pause(190);
+      await browser.evaluate('window.mwsCalendarDetailsV1.close({restoreFocus:false})');
+      await browser.movePoint(2,2);await pause(250);
       const final=await settleScale('none');
       assert.equal(final.paint,before.paint);assert.deepEqual(final.card,before.card);
       assert.deepEqual(final.neighbor,before.neighbor);assert.deepEqual(final.grid,before.grid);
