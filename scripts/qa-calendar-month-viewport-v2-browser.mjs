@@ -91,7 +91,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
  const cardCSS=getComputedStyle(ordinaryCard);
  const matteCard=cardCSS.backgroundImage==='none'&&cardCSS.boxShadow==='none'&&cardCSS.filter==='none'&&cardCSS.scale==='none'&&cardCSS.transform==='none'&&cardCSS.borderLeftWidth==='2px'&&cardCSS.borderTopWidth==='0px'&&cardCSS.borderRightWidth==='0px';
  const ribbonCSS=getComputedStyle($('.calendar-continuous-ribbon-v1'));
- const ribbonClean=ribbonCSS.boxShadow==='none'&&ribbonCSS.backgroundImage==='none'&&ribbonCSS.height==='8px';
+ const ribbonClean=ribbonCSS.boxShadow==='none'&&ribbonCSS.backgroundImage==='none'&&ribbonCSS.height==='5px';
  const eventMain=ordinaryCard.querySelector('.mini-event-main'),eventTime=ordinaryCard.querySelector('time'),eventTitle=ordinaryCard.querySelector('.calendar-card-title-v2'),eventSlot=ordinaryCard.querySelector('.mws-steam-slot-v111');
  const day=ordinaryCard.closest('.day'),dayStyle=getComputedStyle(day),contentWidth=day.clientWidth-parseFloat(dayStyle.paddingLeft)-parseFloat(dayStyle.paddingRight);
  const timeBox=eventTime.getBoundingClientRect(),titleBox=eventTitle.getBoundingClientRect(),slotBox=eventSlot.getBoundingClientRect(),mainBox=eventMain.getBoundingClientRect();
