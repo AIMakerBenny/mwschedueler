@@ -116,3 +116,15 @@
   #posts.section .post-filter-menu>.post-menu-panel{left:0;right:auto}
   #posts.section .post-applicant-grid.view-card .post-applicant-card{padding:12px}
 }
+
+
+/* Pack equal-width cards in source order into the earliest available column.
+   Natural card heights are measured without changing the applicant DOM order. */
+#posts.section #postApplicantGrid.view-card.mws-post-masonry-v3{
+  grid-auto-rows:4px;grid-auto-flow:row dense;column-gap:12px;row-gap:0;
+  align-items:start;align-content:start;
+}
+#posts.section #postApplicantGrid.view-card.mws-post-masonry-v3>.post-applicant-card{
+  grid-row-end:span var(--post-masonry-span,1);align-self:start;height:auto;
+  min-height:0;margin:0;
+}
