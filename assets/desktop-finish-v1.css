@@ -1,0 +1,205 @@
+/* Majoku desktop surface finish. Paint only: all geometry, text metrics,
+   semantics, DOM, event handlers, image fitting and specialty game art
+   remain owned by the existing modules. The selected theme remains authoritative.
+   No external assets, filters, new animation loops or layout properties. */
+body.mws-premium{
+ --finish-shell:color-mix(in srgb,var(--bg) 88%,var(--panel2));
+ --finish-rail:color-mix(in srgb,var(--sidebar) 74%,var(--panel2));
+ --finish-rail-edge:color-mix(in srgb,var(--text) 13%,var(--sidebar));
+ --finish-face:color-mix(in srgb,var(--panel) 84%,var(--panel2));
+ --finish-face-light:color-mix(in srgb,var(--finish-face) 92%,var(--text));
+ --finish-face-dark:color-mix(in srgb,var(--finish-face) 90%,var(--bg));
+ --finish-well:color-mix(in srgb,var(--input) 92%,var(--bg));
+ --finish-line:color-mix(in srgb,var(--text) 13%,var(--panel));
+ --finish-edge:color-mix(in srgb,var(--text) 12%,transparent);
+ --finish-muted:color-mix(in srgb,var(--muted) 88%,var(--text));
+ --finish-ink:color-mix(in srgb,var(--text) 96%,var(--panel));
+ --finish-selected:color-mix(in srgb,var(--accent) 24%,var(--finish-face));
+ --finish-lighting:linear-gradient(180deg,#ffffff09,transparent 48%,#0000000b);
+ --finish-panel-lighting:linear-gradient(155deg,#ffffff06,transparent 52%,#0000000d);
+ --finish-rim:inset 0 1px 0 var(--finish-edge),inset 0 -1px 0 #0003;
+ --finish-raised:var(--finish-rim),0 2px 5px #0003;
+}
+html body.mws-premium:not([data-background-custom=true]):not(:has(:is(#calendar,#gameF1Racing,#operationM,#wardogs,#mawangArchive,#careerTimeline).active)) .app>.main{
+ background-color:var(--finish-shell)!important;
+}
+html body.mws-premium:not(:has(:is(#gameF1Racing,#operationM,#wardogs).active)) .app>.sidebar{
+ --mws-rail-face:var(--finish-rail);
+ --mws-rail-edge:var(--finish-rail-edge);
+ background-color:var(--finish-rail)!important;
+ background-image:linear-gradient(180deg,#ffffff06,transparent 28%,#0000000b)!important;
+ border-inline-end-color:var(--finish-rail-edge)!important;
+}
+html body.mws-premium:not(:has(:is(#gameF1Racing,#operationM,#wardogs).active)) .app>.sidebar .nav .nav-scroll>button[data-tab]{
+ border-radius:3px!important;
+ text-shadow:none!important;
+}
+html body.mws-premium:not([data-resolution=mobile]):not([data-device-mode=mobile]):not(:has(:is(#gameF1Racing,#operationM,#wardogs).active)) .app>.sidebar .nav .nav-scroll>button[data-tab].active,
+html body.mws-premium:not(:has(:is(#gameF1Racing,#operationM,#wardogs).active)) .app>.sidebar .nav .nav-scroll>button[data-tab].active{
+ background-color:var(--finish-selected)!important;
+ background-image:var(--finish-lighting)!important;
+ border-color:transparent!important;
+ box-shadow:inset 2px 0 var(--accent),inset 0 1px var(--finish-edge)!important;
+ color:var(--finish-ink)!important;
+}
+html body.mws-premium:not(:has(:is(#gameF1Racing,#operationM,#wardogs).active)) .app>.sidebar .nav .nav-scroll>button[data-tab]>.nav-icon{
+ color:var(--finish-muted);
+}
+html body.mws-premium:not(:has(:is(#gameF1Racing,#operationM,#wardogs).active)) .app>.sidebar .nav .nav-scroll>button[data-tab].active>.nav-icon{
+ color:color-mix(in srgb,var(--accent) 65%,var(--text))!important;
+}
+html body.mws-premium:not(:has(:is(#gameF1Racing,#operationM,#wardogs).active)) .app>.sidebar .nav .nav-scroll>button[data-tab]:focus-visible{
+ outline-color:color-mix(in srgb,var(--accent) 75%,var(--text))!important;
+}
+@media(hover:hover) and (pointer:fine),(hover:none) and (pointer:none) and (min-width:901px){
+ html body.mws-premium:not([data-resolution=mobile]):not([data-device-mode=mobile]):not(:has(:is(#gameF1Racing,#operationM,#wardogs).active)) .app>.sidebar .nav .nav-scroll>button[data-tab]:not(.active):not(:disabled):hover{
+  background-color:var(--finish-face-light)!important;
+  background-image:var(--finish-lighting)!important;
+  border-color:transparent!important;
+  box-shadow:var(--finish-rim)!important;
+  color:var(--finish-ink)!important;
+ }
+}
+html body.mws-premium .app>.sidebar :is(.mws-creator-links a,#pageTextScaleControlV54){
+ border-radius:4px!important;
+ background-image:var(--finish-lighting)!important;
+ border-color:var(--finish-line)!important;
+}
+html body.mws-premium .app>.sidebar .logo,
+html body.mws-premium .app>.main>.topbar #pageTitle{color:var(--finish-ink);text-shadow:none!important}
+html body.mws-premium:not(:has(:is(#gameF1Racing,#operationM,#wardogs,#mawangArchive,#careerTimeline).active)) .app>.main>.topbar{
+ background-image:linear-gradient(180deg,#ffffff04,transparent)!important;
+ border-bottom-color:var(--finish-line)!important;
+}
+/* Common controls are opt-in by their existing semantic class. Do not touch
+   color swatches, game objects, image controls, calendar dates or drag targets. */
+html body.mws-premium :is(#dashboard,#contacts,#contactFrequency,#contentApplications,#posts,#friendFinder,#sniper,#targets,#memos,#worldtime,#bsandong,#legacy,#export,#settings) :is(button.primary,button.secondary,button.ghost,button.pillbtn,button.danger):not([style*="background"]):not(:is(.card,.theme-card,.resolution-preset)){
+ border-radius:3px!important;
+ background-image:var(--finish-lighting)!important;
+ border-color:var(--finish-line)!important;
+ box-shadow:var(--finish-rim)!important;
+ text-shadow:none!important;
+}
+html body.mws-premium :is(#dashboard,#contacts,#contactFrequency,#contentApplications,#posts,#friendFinder,#sniper,#targets,#memos,#worldtime,#bsandong,#legacy,#export,#settings) button.primary:not([style*="background"]):not(.card){
+ background-color:var(--accent2,var(--accent))!important;
+ background-image:linear-gradient(110deg,color-mix(in srgb,var(--accent) 81%,var(--text)),var(--accent2,var(--accent)))!important;
+ border-color:color-mix(in srgb,var(--accent) 64%,var(--text))!important;
+}
+html body.mws-premium :is(#dashboard,#contacts,#contactFrequency,#contentApplications,#posts,#friendFinder,#sniper,#targets,#memos,#worldtime,#bsandong,#legacy,#export,#settings) :is(button.secondary,button.ghost,button.pillbtn):not([style*="background"]):not(.card):not(:is(.active,[aria-selected=true],[aria-pressed=true],[aria-expanded=true])){
+ background-color:var(--finish-face)!important;
+ color:var(--finish-ink)!important;
+}
+html body.mws-premium :is(#dashboard,#contacts,#contactFrequency,#contentApplications,#posts,#friendFinder,#sniper,#targets,#memos,#worldtime,#bsandong,#legacy,#export,#settings) :is(button.secondary,button.ghost,button.pillbtn):not([style*="background"]):is(.active,[aria-selected=true],[aria-pressed=true],[aria-expanded=true]){
+ background-color:var(--finish-selected)!important;
+ border-color:color-mix(in srgb,var(--accent) 48%,var(--finish-line))!important;
+ box-shadow:inset 0 -2px var(--accent),inset 0 1px var(--finish-edge)!important;
+}
+html body.mws-premium :is(#dashboard,#contacts,#contactFrequency,#contentApplications,#posts,#friendFinder,#sniper,#targets,#memos,#worldtime,#bsandong,#legacy,#export,#settings) :is(button.primary,button.secondary,button.ghost,button.pillbtn,button.danger):not([style*="background"]):not(.card):not(:disabled):active{
+ box-shadow:inset 0 2px 4px #0005!important;
+}
+@media(hover:hover) and (pointer:fine),(hover:none) and (pointer:none) and (min-width:901px){
+ html body.mws-premium :is(#dashboard,#contacts,#contactFrequency,#contentApplications,#posts,#friendFinder,#sniper,#targets,#memos,#worldtime,#bsandong,#legacy,#export,#settings) :is(button.secondary,button.ghost,button.pillbtn):not([style*="background"]):not(.card):not(:disabled):not(:is(.active,[aria-selected=true],[aria-pressed=true],[aria-expanded=true])):hover{
+  background-color:var(--finish-face-light)!important;
+  box-shadow:var(--finish-raised)!important;
+ }
+}
+/* Calendar toolbar has its own icon mask and control geometry. */
+html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 button:not(#calendarQuickSearchClearV174){
+ border-radius:3px!important;
+ background-image:var(--finish-lighting)!important;
+}
+html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 button:not(#calendarQuickSearchClearV174):not(:disabled):not(:is(.active,[aria-selected=true],[aria-pressed=true],[aria-expanded=true],.drag-over)){
+ background-color:var(--finish-face)!important;
+ box-shadow:var(--finish-rim)!important;
+}
+html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 button:is(.active,[aria-selected=true],[aria-pressed=true],[aria-expanded=true]){
+ background-color:var(--finish-selected)!important;
+ box-shadow:inset 0 -2px var(--accent),inset 0 1px var(--finish-edge)!important;
+}
+@media(hover:hover) and (pointer:fine),(hover:none) and (pointer:none) and (min-width:901px){
+ html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 button:not(#calendarQuickSearchClearV174):not(:disabled):not(:is(.active,[aria-selected=true],[aria-pressed=true],[aria-expanded=true],.drag-over)):hover{background-color:var(--finish-face-light)!important}
+}
+html body.mws-premium:has(#calendar.section.active) .app>.main>.topbar #newEventBtn{
+ border-radius:4px!important;
+ background-image:linear-gradient(120deg,color-mix(in srgb,var(--accent) 80%,var(--text)),var(--accent2,var(--accent)))!important;
+ color:var(--text)!important;box-shadow:var(--finish-rim)!important;
+}
+html body.mws-premium:not([data-background-custom=true]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1{
+ --cal-well:color-mix(in srgb,var(--panel) 91%,var(--panel2));
+ --cal-raised:color-mix(in srgb,var(--panel) 78%,var(--panel2));
+ --cal-seam:color-mix(in srgb,var(--text) 12%,transparent);
+}
+html body.mws-premium #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid]{
+ border-radius:3px!important;
+ background-image:var(--finish-lighting)!important;
+}
+html body.mws-premium #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-day-more-v2{
+ border-radius:3px!important;
+}
+html body.mws-premium #calendar.section.active .calendar-quick-search-v174 input{
+ border-radius:3px!important;
+ border-color:var(--finish-line)!important;
+ text-shadow:none!important;
+}
+/* Ordinary information surfaces only. Preserve status, rank, image and
+   achievement frames; never replace their existing backgrounds. */
+html body.mws-premium :is(#dashboard,#contacts,#contactFrequency,#contentApplications,#posts,#friendFinder,#sniper,#targets,#memos,#worldtime,#bsandong,#legacy,#export,#settings) :is(.card,.event-card,.reminder-card,.post-applicant-card,.friend-finder-card-v5,.target-person-card,.memo-list-item,.favorite-folder-tile):not([style*="background"]):not(:is(.is-self,.pending-card,.has-upcoming,.mws-friend-live-card-v120,.active,.selected,.pinned)){
+ border-radius:4px!important;
+ background-color:var(--finish-face)!important;
+ border-color:var(--finish-line)!important;
+}
+html body.mws-premium :is(#dashboard,#contacts,#contactFrequency,#contentApplications,#posts,#friendFinder,#sniper,#targets,#memos,#worldtime,#bsandong,#legacy,#export,#settings) :is(.card,.event-card,.reminder-card,.post-applicant-card,.friend-finder-card-v5,.target-person-card,.memo-list-item,.favorite-folder-tile):not([style*="background"]):not(:is(.is-self,.pending-card,.has-upcoming,.mws-friend-live-card-v120,.active,.selected,.pinned)):not(:hover){
+ background-image:var(--finish-panel-lighting)!important;
+}
+html body.mws-premium #careerTimeline .cv-bar{
+ border-radius:4px!important;
+ border-color:var(--finish-line)!important;
+ background-image:var(--finish-panel-lighting)!important;
+}
+html body.mws-premium #careerTimeline .cv-year-heading{border-radius:4px!important;background-image:var(--finish-lighting)!important}
+html body.mws-premium #careerTimeline .cv-month-title{border-radius:3px!important}
+html body.mws-premium :is(#eventModal,#contactModal) .modalbox{
+ border-radius:5px!important;
+ border-color:var(--finish-line)!important;
+}
+html body.mws-premium :is(#eventModal,#contactModal) :is(button.primary,button.secondary,button.danger):not([style*="background"]){
+ border-radius:3px!important;
+ background-image:var(--finish-lighting)!important;
+}
+html body.mws-premium :is(#eventModal,#contactModal) button.primary:not([style*="background"]){
+ background-image:linear-gradient(110deg,color-mix(in srgb,var(--accent) 81%,var(--text)),var(--accent2,var(--accent)))!important;
+}
+html body.mws-premium :is(#eventModal,#contactModal) :is(input:not([type=color]):not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea):not([aria-invalid=true]){
+ border-radius:3px!important;
+}
+html body.mws-premium :is(#dashboard,#contacts,#contactFrequency,#contentApplications,#posts,#friendFinder,#sniper,#targets,#memos,#worldtime,#bsandong,#legacy,#export,#settings) :is(input:not([type=color]):not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea):not([aria-invalid=true]){
+ border-radius:3px!important;
+ border-color:var(--finish-line)!important;
+}
+html body.mws-premium #mwsAccessTools :is(button,.mws-access-badge):not(.save-failed-v574){
+ border-radius:4px!important;
+ background-image:var(--finish-lighting)!important;
+}
+
+/* Keep the editor's own action colors, but finish the explicitly scoped
+   save/cancel surfaces after its high-specificity legacy paint rules. */
+html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 #saveEventBtn{
+ background-image:linear-gradient(110deg,color-mix(in srgb,var(--accent) 83%,var(--text)),var(--accent2,var(--accent)))!important;
+ border-radius:3px!important;
+}
+html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 #eventEditorCancelV13{
+ background-image:var(--finish-lighting)!important;
+ border-radius:3px!important;
+}
+
+/* Desktop rail's established media-query owner has two device attributes.
+   Match that owner; the agenda and month continue to share their housing. */
+@media(min-width:761px){
+ html body.mws-premium:not([data-resolution=mobile]):not([data-device-mode=mobile]):not(:has(:is(#gameF1Racing,#operationM,#wardogs).active)) .app>.sidebar{
+  --mws-rail-face:var(--finish-rail);
+  --mws-rail-edge:var(--finish-rail-edge);
+  background-color:var(--finish-rail)!important;
+  background-image:linear-gradient(180deg,#ffffff06,transparent 28%,#0000000b)!important;
+  border-inline-end-color:var(--finish-rail-edge)!important;
+ }
+}
