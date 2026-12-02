@@ -1417,12 +1417,15 @@ html[data-mws-motion=reduced] #operationM .op-tactical-scan{transform:none;trans
    box-shadow:inset 0 0 0 2px #fff;
    background:linear-gradient(145deg,#ffffff16,transparent 40%,#ffffff14);
  }
- #operationM .op-single-stage .op-deck-phase-confirm .op-rarity-art,
- #operationM .op-single-stage.op-deck-phase-confirm .op-reveal-card .op-rarity-art{
-   contain:paint;
- }
+ #operationM .op-single-stage .op-reveal-card.op-rank-flow .op-card-front{perspective:none;backface-visibility:visible}
+ #operationM .op-single-stage .op-reveal-card.op-rank-flow .op-card-back{display:none}
  #operationM .op-single-stage .op-shuffle-token .op-card-back{
    background:linear-gradient(150deg,#293848,#15202c 65%,#273847) padding-box,
      linear-gradient(135deg,#bac8d5,#53687d,#c3d1dc) border-box;
  }
 }
+
+/* Stable stage paint during rank flight. The single-stage layout already allows
+   overflow, so changing the flight class must not promote the entire stage. */
+#operationM .op-single-stage .op-guided-stage{z-index:4}
+#operationM .op-single-stage .op-guided-stage:has(.op-rank-flight){z-index:4}
