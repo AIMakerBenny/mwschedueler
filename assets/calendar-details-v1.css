@@ -388,7 +388,7 @@ html body #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .
  color:var(--cal-ink)!important;background:color-mix(in srgb,var(--cal-raised) 94%,var(--cal-card-marker))!important;
  border:0!important;border-left:2px solid var(--cal-card-marker)!important;border-radius:5px!important;
  box-shadow:none!important;text-shadow:none!important;filter:none!important;
- transform:none!important;scale:none!important;outline:1px solid transparent;outline-offset:-1px;
+ transform:none!important;scale:none!important;outline:none;outline-offset:-1px;
  transition:background-color 120ms ease,outline-color 120ms ease!important;
  font-family:inherit!important;font-synthesis:none;
 }
