@@ -38,6 +38,8 @@ try{
   assert(dash.visible);assert.match(dash.text,/게시글 작성자[\s\S]*게시자 A[\s\S]*게시자 B/);assert.match(dash.text,/QA 신청[\s\S]*마왕0216[\s\S]*40[\s\S]*2위/);assert.equal(dash.link,state.cta);assert.equal(dash.reads,4);assert.equal(dash.overflow,false);
   await evalJS("document.querySelector('[data-ca-dashboard-open]').click()");await delay(100);
   assert(await evalJS("document.querySelector('#contentApplications').classList.contains('active')&&!document.querySelector('#caDetail').hidden"));
+  const chart=await evalJS("(()=>{const own=document.querySelector('.ca-person[data-ca-own] .ca-mini-progress');return {width:own?.firstElementChild?.style.width,label:own?.getAttribute('aria-label'),state:own?.dataset.caChartState,key:document.querySelector('.ca-chart-key')?.textContent}})()");
+  assert.equal(chart.width,'80%');assert.equal(chart.state,'known');assert.match(chart.label,/50개 대비 80%/);assert.match(chart.key,/선두 50개/);
   // Change SOOP's verified likes in the mock. The same account now overtakes first place.
   await evalJS("window.__qaBoostLikes=true;document.querySelector('[data-ca-refresh]').click()");
   await delay(130);

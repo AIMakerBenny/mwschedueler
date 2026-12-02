@@ -98,6 +98,8 @@ const open=async(width,height,video=false,reducedMotion='no-preference')=>{
   assert.equal(await page.locator('.cv-entry').filter({hasText:'MECCHA CHAMELEON'}).count(),0);
   assert.equal(await page.locator('.cv-entry').filter({hasText:/좀보이드 유치원|천코이드|50택사스 야구 교육/}).count(),0);
   assert.equal(await page.locator('.cv-has-outcomes').count(),46);
+  assert(await page.locator('.cv-pair').evaluateAll(pairs=>pairs.every(p=>p.dataset.tone===p.querySelector('.cv-entry')?.dataset.tone)),'Timeline junctions reflect existing record tone');
+  assert(await page.locator('.cv-has-outcomes .cv-junction').first().evaluate(el=>getComputedStyle(el,'::before').rotate==='45deg'),'Outcome junction uses distinct diamond marker');
   assert.match(await page.locator('.cv-year[data-year="2021"] .cv-month[data-month="1"] .cv-outcomes').innerText(),/2,287만 조회 이상/);
   assert.equal(await page.locator('.cv-year[data-year="2021"] .cv-month[data-month="11"] .cv-entry').count(),2);
   assert.match(await page.locator('.cv-year[data-year="2021"] .cv-month[data-month="12"] .cv-outcomes').innerText(),/1,273만/);

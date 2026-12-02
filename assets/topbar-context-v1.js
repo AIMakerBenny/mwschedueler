@@ -23,6 +23,10 @@
       '#gameMultiDraw .mini-game-head > div > p',
       '#gameF1Racing .f1-racing-head-v180 > div > p'
     ];
+    const title=document.getElementById('pageTitle');
+    const slot=title&&document.createElement('div');
+    if(slot){slot.className='mws-game-help-slot';slot.hidden=true;title.insertAdjacentElement('afterend',slot)}
+    const gameHelp=[];
     for(const paragraph of document.querySelectorAll(selectors.join(','))){
       if(paragraph.closest('.mws-section-help'))continue;
       const help=document.createElement('details');
@@ -34,6 +38,33 @@
       paragraph.parentElement.insertBefore(help,paragraph);
       help.append(summary,paragraph);
       help.addEventListener('keydown',event=>{if(event.key==='Escape'){help.open=false;summary.focus()}});
+      const section=help.closest('.section');
+      const oldHeader=help.closest('.mini-game-head,.f1-racing-head-v180');
+      if(slot&&section&&oldHeader){
+        // The shared page heading owns the game name. Keep the original instructions,
+        // but move their interactive control rather than concealing an entire duplicate row.
+        if(section.id==='gameF1Racing')paragraph.textContent='연락처에서 드라이버를 등록하고 트랙과 경기 조건을 선택해 레이스를 시작합니다. 경기 중 차량 이동과 실시간 순위를 관전할 수 있습니다.';
+        help.hidden=true;
+        slot.append(help);
+        oldHeader.remove();
+        gameHelp.push({section,help});
+      }
+    }
+    if(slot&&gameHelp.length){
+      const syncGameHelp=()=>{
+        let visible=false;
+        for(const {section,help} of gameHelp){
+          const active=section.classList.contains('active');
+          help.hidden=!active;
+          if(!active)help.open=false;
+          visible=visible||active;
+        }
+        slot.hidden=!visible;
+        title.parentElement.classList.toggle('mws-game-heading',visible);
+      };
+      const observer=new MutationObserver(syncGameHelp);
+      for(const {section} of gameHelp)observer.observe(section,{attributes:true,attributeFilter:['class']});
+      syncGameHelp();
     }
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});

@@ -732,8 +732,10 @@ body:has(#operationM.active) .main>.topbar:not(:has(.mws-sync-needs-attention)){
 #operationM .op-single-stage .op-reveal-card.op-deal-flow .op-card-front,
 #operationM .op-single-stage .op-reveal-card.op-is-flipping .op-card-front{border:0;outline:0;box-shadow:none;background:none}
 #operationM .op-single-stage .op-reveal-card.op-deal-flow .op-card-back{inset:0}
-#operationM .op-rank-flow{will-change:transform,opacity;transform-style:flat}
-#operationM .op-rank-flow .op-flow-frame,#operationM .op-rank-flow .op-flow-plate,#operationM .op-rank-flow .op-flow-badge{will-change:opacity}
+/* Match the actual single-card owner's specificity: its idle will-change:auto
+   must not override the transient promotion while the card is in flight. */
+#operationM .op-single-stage .op-reveal-card.op-rank-flow{will-change:transform,opacity;transform-style:flat}
+#operationM .op-rank-flow .op-flow-frame,#operationM .op-rank-flow .op-flow-plate,#operationM .op-rank-flow .op-flow-badge,#operationM .op-rank-flow .op-portrait-seal,#operationM .op-rank-flow .op-flow-frame b{will-change:opacity}
 #operationM .op-portrait-forge{position:absolute;inset:0;z-index:5;pointer-events:none;display:block;overflow:hidden;border-radius:inherit;isolation:isolate}
 #operationM .op-portrait-forge .op-portrait-seal,#operationM .op-flow-frame{position:absolute;inset:0;opacity:0;pointer-events:none;border-radius:inherit;box-sizing:border-box;border:var(--op-rank-edge,2px) solid color-mix(in srgb,var(--tier) 80%,white);box-shadow:inset 0 0 0 1px var(--glow),0 0 10px color-mix(in srgb,var(--glow) 38%,transparent)}
 #operationM .op-flow-frame{z-index:7}
@@ -1400,3 +1402,30 @@ html[data-mws-motion=reduced] #operationM .op-tactical-scan{transform:none;trans
 @media(hover:hover) and (pointer:fine){
   #operationM .op-completed-slot:hover{border-color:var(--tier);box-shadow:inset 0 0 0 1px var(--tier),0 3px 8px #0006}
 }
+
+/* Stage 20-4: keep simultaneous seal/frame/plate/badge opacity tracks.
+   Large canvases need only one crisp rim per overlapping surface. Limit
+   expensive shadow rasterization to small areas, without changing clocks. */
+@container(min-width:1900px){
+ #operationM .op-single-stage .op-rank-flow .op-portrait-seal{
+   box-shadow:inset 0 0 0 1px var(--glow);
+ }
+ #operationM .op-single-stage .op-rank-flow .op-flow-frame{
+   box-shadow:inset 0 0 0 1px var(--glow);
+ }
+ #operationM .op-single-stage .op-rank-flow .op-flow-frame b{
+   box-shadow:inset 0 0 0 2px #fff;
+   background:linear-gradient(145deg,#ffffff16,transparent 40%,#ffffff14);
+ }
+ #operationM .op-single-stage .op-reveal-card.op-rank-flow .op-card-front{perspective:none;backface-visibility:visible}
+ #operationM .op-single-stage .op-reveal-card.op-rank-flow .op-card-back{display:none}
+ #operationM .op-single-stage .op-shuffle-token .op-card-back{
+   background:linear-gradient(150deg,#293848,#15202c 65%,#273847) padding-box,
+     linear-gradient(135deg,#bac8d5,#53687d,#c3d1dc) border-box;
+ }
+}
+
+/* Stable stage paint during rank flight. The single-stage layout already allows
+   overflow, so changing the flight class must not promote the entire stage. */
+#operationM .op-single-stage .op-guided-stage{z-index:4}
+#operationM .op-single-stage .op-guided-stage:has(.op-rank-flight){z-index:4}

@@ -88,6 +88,27 @@ try{
     await new Promise(resolve=>setTimeout(resolve,350));
     const afterLeave=await browser.evaluate("(()=>{const b=document.querySelector('.achievement-card-open');return {tilt:b.style.getPropertyValue('--ach-tilt-x'),parallax:b.style.getPropertyValue('--ach-parallax-x'),peek:getComputedStyle(b.querySelector('.achievement-card-peek')).opacity}})()");
     assert(afterLeave.tilt===''&&afterLeave.parallax===''&&Number(afterLeave.peek)<.05,JSON.stringify({width,afterLeave}));
+    // Independently profile real pointer enter/leave and moving highlights.
+    // Geometry is read only at settled endpoints; preserve the existing
+    // functional, paint-order and reduced-motion assertions above/below.
+    const begin=()=>browser.evaluate(`(()=>{const b=document.querySelector('.achievement-card-open'),peek=b.querySelector('.achievement-card-peek'),p={rows:[],active:true,last:performance.now()};window.qaHallMotion=p;const tick=t=>{if(!p.active)return;const opacity=Number(getComputedStyle(peek).opacity);p.rows.push({ms:t-p.last,opacity,transform:getComputedStyle(b).transform});p.last=t;requestAnimationFrame(tick)};requestAnimationFrame(tick);return true})()`);
+    const end=()=>browser.evaluate(`(()=>{const p=window.qaHallMotion;p.active=false;delete window.qaHallMotion;return p.rows})()`);
+    const report=rows=>({frames:rows.length,intermediate:rows.filter(r=>r.opacity>.001&&r.opacity<.999).length,maxFrameMs:Math.max(...rows.map(r=>r.ms)),over33ms:rows.filter(r=>r.ms>33.4).length,transforms:new Set(rows.map(r=>r.transform)).size});
+    const mediaBefore=await browser.evaluate('window.fixtureMediaRequests');
+    await browser.startRenderTrace();
+    let hallTrace,hallMotion;
+    try{
+      await begin();await browser.movePoint(result.firstCard.x,result.firstCard.y);await new Promise(r=>setTimeout(r,420));
+      const entering=await end();
+      await begin();for(const offset of [-12,12,-8,8,0]){await browser.movePoint(result.firstCard.x+offset,result.firstCard.y+offset);await new Promise(r=>setTimeout(r,45))}
+      await new Promise(r=>setTimeout(r,340));const moving=await end();
+      await begin();await browser.movePoint(6,height-6);await new Promise(r=>setTimeout(r,420));const leaving=await end();
+      hallMotion={entering:report(entering),moving:report(moving),leaving:report(leaving)};
+    }finally{hallTrace=await browser.stopRenderTrace()}
+    assert(!hallTrace.dataLoss,'Achievement motion trace lost events');
+    assert(hallMotion.entering.intermediate>0&&hallMotion.leaving.intermediate>0&&hallMotion.moving.transforms>1,'Achievement hover motion snapped or stopped '+JSON.stringify(hallMotion));
+    assert.equal(await browser.evaluate('window.fixtureMediaRequests'),mediaBefore,'Hover must not reload card media');
+    console.log('ACHIEVEMENT_HOVER_MOTION_PROFILE',JSON.stringify({width,height,hallMotion,hallTrace}));
     // Reduced-motion settings prevent positional animation while preserving focus.
     const reduced=await browser.evaluate("(()=>{document.documentElement.dataset.mwsMotion='reduced';const b=document.querySelector('.achievement-card-open'),img=b.querySelector('.achievement-card-thumb img');return {card:getComputedStyle(b).transitionDuration,image:getComputedStyle(img).transitionDuration}})()");
     assert(reduced.card.split(',').every(x=>parseFloat(x)===0)&&reduced.image.split(',').every(x=>parseFloat(x)===0),JSON.stringify({width,reduced}));

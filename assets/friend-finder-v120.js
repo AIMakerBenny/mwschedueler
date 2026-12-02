@@ -212,7 +212,22 @@ function installStyle(){
 .mws-live-category-v120{margin-top:7px;font-size:11px;font-weight:800;color:#7dd3fc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mws-live-category-v120.offline{display:none}
 .mws-category-hidden-v120{display:none!important}
-#mwsFriendFastBadge{font-size:10px;color:var(--muted);white-space:nowrap}
+#friendFinder .friend-finder-toolbar-v5.mws-friend-compact-toolbar{display:block!important;padding:8px!important}
+#friendFinder .mws-friend-querybar{width:100%;display:grid!important;grid-template-columns:minmax(180px,1fr) minmax(140px,220px) auto auto;align-items:center;gap:7px!important;flex:1;min-width:0}
+#friendFinder .mws-friend-querybar #friendFinderSearchV5,#friendFinder .mws-friend-querybar #mwsFriendCategorySelect{width:100%!important;min-width:0!important;max-width:none!important;box-sizing:border-box;height:38px}
+#friendFinder .mws-friend-querybar #friendFinderRefreshV5{min-height:38px;white-space:nowrap}
+#friendFinder .mws-friend-query-help{position:relative;min-width:0;font-size:11px;color:var(--muted)}
+#friendFinder .mws-friend-query-help>summary{cursor:pointer;white-space:nowrap;padding:7px 4px}
+#friendFinder .mws-friend-query-help[open]{grid-column:1/-1}
+#friendFinder .mws-friend-query-help>p,#friendFinder .mws-friend-query-help>.subtle,#friendFinder .mws-friend-query-help>.muted,#friendFinder .mws-friend-query-help>.friend-finder-sub-v5{margin:3px 0;line-height:1.5}
+#friendFinder .mws-friend-querybar :is(input,select,button,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:760px){
+ #friendFinder .mws-friend-querybar{width:100%;grid-template-columns:minmax(0,1fr) auto;gap:6px!important}
+ #friendFinder .mws-friend-querybar #friendFinderSearchV5{grid-column:1/-1}
+ #friendFinder .mws-friend-querybar #mwsFriendCategorySelect{grid-column:1}
+ #friendFinder .mws-friend-query-help{grid-column:1/-1}
+}
+
 #friendFinderGridV5.mws-friend-live-grid-v120{grid-auto-rows:auto!important;align-items:start!important}
 #friendFinder .friend-finder-card-v5.mws-friend-live-card-v120{height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important;align-self:start!important}
 #friendFinder .friend-finder-card-v5 .mws-live-screen-v120{grid-column:1/-1!important;display:block!important;width:100%!important;min-width:0!important;min-height:0!important;margin-top:2px!important;border-radius:12px;overflow:hidden;border:1px solid rgba(255,51,79,.72);background:#090b10;cursor:var(--mws-cursor-pointer,pointer);aspect-ratio:16/9!important;position:relative;box-sizing:border-box}
@@ -337,7 +352,26 @@ async function ensureCategoryControl(root){
     const host=refresh?.parentElement||search?.parentElement||root.firstElementChild||root;
     select=document.createElement('select');select.id='mwsFriendCategorySelect';select.setAttribute('aria-label','방송 카테고리');select.innerHTML='<option value="">전체 카테고리</option>';
     if(search&&search.parentElement===host)host.insertBefore(select,search);else host.insertBefore(select,refresh||host.firstChild);
-    const badge=document.createElement('span');badge.id='mwsFriendFastBadge';badge.textContent='빠른 LIVE 조회';host.insertBefore(badge,refresh||null);
+    // Keep original input/button nodes and their listeners. Search is the primary control.
+    if(search&&refresh&&search.parentElement===host&&refresh.parentElement===host){
+      host.classList.add('mws-friend-querybar');
+      host.insertBefore(search,select);
+      search.setAttribute('aria-label','이름, 태그, 방송 제목, 카테고리 검색');
+      refresh.setAttribute('aria-label','라이브 방송 상태 새로고침');
+    }
+    // The selected navigation tab already names this workspace. Retain its usage note
+    // as an optional native disclosure rather than another permanent heading.
+    const toolbar=host.closest('.friend-finder-toolbar-v5');
+    const heading=toolbar?.querySelector('.friend-finder-title-v5');
+    const note=toolbar?.querySelector('.friend-finder-sub-v5');
+    if(heading&&note&&heading.parentElement===note.parentElement&&heading.parentElement!==host){
+      const oldGroup=heading.parentElement;
+      const help=document.createElement('details');help.className='mws-friend-query-help';
+      const summary=document.createElement('summary');summary.textContent='사용 방법';
+      help.append(summary,note);host.append(help);heading.remove();
+      if(!oldGroup.children.length&&!oldGroup.textContent.trim())oldGroup.remove();
+      toolbar.classList.add('mws-friend-compact-toolbar');
+    }
     select.onchange=()=>decorate(root);
     if(search)search.placeholder='이름, 태그, 방송 제목, 카테고리 검색';
     categorySignature='';

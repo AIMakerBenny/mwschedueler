@@ -330,3 +330,23 @@ html[data-mws-motion=reduced] #mawangArchive :is(.ma-character-card,.ma-characte
   html:not([data-mws-motion=full]) #mawangArchive *::after{animation:none!important;transition:none!important}
   html:not([data-mws-motion=full]) #mawangArchive :is(.ma-character-card,.ma-character-card img,.ma-hero-arrow){transform:none!important}
 }
+
+/* Stage 20-1: use wide screens without stretching the original artwork. */
+@media(min-width:2000px){
+ #mawangArchive .mawang-archive{max-width:2240px}
+ #mawangArchive .ma-stage{grid-template-columns:minmax(0,min(48%,clamp(320px,var(--ma-profile-space,calc(100dvh - 300px)),1040px))) minmax(0,1fr)}
+ #mawangArchive .ma-stage-info{padding:clamp(20px,1.5vw,36px)}
+ #mawangArchive .ma-desc{font-size:15px;line-height:1.7}
+}
+@media(max-width:680px){
+ #mawangArchive .ma-roster-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px!important;align-items:center}
+ #mawangArchive .ma-roster-heading{grid-column:1}
+ #mawangArchive .ma-pagination{grid-column:2;grid-row:1}
+ #mawangArchive .ma-search{grid-column:1/-1;width:100%;min-width:0}
+ #mawangArchive .ma-filters{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px!important}
+ #mawangArchive .ma-filters button{padding:5px 3px!important;gap:3px;min-width:0;white-space:normal;line-height:1.15;font-size:10px}
+ #mawangArchive .ma-filter-count{min-width:16px;padding:0 2px}
+ #mawangArchive .ma-roster-grid{row-gap:4px!important}
+ #mawangArchive .ma-roster-label{min-height:28px;padding:3px 2px}
+ #mawangArchive .ma-roster-label strong{font-size:10px;line-height:1.15}
+}

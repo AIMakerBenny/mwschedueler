@@ -269,3 +269,182 @@ body.mws-premium #posts.section .post-saved-item.active{
     scale:none!important;
   }
 }
+
+/* Stage 20-2: tactile workbench controls. Keep geometry, existing ownership,
+   special game controls and modal/calendar animation paths unchanged. */
+body.mws-premium :is(#dashboard,#contacts,#friendFinder,#posts,#contentApplications,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations){
+  --mws-ctl-face:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 92%,var(--text)),var(--panel) 100%);
+  --mws-ctl-hover:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 87%,var(--accent)),color-mix(in srgb,var(--panel) 92%,var(--accent)));
+  --mws-ctl-edge:color-mix(in srgb,var(--border) 76%,var(--text));
+  --mws-ctl-depth:inset 0 1px 0 color-mix(in srgb,var(--text) 13%,transparent),0 2px 4px #0003;
+  --mws-ctl-pressed:inset 0 2px 5px #0004;
+  --mws-ctl-accent:linear-gradient(180deg,color-mix(in srgb,var(--accent) 88%,white),color-mix(in srgb,var(--accent) 86%,#171621));
+}
+body.mws-premium :is(#dashboard,#contacts,#friendFinder,#posts,#contentApplications,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) :is(button.secondary,button.ghost,button.mws-tool-btn,button.primary):not(:is(.mws-tier-delete-v106,.mws-x)){
+  background:var(--mws-ctl-face)!important;border-color:var(--mws-ctl-edge)!important;
+  box-shadow:var(--mws-ctl-depth)!important;
+  transition:color 90ms,scale 80ms!important;
+}
+body.mws-premium :is(#dashboard,#contacts,#friendFinder,#posts,#contentApplications,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) :is(button.primary,.mws-tool-btn.primary){
+  background:var(--mws-ctl-accent)!important;
+  border-color:color-mix(in srgb,var(--accent) 72%,white)!important;
+  color:#fff!important;
+  box-shadow:inset 0 1px 0 #ffffff38,0 2px 5px #0004!important;
+}
+body.mws-premium :is(#dashboard,#contacts,#friendFinder,#posts,#contentApplications,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) :is(button.secondary,button.ghost,button.mws-tool-btn,button.primary):is([aria-pressed=true],[aria-selected=true],[aria-expanded=true],.active){
+  background:color-mix(in srgb,var(--accent) 20%,var(--panel))!important;color:var(--text)!important;
+  border-color:var(--accent)!important;box-shadow:inset 0 -2px var(--accent),var(--mws-ctl-depth)!important;
+}
+@media(hover:hover) and (pointer:fine),(hover:none) and (pointer:none) and (min-width:901px){
+ body.mws-premium :is(#dashboard,#contacts,#friendFinder,#posts,#contentApplications,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) :is(button.secondary,button.ghost,button.mws-tool-btn):not(.primary):not(:disabled):not([aria-disabled=true]):not([aria-busy=true]):not(.active):not([aria-pressed=true]):not([aria-selected=true]):not([aria-expanded=true]):hover{
+  background:var(--mws-ctl-hover)!important;border-color:color-mix(in srgb,var(--accent) 55%,var(--mws-ctl-edge))!important;box-shadow:inset 0 1px 0 #ffffff24,0 3px 6px #0005!important;
+ }
+ body.mws-premium :is(#dashboard,#contacts,#friendFinder,#posts,#contentApplications,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) button.primary:not(:disabled):not([aria-busy=true]):hover{
+  box-shadow:inset 0 1px 0 #ffffff65,inset 0 0 0 1px #ffffff17,0 4px 8px #0004!important;
+ }
+}
+body.mws-premium :is(#dashboard,#contacts,#friendFinder,#posts,#contentApplications,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) :is(button.secondary,button.ghost,button.mws-tool-btn,button.primary):not(:disabled):not([aria-disabled=true]):not([aria-busy=true]):active{box-shadow:var(--mws-ctl-pressed)!important;scale:.975!important}
+body.mws-premium :is(#dashboard,#contacts,#friendFinder,#posts,#contentApplications,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) :is(button.secondary,button.ghost,button.mws-tool-btn,button.primary):is(:disabled,[aria-disabled=true]){opacity:.52!important;box-shadow:none!important;scale:none!important;cursor:not-allowed}
+body.mws-premium :is(#dashboard,#contacts,#friendFinder,#posts,#contentApplications,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) :is(button.secondary,button.ghost,button.mws-tool-btn,button.primary)[aria-busy=true]{cursor:progress;scale:none!important;box-shadow:inset 0 -2px var(--accent),var(--mws-ctl-pressed)!important}
+body.mws-premium :is(#contacts,#friendFinder,#posts,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) :is(input.search,input[type=search],.mws-tool-title-v109,.mws-person-search-v106,select):not([type=color]){
+  box-shadow:inset 0 2px 4px #0003,inset 0 -1px 0 #ffffff0b!important;
+}
+body.mws-premium :is(#contacts,#friendFinder,#posts,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) :is(input.search,input[type=search],.mws-tool-title-v109,.mws-person-search-v106,select):focus-visible{
+  outline:2px solid var(--accent)!important;outline-offset:2px;
+  border-color:var(--accent)!important;
+}
+body.mws-premium :is(#contacts,#friendFinder,#posts,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) :is(input,select,textarea)[aria-invalid=true]{
+  border-color:var(--danger,#e66c80)!important;box-shadow:inset 0 0 0 1px var(--danger,#e66c80)!important;
+}
+body.mws-premium :is(#contacts,#friendFinder,#posts,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) :is(input,select,textarea)[aria-invalid=true]:focus-visible{outline-color:var(--danger,#e66c80)!important}
+body.mws-premium #toolMatrix .mws-matrix-size-v106 input[type=range]{accent-color:var(--accent);cursor:ew-resize}
+body.mws-premium #toolMatrix .mws-matrix-size-v106 output{font-variant-numeric:tabular-nums}
+html[data-mws-motion=reduced] body.mws-premium :is(#dashboard,#contacts,#friendFinder,#posts,#contentApplications,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) button{transition:none!important;scale:none!important}
+@media(prefers-reduced-motion:reduce){html:not([data-mws-motion=full]) body.mws-premium :is(#dashboard,#contacts,#friendFinder,#posts,#contentApplications,#bsandong,#memos,#settings,#toolTier,#toolMatrix,#toolRelations) button{transition:none!important;scale:none!important}}
+
+/* Stage 20-3: contact cards are portrait index records, not collectible cards.
+   Use the actual status and preserve the directory's measured portrait/text tracks. */
+body.mws-premium #contacts .contact-grid>.contact-card{
+  background:linear-gradient(155deg,color-mix(in srgb,var(--panel) 94%,var(--text)),var(--panel) 48%,color-mix(in srgb,var(--panel) 92%,var(--bg)))!important;
+  box-shadow:inset 0 1px color-mix(in srgb,var(--text) 11%,transparent),inset 0 -1px #0002,0 3px 9px #0003!important;
+}
+body.mws-premium #contacts .contact-grid>.contact-card:is(.is-self,.pending-card,.has-upcoming){
+  box-shadow:inset 0 2px var(--person-state),inset 0 -1px #0002,0 3px 9px #0003!important;
+}
+body.mws-premium #contacts .contact-grid>.contact-card .contact-card-avatar-lg{
+  border-color:color-mix(in srgb,var(--text) 22%,var(--border))!important;
+  box-shadow:0 0 0 1px var(--people-rim),0 4px 8px #0005!important;
+}
+body.mws-premium #contacts .contact-grid>.contact-card .contact-card-name{color:var(--text);font-weight:800}
+body.mws-premium #contacts .contact-grid>.contact-card .contact-card-last{color:var(--muted);font-size:12px}
+body.mws-premium #contacts .contact-grid>.contact-card .contact-card-last strong{font-weight:700}
+body.mws-premium #contacts .contact-grid>.contact-card .contact-card-tags .chip{
+  border-color:color-mix(in srgb,var(--border) 85%,var(--text));background:var(--people-well)!important;
+}
+@media(hover:hover) and (pointer:fine),(hover:none) and (pointer:none) and (min-width:901px){
+ body.mws-premium #contacts .contact-grid>.contact-card:not(.mws-ui-drag-source):hover{
+  box-shadow:inset 0 1px color-mix(in srgb,var(--text) 16%,transparent),inset 0 -2px var(--person-state),0 5px 12px #0005!important;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--panel) 90%,var(--accent)),var(--panel) 62%)!important;
+ }
+}
+body.mws-premium #contacts .contact-grid>.contact-card:active:not(:has(button:active)){box-shadow:inset 0 1px 4px #0005,inset 0 0 0 1px var(--person-state)!important}
+
+/* Tier workbench: a machined colored rank rail, with matching card rim.
+   The inline color is the user's existing tier color, not an inferred rank.
+   Engraved corner linework is an embedded SVG, no extra image fetch. */
+body.mws-premium #toolTier .mws-tier-row{
+  --tier-ink:color-mix(in srgb,var(--mws-tier-color,#8b5cf6) 75%,#fff);
+  border-color:color-mix(in srgb,var(--mws-tier-color,#8b5cf6) 24%,var(--border))!important;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--panel) 95%,var(--mws-tier-color,#8b5cf6)),var(--panel) 65%)!important;
+  box-shadow:inset 0 1px #ffffff0b,0 2px 5px #0003;
+}
+body.mws-premium #toolTier .mws-tier-meta{
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='144' viewBox='0 0 160 144'%3E%3Cpath d='M9 33V9h24M127 9h24v24M9 111v24h24m94 0h24v-24M14 14h132v116H14z' fill='none' stroke='%23ffffff' stroke-opacity='.24'/%3E%3Cpath d='M4 45L45 4M115 140l41-41M4 51L51 4M109 140l47-47' stroke='%23ffffff' stroke-opacity='.13' fill='none'/%3E%3C/svg%3E") center/100% 100% no-repeat,
+    linear-gradient(145deg,color-mix(in srgb,var(--mws-tier-color,#8b5cf6) 82%,#fff),var(--mws-tier-color,#8b5cf6) 44%,color-mix(in srgb,var(--mws-tier-color,#8b5cf6) 65%,#181923))!important;
+  box-shadow:inset 0 1px #ffffff55,inset -1px 0 #0005,inset 0 -2px #0003;
+}
+body.mws-premium #toolTier .mws-tier-rank{
+  border:1px solid #ffffff69!important;background:linear-gradient(160deg,#202330,#12141c)!important;
+  color:var(--tier-ink)!important;text-shadow:0 1px 2px #0008;
+  box-shadow:inset 0 1px #ffffff27,inset 0 -2px #0006,0 3px 5px #0004;
+}
+body.mws-premium #toolTier .mws-tier-title-v106{
+  background:#fffdf0e8!important;border:1px solid #ffffff70!important;box-shadow:inset 0 1px 3px #0002;
+}
+body.mws-premium #toolTier .mws-tier-drop{
+  background:linear-gradient(90deg,color-mix(in srgb,var(--mws-tier-color,#8b5cf6) 6%,transparent),transparent 58%);
+}
+body.mws-premium #toolTier .mws-tier-drop .mws-placed{
+  border-color:color-mix(in srgb,var(--mws-tier-color,#8b5cf6) 52%,var(--border))!important;
+  box-shadow:0 3px 8px #0005,0 0 0 1px color-mix(in srgb,var(--mws-tier-color,#8b5cf6) 15%,transparent)!important;
+}
+body.mws-premium #toolTier .mws-tier-drop .mws-placed::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
+  box-shadow:inset 0 0 0 1px #ffffff30,inset 0 -2px var(--mws-tier-color,#8b5cf6);
+  background:linear-gradient(140deg,#ffffff16,transparent 27%,transparent 85%,#0002);
+}
+@media(hover:hover) and (pointer:fine),(hover:none) and (pointer:none) and (min-width:901px){
+ body.mws-premium #toolTier .mws-tier-drop .mws-placed:hover{
+  box-shadow:0 5px 12px #0006,0 0 0 1px var(--mws-tier-color,#8b5cf6)!important;
+ }
+}
+body.mws-premium #toolTier .mws-tier-drop .mws-placed:focus-within>b{opacity:1!important;transform:none!important}
+@media(hover:none),(pointer:coarse){
+ body.mws-premium #toolTier .mws-tier-drop .mws-placed>b{opacity:1!important;transform:none!important;padding:4px!important}
+}
+/* Matrix nodes prioritize data position and name; never alter their scale or transform. */
+body.mws-premium #toolMatrix .mws-matrix-node{
+  background:linear-gradient(155deg,color-mix(in srgb,var(--panel2) 90%,var(--text)),var(--input))!important;
+  border-color:color-mix(in srgb,var(--border) 75%,var(--text))!important;
+  box-shadow:inset 0 1px #ffffff18,0 3px 7px #0005!important;
+}
+body.mws-premium #toolMatrix .mws-matrix-node:is(:hover,:focus-within){border-color:var(--accent)!important;box-shadow:inset 0 1px #ffffff23,0 4px 9px #0005!important}
+html[data-mws-motion=reduced] body.mws-premium #toolTier .mws-tier-drop .mws-placed>b{transition:none!important}
+@media(prefers-reduced-motion:reduce){html:not([data-mws-motion=full]) body.mws-premium #toolTier .mws-tier-drop .mws-placed>b{transition:none!important}}
+
+/* Stage 20-6: Matrix is a relative-position board, not a numerical score.
+   Use percentage grid divisions which stay aligned as the board resizes.
+   The existing node transforms, saved coordinates and drop bounds are untouched. */
+body.mws-premium #toolMatrix .mws-matrix-board{
+ --matrix-grid:color-mix(in srgb,var(--text) 8%,transparent);
+ --matrix-major:color-mix(in srgb,var(--text) 16%,transparent);
+ --matrix-axis:color-mix(in srgb,var(--accent) 52%,var(--muted));
+ border:1px solid color-mix(in srgb,var(--border) 70%,var(--text))!important;
+ border-radius:10px!important;
+ background:
+   linear-gradient(90deg,var(--matrix-major) 1px,transparent 1px) 0 0/25% 100%,
+   linear-gradient(0deg,var(--matrix-major) 1px,transparent 1px) 0 0/100% 25%,
+   linear-gradient(90deg,var(--matrix-grid) 1px,transparent 1px) 0 0/5% 100%,
+   linear-gradient(0deg,var(--matrix-grid) 1px,transparent 1px) 0 0/100% 5%,
+   radial-gradient(ellipse at center,color-mix(in srgb,var(--panel) 94%,var(--accent)),var(--input))!important;
+ box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--text) 4%,transparent),inset 0 2px 9px #0002;
+}
+body.mws-premium #toolMatrix .mws-matrix-board::before,
+body.mws-premium #toolMatrix .mws-matrix-board::after{
+ background:var(--matrix-axis)!important;pointer-events:none;
+}
+body.mws-premium #toolMatrix .mws-matrix-board::before{width:2px!important;transform:translateX(-50%)}
+body.mws-premium #toolMatrix .mws-matrix-board::after{height:2px!important;transform:translateY(-50%)}
+body.mws-premium #toolMatrix .mws-matrix-board.dragover{
+ border-color:var(--accent)!important;
+ box-shadow:inset 0 0 0 2px var(--accent),inset 0 2px 9px #0002!important;
+}
+body.mws-premium #toolMatrix .mws-axis-input{
+ color:var(--text)!important;font-size:12px!important;
+ background:linear-gradient(155deg,var(--panel2),var(--input))!important;
+ border:1px solid color-mix(in srgb,var(--border) 75%,var(--text))!important;
+ box-shadow:inset 0 1px color-mix(in srgb,var(--text) 8%,transparent);
+}
+body.mws-premium #toolMatrix .mws-axis-input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+body.mws-premium #toolMatrix .mws-matrix-node:is(:hover,:focus-within){z-index:5}
+@media(max-width:700px){
+ body.mws-premium #toolMatrix .mws-matrix-wrap{
+  grid-template-columns:34px minmax(0,1fr)!important;
+  grid-template-rows:clamp(280px,46dvh,400px) 34px!important;
+  gap:5px!important;
+ }
+ body.mws-premium #toolMatrix .mws-axis-x .mws-axis-input{max-width:100%;width:100%}
+ body.mws-premium #toolMatrix .mws-axis-y .mws-axis-input{max-width:calc(clamp(280px,46dvh,400px) - 16px)}
+ body.mws-premium #toolMatrix .mws-matrix-size-v106>span{white-space:nowrap}
+}

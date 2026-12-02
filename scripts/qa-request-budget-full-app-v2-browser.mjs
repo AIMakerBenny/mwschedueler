@@ -98,6 +98,10 @@ if(operationMQA){
  parts.miniGames.operationMV1={links:Object.fromEntries(OP_ROSTER.map((name,i)=>[name,contacts[i].id])),roles:roles.map((_,i)=>contacts[OP_ROSTER.length+i].id)};
 }
 if(calendarVisualQA){
+ // Reserve days 02/03/05/07 for overnight, unknown, empty and rest assertions.
+ // Keep the generic fixture within this month but off all special days.
+ // Ordinary request-budget and feature-only fixtures retain today's date.
+ parts.events.find(e=>e.id==='fixture-event').date=day.slice(0,7)+'-01';
  const month=day.slice(0,7),last=new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7)),0)).getUTCDate();
  const categories=[{id:'visual-vr',name:'VR 콘텐츠',color:'#8b72df'},{id:'visual-collab',name:'합방',color:'#4789ce'},{id:'visual-solo',name:'개인 방송',color:'#35ad92'}];
  parts.core.categories.push(...categories);

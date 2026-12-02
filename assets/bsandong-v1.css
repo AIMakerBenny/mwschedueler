@@ -103,3 +103,21 @@ html[data-mws-motion=reduced] #bsandong *{transition:none!important}
   #bsandong :is(.bs-person,.bs-member):hover{transform:none;box-shadow:inset 0 0 0 1px var(--bs-accent),0 5px 14px #0004}
   #bsandong .bs-rank:hover{border-color:var(--bs-accent)}
 }
+
+/* Stage 20-6: aligned quantitative axis and distinguish real zero from N/A. */
+#bsandong .bs-chart-plot{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px;min-width:0;align-items:start}
+#bsandong .bs-chart-axis{position:relative;display:flex;flex-direction:column;justify-content:space-between;height:150px;margin-top:39px;text-align:right;color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
+#bsandong .bs-chart-axis>span{line-height:1;transform:translateY(-50%)}
+#bsandong .bs-chart{min-width:0;overscroll-behavior-x:contain;gap:10px;padding-inline:4px}
+#bsandong .bs-chart-item{font-variant-numeric:tabular-nums}
+#bsandong .bs-chart-value{font-weight:750;color:var(--text)}
+#bsandong .bs-chart-item[data-bs-chart-state=unavailable] .bs-bar-track{
+  align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--muted) 9%,transparent) 7px 8px),var(--bs-well);
+}
+#bsandong .bs-chart-unavailable{color:var(--muted)}
+#bsandong .bs-chart-item[data-bs-chart-state=zero] .bs-bar{height:0!important;position:relative;overflow:visible}
+#bsandong .bs-chart-item[data-bs-chart-state=zero] .bs-bar::after{content:"";display:block;position:absolute;inset:auto 0 0;height:2px;background:var(--bs-accent)}
+#bsandong .bs-chart-item[data-bs-chart-state=unavailable] .bs-chart-value{color:var(--muted)}
+#bsandong .bs-rank strong,#bsandong .bs-rank small{font-variant-numeric:tabular-nums}
+@media(max-width:650px){#bsandong .bs-chart-plot{grid-template-columns:34px minmax(0,1fr)}#bsandong .bs-chart-item{flex-basis:72px;min-width:72px}#bsandong .bs-chart-axis{font-size:9px}}
+html[data-mws-motion=reduced] #bsandong .bs-bar{transition:none!important}

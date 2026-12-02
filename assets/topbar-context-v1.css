@@ -126,3 +126,129 @@ html[data-mws-motion=reduced] body.mws-premium:has(#calendar.active) .app>.main>
  body.mws-premium[data-theme=neon]:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 :is(button,select):focus-visible{outline:2px solid var(--accent)!important;outline-offset:1px!important}
  body.mws-premium[data-theme=neon]:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 :is(button,select):disabled{opacity:.55;box-shadow:none!important}
 }
+
+/* Stage 20-1: one shared game heading, with its original instructions attached. */
+.main>.topbar .top-left.mws-game-heading{display:flex!important;align-items:center;flex-wrap:wrap;gap:7px;min-width:0}
+.main>.topbar .mws-game-help-slot{display:inline-flex;align-items:center;flex:0 0 auto}
+.main>.topbar .mws-game-help-slot[hidden],.main>.topbar .mws-game-help-slot .mws-section-help[hidden]{display:none!important}
+.main>.topbar .mws-game-help-slot .mws-section-help{margin:0;z-index:110}
+.main>.topbar .mws-game-help-slot .mws-section-help>summary{width:28px;height:28px}
+.main>.topbar .mws-game-help-slot .mws-section-help>p{left:0;right:auto;min-width:0;width:min(340px,calc(100vw - 160px));z-index:120}
+@media(max-width:760px){.main>.topbar .mws-game-help-slot .mws-section-help>p{width:min(300px,calc(100vw - 32px));left:50%;transform:translateX(-50%)}}
+@media(max-width:480px){.main>.topbar .mws-game-help-slot .mws-section-help>p{position:fixed;top:70px;left:16px;right:16px;width:auto;transform:none}}
+/* Horse controls and race scenery have independent layout ownership. */
+#gamePachinko .horse-race-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;position:relative;z-index:1}
+#gamePachinko .horse-race-toolbar>.row{display:flex;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%}
+#gamePachinko .horse-race-stage-legend{min-width:0;gap:5px}
+#gamePachinko .horse-race-stage-legend>span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:900px){
+ #gamePachinko .horse-race-stage-card{min-height:0}
+ #gamePachinko .horse-race-stage{min-height:clamp(230px,45vh,440px)}
+ #gamePachinko .horse-race-toolbar>.row{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #gamePachinko .horse-race-toolbar>.row>button{min-width:0;white-space:normal;min-height:40px}
+ #gamePachinko #pachinkoStartBtn{grid-column:1/-1}
+ #gamePachinko .horse-race-stage-legend>span{font-size:9px;padding:5px 3px;border-radius:6px}
+}
+
+/* Stage 20-1: editable document names are controls, not duplicate page headings. */
+:is(#toolTier,#toolMatrix,#toolRelations) .mws-tools-head{align-items:center!important;gap:8px!important;margin-bottom:9px!important}
+:is(#toolTier,#toolMatrix,#toolRelations) .mws-tools-head-left{min-width:0!important;flex:1 1 210px!important}
+:is(#toolTier,#toolMatrix,#toolRelations) .mws-tool-name-field{display:flex;align-items:center;gap:8px;min-width:0}
+:is(#toolTier,#toolMatrix,#toolRelations) .mws-tool-name-field>span{font-size:11px;color:var(--muted);white-space:nowrap;flex:0 0 auto}
+:is(#toolTier,#toolMatrix,#toolRelations) .mws-tool-title-v109{min-width:0!important;width:100%!important;max-width:380px!important;font-size:14px!important;line-height:1.35!important;padding:7px 9px!important;border:1px solid var(--border)!important;border-radius:8px!important;background:var(--input)!important;font-weight:650!important}
+:is(#toolTier,#toolMatrix,#toolRelations) .mws-tool-title-v109:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:is(#toolTier,#toolMatrix,#toolRelations) .mws-tools-sub{font-size:11px!important;margin-top:4px!important}
+:is(#toolTier,#toolMatrix,#toolRelations) .mws-tool-btn{min-height:36px;padding:7px 10px!important}
+@media(max-width:760px){
+ :is(#toolTier,#toolMatrix,#toolRelations) .mws-tools-head{display:grid!important;grid-template-columns:minmax(0,1fr) auto}
+ :is(#toolTier,#toolMatrix,#toolRelations) .mws-tools-head-left{grid-column:1/-1;width:100%}
+ :is(#toolTier,#toolMatrix,#toolRelations) .mws-tools-head .mws-v108-save-actions{margin-left:0!important;justify-self:end;gap:5px!important}
+ #toolMatrix .mws-matrix-actions-v106{grid-column:1/-1;display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:6px!important;margin-left:0!important;width:100%}
+ #toolMatrix .mws-matrix-size-v106{min-width:0!important;width:100%!important}
+ #toolMatrix .mws-matrix-size-v106 input{min-width:0!important;max-width:100%}
+ #toolTier .mws-tools-head>.primary{justify-self:start}
+ #toolTier .mws-tools-head>.mws-tool-open-v109{justify-self:end}
+ #toolTier .mws-tools-head>.mws-v108-save-actions{grid-column:1/-1}
+}
+
+/* Stage 20-4: game-specific graphics. Existing game states own all transitions. */
+#gameRps .rps-arena{background:radial-gradient(ellipse at 50% 0,#28334b66,transparent 60%),linear-gradient(160deg,#151e2e,#0a101b)!important;border-color:#39455b!important;box-shadow:inset 0 1px #ffffff16,inset 0 -8px 24px #0003}
+#gameRps .rps-arena:not(:has(.rps-player)){min-height:180px;align-content:center}
+#gameRps .rps-player{background:linear-gradient(155deg,#222e42,#131a27 60%,#101622)!important;border-color:#43516a!important;box-shadow:inset 0 1px #ffffff16,0 3px 8px #0005;transition:opacity .18s,transform .18s!important}
+#gameRps .rps-avatar{border:1px solid #a2b4d36b;box-shadow:0 3px 7px #0005}
+#gameRps .rps-name{font-size:13px;color:#f2f5ff}
+#gameRps .rps-player.survivor{border-color:#467762!important;box-shadow:inset 0 2px #58ba8b,0 3px 8px #0005!important}
+#gameRps .rps-arena[data-rps-phase=ready] .rps-player.survivor{border-color:#43516a!important;box-shadow:inset 0 1px #ffffff16,0 3px 8px #0005!important}
+#gameRps .rps-player.eliminated{opacity:.66!important;filter:grayscale(.65);border-color:#8e515d!important;transform:none!important}
+#gameRps .rps-player.winner{opacity:1!important;filter:none;border-color:#e7bf67!important;background:linear-gradient(155deg,#51402a,#201e23 60%,#141720)!important;box-shadow:inset 0 2px #f4ce81,0 4px 12px #0006!important}
+#gameRps .rps-gesture{height:66px;display:flex;justify-content:center;align-items:center;gap:6px;background:linear-gradient(180deg,#0b101b,#1a2435)!important;border-color:#38465b!important;font-size:12px;letter-spacing:0}
+#gameRps .rps-gesture-art{width:36px;height:36px;flex:0 0 36px;background:var(--rps-gesture-art) center/contain no-repeat}
+#gameRps .rps-gesture[data-gesture=rock]{--rps-gesture-art:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M10 22V16q0-4 4-4h3V9q4-4 8 0 5-3 8 1 6-1 7 5v15q0 9-10 12H18Q8 38 8 29v-3z M18 14v10m8-13v13m8-11v11' fill='%23e5ebf7' stroke='%2396a7c1' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#gameRps .rps-gesture[data-gesture=scissors]{--rps-gesture-art:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M16 42 9 29q-2-4 1-6l4-1 7 5L15 8q-1-4 3-5 3-1 5 3l6 15 5-15q2-4 5-2 3 1 2 5l-7 22q-2 8-9 11z' fill='%23e5ebf7' stroke='%2396a7c1' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#gameRps .rps-gesture[data-gesture=paper]{--rps-gesture-art:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M13 40 6 26q-2-4 1-6 3-2 6 2l4 6V9q0-5 4-5t4 5v13V6q0-4 4-4t4 4v16V9q0-4 4-4t4 4v22q0 9-10 12H21z' fill='%23e5ebf7' stroke='%2396a7c1' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#gameRps .rps-gesture:is([data-gesture=ready],[data-gesture=rolling]) .rps-gesture-art{display:none}
+#gameRps .rps-player.rolling .rps-gesture{animation:none!important;color:#bddbff!important;border-color:#6b9bc5!important}
+#gameRps .rps-player.rolling .rps-gesture>span:last-child{animation:mws-rps-select 380ms ease-in-out infinite alternate}
+@keyframes mws-rps-select{from{opacity:.65}to{opacity:1}}
+#gameRps .rps-state{font-size:11px}
+#gameRps .rps-player.winner .rps-state{color:#f4ce81}
+#gameRps .rps-history .rps-log-line{font-size:11px;line-height:1.45}
+@media(max-width:760px){
+ #gameRps .rps-stage-card{min-height:0!important}
+ #gameRps .rps-arena{min-height:220px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:8px!important;gap:7px!important}
+ #gameRps .rps-player{padding:8px;min-width:0}
+ #gameRps .rps-gesture-art{width:27px;height:27px;flex-basis:27px}
+ #gameRps .rps-gesture{gap:4px}
+ #gameRps .rps-toolbar{flex-wrap:wrap;gap:8px}
+ #gameRps .rps-toolbar>.row{width:100%;display:grid;grid-template-columns:1fr 1fr}
+ #gameRps .mini-contact-palette{max-height:220px!important}
+}
+/* Horse lane paint and progress-relative visual anchor. */
+#gamePachinko #horseRaceStage[data-race-phase=empty]{min-height:180px!important;display:grid;place-items:center;background:linear-gradient(160deg,#192637,#0b121d)!important}
+#gamePachinko #horseRaceStage::before,#gamePachinko #horseRaceStage::after{display:none}
+#gamePachinko #horseRaceStage[data-race-phase=empty]>.empty{width:min(100%,420px);color:#e0e9f8;background:#101b2b;border-color:#657a9666;padding:18px}
+#gamePachinko .horse-race-stage-card:has(#horseRaceStage[data-race-phase=empty]),#gamePachinko .horse-race-top:has(#horseRaceStage[data-race-phase=empty]) .horse-race-ranking-card{min-height:0!important}
+#gamePachinko #horseRaceStage:not([data-race-phase=empty]){padding-top:18px;background:linear-gradient(180deg,#1b3040,#14241d 45%,#0d1717)!important;min-height:220px!important}
+#gamePachinko .horse-track{background:linear-gradient(180deg,#395539 0 14%,#6f8052 14% 18%,#b7a17a 18%,#9e8560 80%,#6f8052 80% 84%,#395539 84% 100%)!important;box-shadow:inset 0 2px #ffffff26,inset 0 -4px 8px #0003!important}
+#gamePachinko .horse-track::after{right:0;width:16px;background:conic-gradient(#e5e9ed 25%,#29333d 0 50%,#e5e9ed 0 75%,#29333d 0) 0 0/16px 16px!important}
+#gamePachinko .horse-track-zone{width:clamp(16px,5%,54px);border-radius:5px}
+#gamePachinko .horse-track-zone span{font-size:7px;padding:2px 3px}
+#gamePachinko .horse-runner{max-width:100%;transform:translate(var(--horse-visual-offset,-2%),-50%)!important;transition:left .18s linear,transform .18s linear!important;gap:6px}
+#gamePachinko .horse-runner .horse-body{min-width:0;max-width:165px;flex:1 1 auto}
+#gamePachinko .horse-runner .horse-avatar{flex:0 0 48px}
+#gamePachinko .horse-runner .horse-runner-state{min-width:0;flex:0 1 auto}
+#gamePachinko .horse-rank-num{font-variant-numeric:tabular-nums;background:linear-gradient(160deg,#25344a,#111a26);border:1px solid #52627a}
+#gamePachinko .horse-rank-row.top1 .horse-rank-num{color:#181410;background:linear-gradient(145deg,#f7df9d,#b88a38);border-color:#ffe8a6}
+#gamePachinko .horse-rank-row{box-shadow:inset 0 1px #ffffff0d}
+@media(max-width:900px){
+ #gamePachinko .horse-lane{grid-template-columns:26px minmax(0,1fr);gap:5px}
+ #gamePachinko .horse-lane-index{width:26px;height:32px;border-radius:7px}
+ #gamePachinko .horse-track{height:68px;border-radius:10px}
+ #gamePachinko .horse-runner{gap:4px}
+ #gamePachinko .horse-runner .horse-avatar{width:32px;height:32px;flex-basis:32px;border-width:2px}
+ #gamePachinko .horse-runner .horse-body{height:36px;padding:0 7px;max-width:110px;border-radius:9px;gap:4px}
+ #gamePachinko .horse-emoji{font-size:16px}
+ #gamePachinko .horse-name{font-size:10px}
+ #gamePachinko .horse-track-zone span{display:none}
+}
+/* Gacha card backs: embedded ornamental linework, no extra request. */
+#gameMultiDraw #multiDeckStack .deck-card{border-color:#a9b4df80!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 316'%3E%3Cpath d='M16 56V16h40m108 0h40v40M16 260v40h40m108 0h40v-40M110 32l78 126-78 126L32 158zM110 68l54 90-54 90-54-90z' fill='none' stroke='%23b7b9ef' stroke-opacity='.56' stroke-width='1.6'/%3E%3Cpath d='M110 100l34 58-34 58-34-58z' fill='%236d74a5' fill-opacity='.22' stroke='%23ddd9ff' stroke-opacity='.55'/%3E%3C/svg%3E") center/100% 100% no-repeat,linear-gradient(145deg,#303b62,#10182e 44%,#37295c 100%)!important;box-shadow:inset 0 0 0 3px #11182b,inset 0 0 0 5px #b4b6ee35}
+#gameMultiDraw #multiDeckStack .deck-card::before{content:none!important}
+#gameMultiDraw #multiDeckStack .deck-card.c5{opacity:1}
+#gameMultiDraw #multiDeckStack .deck-card.c5::before{content:'MW'!important;font-size:38px;letter-spacing:.02em;color:#e4e4ff;text-shadow:0 2px 3px #080a15;position:absolute;inset:0;display:grid;place-items:center}
+#gameMultiDraw .gacha-charge-panel-v418{padding:12px;border:1px solid #63769b50;border-radius:12px;background:linear-gradient(155deg,#192438,#0e1624);box-shadow:inset 0 1px #ffffff17}
+#gameMultiDraw .gacha-gauge-track-v418{box-shadow:inset 0 2px 5px #000a}
+#gameMultiDraw .gacha-fire-btn-v418:not(:disabled):active{box-shadow:inset 0 3px 10px #0006!important}
+#gameMultiDraw .gacha-fire-btn-v418:disabled,#gameMultiDraw .gacha-auto-btn-v419:disabled{opacity:.52!important;box-shadow:none!important}
+#gameMultiDraw .gacha-result-card-v418:not(.compact)::before{animation-iteration-count:1!important}
+#gameMultiDraw .gacha-result-name-v418{overflow-wrap:anywhere}
+@media(max-width:760px){#gameMultiDraw .gacha-action-row-v419{display:grid!important;grid-template-columns:1fr!important;gap:7px!important}#gameMultiDraw .gacha-action-row-v419>button{min-height:48px!important;width:100%;font-size:14px!important}}
+/* F1 technical selection card, existing track geometry preserved. */
+#gameF1Racing #f1RacingViewSetupV185 .f1-racing-track-card-v186{background:linear-gradient(150deg,#202d40,#101923 62%,#0d141d)!important;box-shadow:inset 0 1px #ffffff17,0 2px 5px #0004!important}
+#gameF1Racing #f1RacingViewSetupV185 .f1-racing-track-card-v186.selected{border-color:#8dcef5!important;box-shadow:inset 0 2px #8dcef5,inset 0 0 0 1px #8dcef52a,0 3px 7px #0005!important;background:linear-gradient(150deg,#263e55,#111f2d 64%)!important}
+#gameF1Racing #f1RacingViewSetupV185 .f1-racing-track-card-v266.selected .f1-racing-track-card-silhouette-v266 path{stroke:#b6e7ff!important}
+#gameF1Racing #f1RacingViewSetupV185 .f1-racing-track-card-v186:focus-visible{outline:2px solid #8dcef5;outline-offset:2px}
+@media(hover:hover) and (pointer:fine){#gameF1Racing #f1RacingViewSetupV185 .f1-racing-track-card-v186:not(.selected):hover{border-color:#7298bc!important;background:linear-gradient(150deg,#293b50,#142131)!important}}
+html[data-mws-motion=reduced] #gameRps .rps-player.rolling .rps-gesture>span:last-child,html[data-mws-motion=reduced] #gamePachinko .horse-runner :is(.horse-avatar,.horse-body){animation:none!important}
+html[data-mws-motion=reduced] #gamePachinko .horse-runner{transition:none!important}
+@media(prefers-reduced-motion:reduce){html:not([data-mws-motion=full]) #gameRps .rps-player.rolling .rps-gesture>span:last-child,html:not([data-mws-motion=full]) #gamePachinko .horse-runner :is(.horse-avatar,.horse-body){animation:none!important}html:not([data-mws-motion=full]) #gamePachinko .horse-runner{transition:none!important}}

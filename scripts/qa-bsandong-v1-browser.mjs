@@ -38,6 +38,9 @@ const runTest=()=>{
  check(q('.bs-big').textContent==='50%','individual rate');
  const unit=q('[data-bs-field=unit]');unit.value='day';unit.dispatchEvent(new Event('change',{bubbles:true}));
  check(qa('.bs-chart-item').length===3,'daily graph');
+ check(qa('.bs-chart-axis span').map(x=>x.textContent).join(',')==='100%,75%,50%,25%,0%','quantitative axis');
+ check(qa('.bs-chart-item').every(x=>x.getAttribute('aria-label')&&x.getAttribute('title')),'accessible chart values');
+ check(qa('.bs-chart-item[data-bs-chart-state=zero]').length===1,'real zero retained');
  q('[data-bs-tab=members]').click();check(qa('.bs-member').length===2,'member count');
  const card=qa('.bs-member').find(e=>e.textContent.includes('가나다'));
  check(card.textContent.includes('2026-10-01')&&card.textContent.includes('2026-10-15')&&card.textContent.includes('1회'),'first last and missed');

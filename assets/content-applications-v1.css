@@ -446,3 +446,15 @@ html[data-mws-motion="reduced"] #contentApplications .ca-stat-trend{animation:no
 @keyframes ca-close-transition{from{filter:grayscale(0);opacity:.8}to{filter:grayscale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){#contentApplications .ca-just-ended,#contentApplications .ca-just-ended .ca-hero{animation:none!important}}
 html[data-mws-motion="reduced"] #contentApplications :is(.ca-just-ended,.ca-just-ended .ca-hero){animation:none!important}
+
+/* Stage 20-6: quantitative ranking scale from the existing snapshot.
+   No guessed percentages or artificial ranking history. */
+#contentApplications .ca-chart-key{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:5px;font-size:11px;color:var(--muted);line-height:1.4}
+#contentApplications .ca-person .ca-mini-progress{max-width:none;height:7px;margin-top:6px;border-radius:3px;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),color-mix(in srgb,var(--muted) 25%,transparent) calc(25% - 1px) 25%),var(--input);box-shadow:inset 0 1px 2px #0003}
+#contentApplications .ca-person .ca-mini-progress>span{border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 65%,var(--panel)),var(--accent));transform-origin:left center}
+#contentApplications .ca-person.is-mawang .ca-mini-progress>span{background:linear-gradient(90deg,#b8437b,var(--ca-pink))}
+#contentApplications :is(.ca-mini-progress,.ca-progress)[data-ca-chart-state=unavailable]{background:repeating-linear-gradient(135deg,var(--input) 0 5px,color-mix(in srgb,var(--muted) 20%,var(--input)) 5px 6px)!important}
+#contentApplications :is(.ca-mini-progress,.ca-progress)[data-ca-chart-state=zero-base]{background:var(--input)!important;outline:1px dashed var(--muted);outline-offset:-1px}
+#contentApplications .ca-mini-progress[data-ca-chart-state=zero]>span{width:0!important;position:relative}
+#contentApplications .ca-mini-progress[data-ca-chart-state=zero]>span::after{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent)}
+#contentApplications .ca-person .ca-person-likes strong{font-variant-numeric:tabular-nums}

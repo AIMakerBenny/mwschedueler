@@ -376,6 +376,7 @@
         for(const record of records){
           const pair=node('div','cv-pair');
           const card=makeCard(record);
+          pair.dataset.tone=card.dataset.tone;
           card.classList.add(ordinal++%2===0?'cv-left':'cv-right');
           pair.append(card);
           const junction=button('cv-junction','',()=>{choose(record);card.querySelector('details').open=true;});
