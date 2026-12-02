@@ -174,7 +174,10 @@
         const style=getComputedStyle(node);
         bottomSpace+=px(style.paddingBottom)+px(style.borderBottomWidth)+px(style.marginBottom);
       }
-      const height=Math.max(240,innerHeight-grid.getBoundingClientRect().top-scrollY-Math.max(24,bottomSpace))+'px';
+      const gridBox=grid.getBoundingClientRect(),dock=$('mwsAccessTools');
+      const dockBox=dock?.getBoundingClientRect();
+      const dockReserve=dockBox&&dockBox.height>0&&dockBox.left<gridBox.right&&dockBox.right>gridBox.left?Math.max(0,innerHeight-dockBox.top+5):0;
+      const height=Math.max(240,innerHeight-gridBox.top-scrollY-Math.max(24,bottomSpace,dockReserve))+'px';
       if(grid.style.getPropertyValue('--calendar-week-count-v2')!==String(rows))grid.style.setProperty('--calendar-week-count-v2',rows);
       if(grid.style.getPropertyValue('--calendar-month-height-v2')!==height)grid.style.setProperty('--calendar-month-height-v2',height);
       // Fit complete event rows into each week cell. The full list remains
@@ -187,19 +190,21 @@
         if(!desktop)return {day,list,number:day.querySelector('.daynum'),count:cards.length,visible:cards.length,overflow:false,cap:null};
         if(list.classList.contains('mws-day-list-expand-v1'))return null;
         const box=list.getBoundingClientRect(),cell=day.getBoundingClientRect(),ds=getComputedStyle(day),ls=getComputedStyle(list);
-        const bottom=px(ds.paddingBottom)+px(ds.borderBottomWidth),pad=px(ls.paddingBottom);
-        const room=Math.max(0,cell.bottom-bottom-box.top);
+        const bottom=px(ds.paddingBottom)+px(ds.borderBottomWidth),pad=Math.min(px(ls.paddingBottom),Math.max(0,px(ls.rowGap)-.25));
+        const zoom=day.currentCSSZoom;
+        const unit=Number.isFinite(zoom)&&zoom>0?zoom:1;
+        const room=Math.max(0,(cell.bottom-box.top)/unit-bottom);
         let visible=0,lastBottom=0;
         for(const card of cards){
-          const end=card.getBoundingClientRect().bottom-box.top+list.scrollTop;
-          if(end+pad>room+.5)break;
+          const end=(card.getBoundingClientRect().bottom-box.top)/unit+list.scrollTop;
+          if(end+pad>room+.01)break;
           visible++;lastBottom=end;
         }
         const overflow=visible<cards.length;
-        return {day,list,number:day.querySelector('.daynum'),count:cards.length,visible,overflow,cap:overflow?Math.min(room,visible?lastBottom+pad:0):null};
+        return {day,list,number:day.querySelector('.daynum'),count:cards.length,visible,overflow,cap:overflow?Math.max(0,Math.min(room,visible?lastBottom+pad:0)):null};
       }).filter(Boolean);
       for(const {day,list,number,count,visible,overflow,cap} of measurements){
-        const limit=cap===null?'':Math.max(0,Math.ceil(cap*10)/10)+'px';
+        const limit=cap===null?'':Math.max(0,Math.floor(cap*100)/100)+'px';
         if(list.style.getPropertyValue('--mws-calendar-fit-height')!==limit){
           if(limit)list.style.setProperty('--mws-calendar-fit-height',limit);
           else list.style.removeProperty('--mws-calendar-fit-height');
@@ -227,8 +232,9 @@
       const observer=new ResizeObserver(fit);observer.observe(grid);
       const header=document.querySelector('.topbar');if(header)observer.observe(header);
       const toolbar=document.querySelector('.calendar-topbar-v4');if(toolbar)observer.observe(toolbar);
+      const dock=$('mwsAccessTools');if(dock)observer.observe(dock);
     }
-    root.addEventListener('resize',fit);root.addEventListener('mws:calendar-group-layout-v2',fit);fit();
+    root.addEventListener('resize',fit);root.addEventListener('mws:calendar-group-layout-v2',fit);document.fonts?.ready.then(fit);fit();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initMonthViewport,{once:true});else initMonthViewport();
 

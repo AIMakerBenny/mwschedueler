@@ -6,8 +6,8 @@
 (function(root){
   'use strict';
   const DAY_MS=86400000;
-  const BAND_HEIGHT=5;
-  const BAND_GAP=3;
+  const BAND_HEIGHT=3;
+  const BAND_GAP=2;
   let observer=null,frame=0;
   const interactions=new WeakMap();
   function utcDay(value){
@@ -189,6 +189,7 @@
         if(item.continuesAfter)bar.classList.add('continues-after');
         bar.style.setProperty('--series-color',item.color);
         bar.dataset.groupId=item.key;
+        bar.dataset.seriesTitle=item.title;
         bar.dataset.seriesStart=item.start;
         bar.dataset.seriesEnd=item.end;
         // Only use a color strip; daily event titles are never hidden or replaced.
