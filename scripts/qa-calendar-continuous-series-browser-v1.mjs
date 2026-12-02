@@ -41,7 +41,7 @@ const card=first.querySelector('.mini-event').getBoundingClientRect();
 const dec=bars.find(b=>b.dataset.groupId==='draft'&&b.dataset.seriesStart==='2026-12-03');
 const dr=dec?.getBoundingClientRect(),dc1=cells[32].getBoundingClientRect(),dc3=cells[34].getBoundingClientRect();
 const caps=bars.length>=2&&getComputedStyle(bars[0]).borderTopLeftRadius==='4px'&&getComputedStyle(bars[0]).borderTopRightRadius==='0px'&&getComputedStyle(bars[1]).borderTopLeftRadius==='0px'&&getComputedStyle(bars[1]).borderTopRightRadius==='4px';
-const flat=bars.every(b=>getComputedStyle(b).backgroundImage==='none'&&getComputedStyle(b).boxShadow==='none'&&getComputedStyle(b).height==='8px');
+const flat=bars.every(b=>getComputedStyle(b).backgroundImage==='none'&&getComputedStyle(b).boxShadow==='none'&&getComputedStyle(b).height==='5px');
 const ok=caps&&flat&&bars.length===4 && bars.slice(0,2).every(b=>b.dataset.groupId==='wow' && b.textContent.trim()==='') &&
   !!dr && cells[32].classList.contains('out') && Math.abs(dr.left-(dc1.left+7))<3 && Math.abs(dr.right-(dc3.right-7))<3 &&
   dec.dataset.seriesEnd==='2026-12-05' && bars.filter(b=>b.dataset.groupId==='draft').length===2 &&

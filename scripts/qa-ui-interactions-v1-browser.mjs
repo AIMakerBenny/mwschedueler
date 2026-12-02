@@ -16,9 +16,9 @@ try{
   writeFileSync(file,fixture);
   browser=await launchCalendarBrowser(dir);
   const inspect=String.raw`(()=>{
-    const $=s=>document.querySelector(s),card=$('[data-evid="qa-5-0"]'),next=$('[data-evid="qa-6-0"]');
+    const $=s=>document.querySelector(s),card=$('[data-evid="qa-26-0"]'),next=$('[data-evid="qa-27-0"]');
     const rect=el=>{const r=el.getBoundingClientRect();return [r.left,r.top,r.width,r.height]};
-    return {card:rect(card),neighbor:rect(next),grid:rect($('#calendarGrid')),width:card.offsetWidth,height:card.offsetHeight,scale:getComputedStyle(card).scale,shadow:getComputedStyle(card).boxShadow,hover:matchMedia('(hover:hover) and (pointer:fine)').matches};
+    return {card:rect(card),neighbor:rect(next),grid:rect($('#calendarGrid')),width:card.offsetWidth,height:card.offsetHeight,scale:getComputedStyle(card).scale,shadow:getComputedStyle(card).boxShadow,paint:getComputedStyle(card).backgroundColor,hover:matchMedia('(hover:hover) and (pointer:fine)').matches};
   })()`;
   const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   // Wait for the animation to settle rather than sampling an exact string
@@ -40,39 +40,22 @@ try{
     if(!mobile){
       const [x,y,width,height]=before.card;
       await browser.movePoint(x+width/2,y+height/2);await pause(190);
-      const hover=await settleScale(1.02);
+      const hover=await settleScale('none');
       assert.equal(hover.width,before.width);assert.equal(hover.height,before.height);
-      assert.deepEqual(hover.neighbor,before.neighbor);assert.deepEqual(hover.grid,before.grid);
+      assert.deepEqual(hover.card,before.card);assert.deepEqual(hover.neighbor,before.neighbor);assert.deepEqual(hover.grid,before.grid);
+      assert.notEqual(hover.paint,before.paint,'Hover must provide paint feedback without scaling text');
+      assert.equal(hover.shadow,'none');
       await browser.mouseDown(x+width/2,y+height/2);await pause(190);
-      await settleScale(.98);
+      const pressed=await settleScale('none');
+      assert.notEqual(pressed.paint,hover.paint,'Press must remain distinct from hover');
+      assert.deepEqual(pressed.card,before.card);
       await browser.mouseUp(x+width/2,y+height/2);
-      await browser.movePoint(2,2);await pause(190);
-      await settleScale('none');
-      // Profile a second real-pointer sequence separately from the geometry
-      // checks above. Capture intermediate scale values and frame intervals,
-      // including the return to rest, rather than just the final screenshot.
-      await browser.startRenderTrace();
-      let motionTrace,motionFrames;
-      try{
-        await browser.evaluate(`(()=>{const card=document.querySelector('[data-evid="qa-5-0"]'),p={samples:[],phase:'hover',running:true,last:performance.now()};window.qaCalendarMotion=p;const tick=t=>{if(!p.running)return;const scale=getComputedStyle(card).scale;p.samples.push({phase:p.phase,ms:t-p.last,scale:scale==='none'?1:Number(scale),hover:card.matches(':hover'),active:card.matches(':active')});p.last=t;requestAnimationFrame(tick)};requestAnimationFrame(tick);return true})()`);
-        await browser.movePoint(x+width/2,y+height/2);await pause(250);
-        await browser.evaluate("window.qaCalendarMotion.phase='press'");
-        await browser.mouseDown(x+width/2,y+height/2);await pause(250);
-        await browser.evaluate("window.qaCalendarMotion.phase='release'");
-        await browser.mouseUp(x+width/2,y+height/2);await pause(250);
-        await browser.evaluate("window.qaCalendarMotion.phase='exit'");
-        await browser.movePoint(2,2);await pause(250);
-        motionFrames=await browser.evaluate(`(()=>{const p=window.qaCalendarMotion;p.running=false;delete window.qaCalendarMotion;return p.samples})()`);
-      }finally{motionTrace=await browser.stopRenderTrace()}
-      assert(!motionTrace.dataLoss,'Calendar motion trace lost events');
-      const summarize=phase=>{const rows=motionFrames.filter(f=>f.phase===phase);return {frames:rows.length,minScale:Math.min(...rows.map(f=>f.scale)),maxScale:Math.max(...rows.map(f=>f.scale)),maxFrameMs:Math.max(...rows.map(f=>f.ms)),over33ms:rows.filter(f=>f.ms>33.4).length,intermediate:rows.filter(f=>Math.abs(f.scale-1)>0.0001&&Math.abs(f.scale-1.02)>0.0001&&Math.abs(f.scale-.98)>0.0001).length}};
-      const phases=Object.fromEntries(['hover','press','release','exit'].map(phase=>[phase,summarize(phase)]));
-      assert(motionFrames.every(f=>Number.isFinite(f.scale))&&Object.values(phases).every(p=>p.frames>0),'Missing calendar motion frames '+JSON.stringify(phases));
-      assert(Object.values(phases).every(p=>p.intermediate>0),'Calendar card motion snapped to endpoint '+JSON.stringify(phases));
-      await settleScale('none');
-      const final=await browser.evaluate(inspect);
+      await browser.evaluate('window.mwsCalendarDetailsV1.close({restoreFocus:false})');
+      await browser.movePoint(2,2);await pause(250);
+      const final=await settleScale('none');
+      assert.equal(final.paint,before.paint);assert.deepEqual(final.card,before.card);
       assert.deepEqual(final.neighbor,before.neighbor);assert.deepEqual(final.grid,before.grid);
-      console.log('CALENDAR_CARD_MOTION_PROFILE',JSON.stringify({w,h,phases,renderTrace:motionTrace}));
+      console.log('CALENDAR_CARD_FLAT_INTERACTION',JSON.stringify({w,h,rest:before.paint,hover:hover.paint,pressed:pressed.paint}));
     }else{
       assert(!before.hover,'Mobile must not inherit mouse hover treatment');
     }

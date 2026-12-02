@@ -38,22 +38,22 @@ body .section:not(#gameF1Racing) :is(button[aria-selected=true],button[aria-pres
 
 /* Calendar: use the existing scroll gutter for the 2% lift. No z-index on
    resting cards or changes to day widths, margins, rows or clipping. */
-body #calendar.section #calendarGrid .mini-event[data-evid]{
+body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .mini-event[data-evid]{
   scale:none;transform-origin:center;
   box-shadow:0 1px 3px #0003!important;
   transition:scale var(--mws-ui-card) var(--mws-ui-ease),background-color var(--mws-ui-fast),box-shadow var(--mws-ui-card)!important;
 }
-body #calendar.section #calendarGrid .mini-event[data-evid].mws-ui-group-highlight{
+body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .mini-event[data-evid].mws-ui-group-highlight{
   background:color-mix(in srgb,var(--content-group-color,var(--accent)) 31%,var(--panel))!important;
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--content-group-color,var(--accent)) 48%,transparent)!important;
 }
-body #calendar.section #calendarGrid .calendar-continuous-ribbon-v1.mws-ui-group-highlight{background:var(--series-color);box-shadow:0 0 0 1px color-mix(in srgb,var(--series-color) 40%,transparent)}
-body #calendar.section #calendarGrid .mini-event.event-details-selected-v1{outline:2px solid var(--content-group-color,var(--accent))!important;outline-offset:-2px;background:color-mix(in srgb,var(--content-group-color,var(--accent)) 38%,var(--panel))!important}
-body #calendar.section #calendarGrid .mini-event.calendar-group-selected-v2{outline:2px solid var(--text)!important;outline-offset:-2px}
-body #calendar.section #calendarGrid .mini-event[data-evid]:active:not(:has(button:active)){scale:.98!important}
-body #calendar.section #calendarGrid .mini-event[data-evid].mws-calendar-event-pointer-dragging-v174{scale:none!important;transition:none!important}
+body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .calendar-continuous-ribbon-v1.mws-ui-group-highlight{background:var(--series-color);box-shadow:0 0 0 1px color-mix(in srgb,var(--series-color) 40%,transparent)}
+body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .mini-event.event-details-selected-v1{outline:2px solid var(--content-group-color,var(--accent))!important;outline-offset:-2px;background:color-mix(in srgb,var(--content-group-color,var(--accent)) 38%,var(--panel))!important}
+body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .mini-event.calendar-group-selected-v2{outline:2px solid var(--text)!important;outline-offset:-2px}
+body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .mini-event[data-evid]:active:not(:has(button:active)){scale:.98!important}
+body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .mini-event[data-evid].mws-calendar-event-pointer-dragging-v174{scale:none!important;transition:none!important}
 .calendar-event-pointer-ghost-v174{box-shadow:0 8px 20px #0005,0 0 0 1px var(--accent)!important}
-body #calendar.section #calendarGrid .mini-event[data-evid]>.mws-steam-slot-v111 img{transition:scale var(--mws-ui-card) var(--mws-ui-ease);transform-origin:center}
+body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .mini-event[data-evid]>.mws-steam-slot-v111 img{transition:scale var(--mws-ui-card) var(--mws-ui-ease);transform-origin:center}
 body #calendar.section #calendarGrid button.calendar-date-number-v3{transition:background-color var(--mws-ui-fast),color var(--mws-ui-fast)!important}
 body #calendar.section #calendarGrid .calendar-date-number-v3:active{scale:.93}
 #calendarPeopleHoverV1:not([hidden]),#calendarEventPreview.open{animation:mws-ui-calendar-tooltip-in 120ms var(--mws-ui-ease) both}
@@ -111,8 +111,8 @@ body[data-mws-ui-surface=castle] .game-card{box-shadow:var(--mws-ui-shadow)}
    mouse input. A wide pointer-less viewport may hover only if it actually
    receives a mouse hover; touch/coarse devices remain excluded. */
 @media (hover:hover) and (pointer:fine), (hover:none) and (pointer:none) and (min-width:901px){
-  body #calendar.section #calendarGrid .mini-event[data-evid]:hover:not(.mws-calendar-event-pointer-dragging-v174){scale:1.02;z-index:1;box-shadow:0 1px 2px #0002,0 3px 5px #0004!important}
-  body #calendar.section #calendarGrid .mini-event[data-evid]:hover>.mws-steam-slot-v111 img{scale:1.07}
+  body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .mini-event[data-evid]:hover:not(.mws-calendar-event-pointer-dragging-v174){scale:1.02;z-index:1;box-shadow:0 1px 2px #0002,0 3px 5px #0004!important}
+  body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .mini-event[data-evid]:hover>.mws-steam-slot-v111 img{scale:1.07}
    body .section:not(#gameF1Racing) :is(button.secondary,button.ghost,.mws-tool-btn,.theme-card,.resolution-preset):not(:disabled):hover{border-color:var(--mws-ui-selected)!important}
   body.mws-premium #dashboard :is(.local-kpi-link,.dashboard-upcoming-card):hover,
   body.mws-premium :is(#contacts,#sniper) .contact-card:hover,body #friendFinder .friend-finder-card-v5:hover,
@@ -133,14 +133,14 @@ body[data-mws-ui-surface=castle] .game-card{box-shadow:var(--mws-ui-shadow)}
 
 /* No sticky touch hover, extra compositor layers or continuous animations. */
 html[data-mws-motion=reduced] :is(.section:not(#gameF1Racing) button,.sidebar button,.nav-game-divider em:after,.topbar button,.modal button,.mini-event[data-evid],.mini-event img,.calendar-date-number-v3,.contact-card,.contact-card-avatar-lg,.post-applicant-card,.post-applicant-avatar,.friend-finder-card-v5,.target-person-card,.target-person-avatar,.memo-list-item,.favorite-folder-tile,.ladder-preset,.cv-image,.achievement-card-thumb img,.mws-tool-btn,.event-details-body-v1,#calendarPeopleHoverV1,#calendarEventPreview,.post-menu-panel){transition-duration:0s!important;animation:none!important;scale:none!important}
-html[data-mws-motion=reduced] body #calendar.section #calendarGrid .mini-event[data-evid],
-html[data-mws-motion=reduced] body #calendar.section #calendarGrid .mini-event[data-evid]:is(:hover,:active,:focus-visible){scale:none!important;transition:none!important}
+html[data-mws-motion=reduced] body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .mini-event[data-evid],
+html[data-mws-motion=reduced] body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .mini-event[data-evid]:is(:hover,:active,:focus-visible){scale:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){
   html:not([data-mws-motion=full]){--mws-ui-fast:0ms;--mws-ui-card:0ms;--mws-ui-menu:0ms}
   html:not([data-mws-motion=full]) :is(.mini-event[data-evid],.mini-event img,.section:not(#gameF1Racing) button,.sidebar button,.topbar button,.event-details-body-v1,#calendarPeopleHoverV1,#calendarEventPreview,.post-menu-panel,.cv-image,.achievement-card-thumb img){scale:none!important;animation:none!important;transition-duration:0s!important}
   body[data-mws-ui-surface] :is(.btn,.tool-icon,.game-card,.canvas-tab,.mode-tabs button,.dropdown-panel){scale:none!important;animation:none!important;transition:none!important}
-  html:not([data-mws-motion=full]) body #calendar.section #calendarGrid .mini-event[data-evid],
-  html:not([data-mws-motion=full]) body #calendar.section #calendarGrid .mini-event[data-evid]:is(:hover,:active,:focus-visible){scale:none!important;transition:none!important}
+  html:not([data-mws-motion=full]) body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .mini-event[data-evid],
+  html:not([data-mws-motion=full]) body #calendar.section #calendarGrid:not(.calendar-redesign-v1) .mini-event[data-evid]:is(:hover,:active,:focus-visible){scale:none!important;transition:none!important}
 }
 
 /* Second-pass workspace detail: real rendered list items, states and controls.
