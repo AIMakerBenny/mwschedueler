@@ -29,6 +29,7 @@ jobs:
           node-version: '24'
       - name: Verify frozen F1 engine and Majoku-only access
         run: |
+          test "$GITHUB_REF_NAME" = 'f1-unified-redesign-v11-20261012'
           node --check assets/f1-racing-v1.js
           node scripts/qa-f1-unified-v11-smoke.mjs
           node --test scripts/qa-f1-v12-r5b177-held-corridor.test.mjs
