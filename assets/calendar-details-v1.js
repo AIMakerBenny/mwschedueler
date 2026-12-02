@@ -177,11 +177,33 @@
       const height=Math.max(240,innerHeight-grid.getBoundingClientRect().top-scrollY-Math.max(24,bottomSpace))+'px';
       if(grid.style.getPropertyValue('--calendar-week-count-v2')!==String(rows))grid.style.setProperty('--calendar-week-count-v2',rows);
       if(grid.style.getPropertyValue('--calendar-month-height-v2')!==height)grid.style.setProperty('--calendar-month-height-v2',height);
+      // Fit complete event rows into each week cell. The full list remains
+      // scrollable and the existing day-details and hover expansion stay intact.
+      // Batch layout reads before writing heights or count labels.
+      const desktop=document.body.dataset.deviceMode!=='mobile'&&document.body.dataset.resolution!=='mobile';
       const measurements=[...grid.querySelectorAll('.day[data-date]')].map(day=>{
         const list=day.querySelector('.calendar-day-events-v2');if(!list)return null;
-        return {day,number:day.querySelector('.daynum'),count:list.querySelectorAll('.mini-event').length,overflow:list.scrollHeight>list.clientHeight+2};
+        const cards=[...list.querySelectorAll('.mini-event[data-evid]')];
+        if(!desktop)return {day,list,number:day.querySelector('.daynum'),count:cards.length,visible:cards.length,overflow:false,cap:null};
+        if(list.classList.contains('mws-day-list-expand-v1'))return null;
+        const box=list.getBoundingClientRect(),cell=day.getBoundingClientRect(),ds=getComputedStyle(day),ls=getComputedStyle(list);
+        const bottom=px(ds.paddingBottom)+px(ds.borderBottomWidth),pad=px(ls.paddingBottom);
+        const room=Math.max(0,cell.bottom-bottom-box.top);
+        let visible=0,lastBottom=0;
+        for(const card of cards){
+          const end=card.getBoundingClientRect().bottom-box.top+list.scrollTop;
+          if(end+pad>room+.5)break;
+          visible++;lastBottom=end;
+        }
+        const overflow=visible<cards.length;
+        return {day,list,number:day.querySelector('.daynum'),count:cards.length,visible,overflow,cap:overflow?Math.min(room,visible?lastBottom+pad:0):null};
       }).filter(Boolean);
-      for(const {day,number,count,overflow} of measurements){
+      for(const {day,list,number,count,visible,overflow,cap} of measurements){
+        const limit=cap===null?'':Math.max(0,Math.floor(cap*10)/10)+'px';
+        if(list.style.getPropertyValue('--mws-calendar-fit-height')!==limit){
+          if(limit)list.style.setProperty('--mws-calendar-fit-height',limit);
+          else list.style.removeProperty('--mws-calendar-fit-height');
+        }
         let more=number?.querySelector('.calendar-day-more-v2');
         if(!more&&count){
           more=document.createElement('button');more.type='button';more.className='calendar-day-more-v2';number.append(more);
@@ -189,7 +211,7 @@
           more.onclick=event=>{event.stopPropagation();root.openCalendarDayDetailsV2?.(day.dataset.date)};
         }
         if(more){
-          const text=count+'개',label=day.dataset.date+' 일정 '+count+'개 전체 보기';
+          const text='+'+Math.max(0,count-visible),label=day.dataset.date+' 일정 '+count+'개 전체 보기';
           if(more.textContent!==text)more.textContent=text;
           if(more.getAttribute('aria-label')!==label)more.setAttribute('aria-label',label);
           if(more.hidden===overflow)more.hidden=!overflow;
@@ -198,6 +220,9 @@
     }
     function fit(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;updateViewport()})}
     new MutationObserver(fit).observe(grid,{childList:true});
+    // Text scale changes without altering the outer grid dimensions.
+    new MutationObserver(fit).observe(document.documentElement,{attributes:true,attributeFilter:['style']});
+    new MutationObserver(fit).observe(document.body,{attributes:true,attributeFilter:['data-device-mode','data-resolution']});
     if(typeof ResizeObserver==='function'){
       const observer=new ResizeObserver(fit);observer.observe(grid);
       const header=document.querySelector('.topbar');if(header)observer.observe(header);
