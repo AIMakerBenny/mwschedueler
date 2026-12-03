@@ -176,7 +176,7 @@ async function mwsPublishSiteThemeV1(){
   const result=await response.json();if(!response.ok||!MWS_THEME_FIELDS_V1.every(([k])=>mwsThemeHexV1(result?.colors?.[k])===colors[k]))throw Error(result?.error||'서버 저장 확인 실패');
   const stillSame=MWS_THEME_FIELDS_V1.every(([k])=>mwsReadThemeColorsV1()[k]===colors[k]);
   mwsSiteThemeV1=mwsThemeColorsV1(result.colors);
-  if(stillSame){data.theme='site-default';mwsApplyThemePaintV1();updateUpcomingAccent();mwsSaveDevicePrefs(data)}
+  if(stillSame){data.theme='site-default';mwsApplyThemePaintV1();updateUpcomingAccent();mwsSaveDevicePrefs(data);const select=document.getElementById('themeSelect');if(select)select.value='site-default'}
   renderThemeGrid();status.textContent='사이트 기본값 저장 완료 · 신규 방문자에게 적용';
  }catch(error){status.textContent='저장 실패 · '+String(error?.message||'다시 시도해 주세요.').slice(0,160)}finally{button.disabled=false}
 }
