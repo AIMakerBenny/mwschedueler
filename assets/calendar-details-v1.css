@@ -472,7 +472,7 @@ html body[data-background-custom=true] #calendar.section.active #calendarGrid.ca
   --cal-cover-width:38px;--cal-cover-height:24px;
   display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;
   min-width:0!important;height:auto!important;min-height:34px!important;flex-shrink:0;align-items:center;
-  margin:0!important;padding:3px 6px!important;overflow:hidden!important;scroll-snap-align:start;
+  margin:0!important;padding:2px 6px!important;overflow:hidden!important;scroll-snap-align:start;
  }
  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid].rest-event{min-height:26px!important;padding-block:2px!important}
  html body:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day .mini-event[data-evid] .mini-event-main{
