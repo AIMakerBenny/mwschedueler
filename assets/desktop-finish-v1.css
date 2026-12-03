@@ -203,3 +203,75 @@ html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-edito
   border-inline-end-color:var(--finish-rail-edge)!important;
  }
 }
+
+/* Semantic primary actions: separate command affordance from decorative theme accents.
+   A neutral or black palette must never make an enabled Save resemble disabled UI.
+   Scope to ordinary workspaces and editors, not game-specific controls or selected tabs. */
+html body.mws-premium{
+ --mws-action-bg:#285d82;
+ --mws-action-bottom:#204b6a;
+ --mws-action-hover:#326f98;
+ --mws-action-hover-bottom:#285d82;
+ --mws-action-border:#4f87ad;
+ --mws-action-ink:#ffffff;
+ --mws-action-disabled-bg:#292f36;
+ --mws-action-disabled-ink:#a1aab4;
+}
+html body.mws-premium :is(#dashboard,#contacts,#contactFrequency,#contentApplications,#posts,#friendFinder,#sniper,#targets,#memos,#worldtime,#bsandong,#legacy,#export,#settings,#calendar,#contactModal,#eventModal) button.primary:not([style*="background"]):not(:is(.card,.active,[aria-pressed=true],[aria-selected=true],[aria-expanded=true])),
+html body.mws-premium :is(#contactModal,#eventModal) :is(#saveContactBtn,#saveEventBtn),
+html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 #saveEventBtn,
+html body.mws-premium:has(#calendar.section.active) .app>.main>.topbar #newEventBtn,
+html body.mws-premium #contacts #newContactBtn,
+html body.mws-premium #settings #mwsThemeEditorV1 [data-theme-publish-site]{
+ background-color:var(--mws-action-bg)!important;
+ background-image:linear-gradient(180deg,var(--mws-action-bg),var(--mws-action-bottom))!important;
+ border-color:var(--mws-action-border)!important;
+ color:var(--mws-action-ink)!important;
+ font-weight:700!important;
+ text-shadow:none!important;
+ box-shadow:inset 0 1px 0 #ffffff14,0 1px 3px #0004!important;
+ opacity:1!important;filter:none!important;cursor:pointer;
+}
+@media(hover:hover) and (pointer:fine),(hover:none) and (pointer:none) and (min-width:901px){
+html body.mws-premium :is(#dashboard,#contacts,#contactFrequency,#contentApplications,#posts,#friendFinder,#sniper,#targets,#memos,#worldtime,#bsandong,#legacy,#export,#settings,#calendar,#contactModal,#eventModal) button.primary:not([style*="background"]):not(:is(.card,.active,[aria-pressed=true],[aria-selected=true],[aria-expanded=true])):not(:disabled):not([aria-disabled=true]):not([aria-busy=true]):hover,
+html body.mws-premium :is(#contactModal,#eventModal) :is(#saveContactBtn,#saveEventBtn):not(:disabled):not([aria-disabled=true]):not([aria-busy=true]):hover,
+html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 #saveEventBtn:not(:disabled):not([aria-disabled=true]):not([aria-busy=true]):hover,
+html body.mws-premium:has(#calendar.section.active) .app>.main>.topbar #newEventBtn:not(:disabled):not([aria-disabled=true]):not([aria-busy=true]):hover,
+html body.mws-premium #contacts #newContactBtn:not(:disabled):not([aria-disabled=true]):not([aria-busy=true]):hover,
+html body.mws-premium #settings #mwsThemeEditorV1 [data-theme-publish-site]:not(:disabled):not([aria-disabled=true]):not([aria-busy=true]):hover{
+ background-color:var(--mws-action-hover)!important;
+ background-image:linear-gradient(180deg,var(--mws-action-hover),var(--mws-action-hover-bottom))!important;
+ border-color:#7caac9!important;
+ box-shadow:inset 0 1px 0 #ffffff25,0 2px 5px #0005!important;
+}
+}
+html body.mws-premium :is(#dashboard,#contacts,#contactFrequency,#contentApplications,#posts,#friendFinder,#sniper,#targets,#memos,#worldtime,#bsandong,#legacy,#export,#settings,#calendar,#contactModal,#eventModal) button.primary:not([style*="background"]):not(:is(.card,.active,[aria-pressed=true],[aria-selected=true],[aria-expanded=true])):focus-visible,
+html body.mws-premium :is(#contactModal,#eventModal) :is(#saveContactBtn,#saveEventBtn):focus-visible,
+html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 #saveEventBtn:focus-visible,
+html body.mws-premium:has(#calendar.section.active) .app>.main>.topbar #newEventBtn:focus-visible,
+html body.mws-premium #contacts #newContactBtn:focus-visible,
+html body.mws-premium #settings #mwsThemeEditorV1 [data-theme-publish-site]:focus-visible{outline:2px solid #a3cee9!important;outline-offset:2px}
+html body.mws-premium :is(#dashboard,#contacts,#contactFrequency,#contentApplications,#posts,#friendFinder,#sniper,#targets,#memos,#worldtime,#bsandong,#legacy,#export,#settings,#calendar,#contactModal,#eventModal) button.primary:not([style*="background"]):not(:is(.card,.active,[aria-pressed=true],[aria-selected=true],[aria-expanded=true])):not(:disabled):not([aria-disabled=true]):not([aria-busy=true]):active,
+html body.mws-premium :is(#contactModal,#eventModal) :is(#saveContactBtn,#saveEventBtn):not(:disabled):not([aria-disabled=true]):not([aria-busy=true]):active,
+html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 #saveEventBtn:not(:disabled):not([aria-disabled=true]):not([aria-busy=true]):active,
+html body.mws-premium:has(#calendar.section.active) .app>.main>.topbar #newEventBtn:not(:disabled):not([aria-disabled=true]):not([aria-busy=true]):active,
+html body.mws-premium #contacts #newContactBtn:not(:disabled):not([aria-disabled=true]):not([aria-busy=true]):active,
+html body.mws-premium #settings #mwsThemeEditorV1 [data-theme-publish-site]:not(:disabled):not([aria-disabled=true]):not([aria-busy=true]):active{
+ background-color:var(--mws-action-bottom)!important;background-image:none!important;box-shadow:inset 0 2px 5px #0005!important;
+}
+html body.mws-premium :is(#dashboard,#contacts,#contactFrequency,#contentApplications,#posts,#friendFinder,#sniper,#targets,#memos,#worldtime,#bsandong,#legacy,#export,#settings,#calendar,#contactModal,#eventModal) button.primary:not([style*="background"]):not(:is(.card,.active,[aria-pressed=true],[aria-selected=true],[aria-expanded=true])):is(:disabled,[aria-disabled=true],[aria-busy=true]),
+html body.mws-premium :is(#contactModal,#eventModal) :is(#saveContactBtn,#saveEventBtn):is(:disabled,[aria-disabled=true],[aria-busy=true]),
+html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 #saveEventBtn:is(:disabled,[aria-disabled=true],[aria-busy=true]),
+html body.mws-premium:has(#calendar.section.active) .app>.main>.topbar #newEventBtn:is(:disabled,[aria-disabled=true],[aria-busy=true]),
+html body.mws-premium #contacts #newContactBtn:is(:disabled,[aria-disabled=true],[aria-busy=true]),
+html body.mws-premium #settings #mwsThemeEditorV1 [data-theme-publish-site]:is(:disabled,[aria-disabled=true],[aria-busy=true]){
+ background-color:var(--mws-action-disabled-bg)!important;background-image:none!important;
+ color:var(--mws-action-disabled-ink)!important;border-color:#3c444d!important;
+ box-shadow:none!important;opacity:1!important;filter:none!important;scale:none!important;cursor:not-allowed;
+}
+html body.mws-premium :is(#dashboard,#contacts,#contactFrequency,#contentApplications,#posts,#friendFinder,#sniper,#targets,#memos,#worldtime,#bsandong,#legacy,#export,#settings,#calendar,#contactModal,#eventModal) button.primary:not([style*="background"]):not(:is(.card,.active,[aria-pressed=true],[aria-selected=true],[aria-expanded=true]))[aria-busy=true],
+html body.mws-premium :is(#contactModal,#eventModal) :is(#saveContactBtn,#saveEventBtn)[aria-busy=true],
+html body.mws-premium:has(#calendar.section.active) #eventModal .mws-event-editor-v6 #saveEventBtn[aria-busy=true],
+html body.mws-premium:has(#calendar.section.active) .app>.main>.topbar #newEventBtn[aria-busy=true],
+html body.mws-premium #contacts #newContactBtn[aria-busy=true],
+html body.mws-premium #settings #mwsThemeEditorV1 [data-theme-publish-site][aria-busy=true]{cursor:progress}

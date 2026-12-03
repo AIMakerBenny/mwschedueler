@@ -565,6 +565,10 @@ try{
   // Run real reload tests after the interaction budget and standard captures,
   // so startup traffic is not mistaken for background-setting traffic.
   await browser.evaluate("document.body.dataset.theme='neon'");
+  // Verify computed paint, not just CSS text, with the real modal under neutral and colored themes.
+  const primaryPaint=await browser.evaluate(`(()=>{const original=document.body.dataset.theme,b=document.getElementById('saveContactBtn'),event=document.getElementById('saveEventBtn');const read=x=>{const s=getComputedStyle(x);return {bg:s.backgroundColor,gradient:s.backgroundImage,ink:s.color,opacity:s.opacity,cursor:s.cursor}};const states=[];for(const theme of ['site-default','black-white','steam-blue']){document.body.dataset.theme=theme;b.disabled=false;const enabled=read(b);b.disabled=true;const disabled=read(b);b.disabled=false;states.push({theme,enabled,disabled,event:read(event)})}document.body.dataset.theme=original;return states})()`);
+  for(const state of primaryPaint){assert.equal(state.enabled.bg,'rgb(40, 93, 130)');assert.equal(state.enabled.ink,'rgb(255, 255, 255)');assert.equal(state.enabled.opacity,'1');assert.equal(state.disabled.bg,'rgb(41, 47, 54)');assert.equal(state.disabled.gradient,'none');assert.equal(state.disabled.cursor,'not-allowed');assert.equal(state.event.ink,'rgb(255, 255, 255)')}
+  console.log('PRIMARY_ACTION_PAINT_OK '+JSON.stringify(primaryPaint));
   const themeEditorAvailable=await browser.evaluate("!!document.getElementById('mwsThemeEditorV1')");
   if(themeEditorAvailable){
    await nav(['settings']);

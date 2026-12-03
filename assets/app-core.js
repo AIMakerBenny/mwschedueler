@@ -5460,7 +5460,8 @@ async function persistContactSaveAndWait(reason,contactId,{requireManagedImage=f
   if(!adminMode)return {ok:true,stage:'local-only'};
   if(typeof window.mwsV55SaveNow!=='function')return {ok:false,stage:'bridge'};
   const saveBtn=document.getElementById('saveContactBtn');
-  if(saveBtn)saveBtn.disabled=true;
+  const previousSaveLabel=saveBtn?.textContent;
+  if(saveBtn){saveBtn.disabled=true;saveBtn.setAttribute('aria-busy','true');saveBtn.textContent='저장 중…'}
   try{
     let cloudSaved=false;
     for(let attempt=0;attempt<6&&!cloudSaved;attempt++){
@@ -5480,7 +5481,7 @@ async function persistContactSaveAndWait(reason,contactId,{requireManagedImage=f
     console.error('연락처 즉시 Cloudflare 저장 실패',error);
     return {ok:false,stage:'cloud',error};
   }finally{
-    if(saveBtn)saveBtn.disabled=false;
+    if(saveBtn){saveBtn.disabled=false;saveBtn.removeAttribute('aria-busy');saveBtn.textContent=previousSaveLabel||'연락처 저장'}
   }
 }
 function contactSaveFailureMessage(result){
