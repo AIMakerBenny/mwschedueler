@@ -1,0 +1,19 @@
+name: Site default theme QA
+on:
+  pull_request:
+    paths:
+      - 'src/site-default-theme-v1.js'
+      - 'assets/app-core.js'
+      - 'index.html'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  site-theme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test scripts/qa-site-default-theme-v1.test.mjs

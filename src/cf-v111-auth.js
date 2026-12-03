@@ -1,4 +1,5 @@
 import {handleMediaBatch} from './media-batch-v5.js';
+import {writeSiteTheme} from './site-default-theme-v1.js';
 import appWorker from './cf-v110-steam.js';
 import {normalizeCampaigns} from '../assets/content-applications-model-v1.js';
 import {readApplicationSnapshots} from './application-snapshot-v1.js';
@@ -532,6 +533,7 @@ export default{
       if(path==='/api/parts-batch'&&request.method==='GET')return handlePartsBatch(request,env);
       if(path.startsWith('/api/parts/')&&request.method==='GET')return handlePart(env,decodeURIComponent(path.slice('/api/parts/'.length)));
       if(path==='/api/bootstrap'&&request.method==='GET')return handleBootstrap(env);
+      if(path==='/api/site-default-theme'&&request.method==='POST')return writeSiteTheme(request,env,currentAdmin);
       if(path==='/api/save'&&request.method==='POST')return handleSave(request,env);
       if(path==='/api/rebootstrap')return json({error:'Supabase rebootstrap has been removed.'},410);
       const achievementApi=path.match(/^\/api\/achievement-media\/([^/]+)$/);
