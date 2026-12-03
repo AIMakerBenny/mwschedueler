@@ -130,7 +130,7 @@ function normalizeMiniGameData(){
   delete data.miniGames.lots;
 }
 
-const THEME_META=[{"id":"black-white","name":"B/W","bg":"#000000","panel":"#070707","accent":"#ffffff"},{"id":"pure-black","name":"퓨어 블랙","bg":"#000000","panel":"#070707","accent":"#8aa7c1"},{"id":"stealth-black","name":"스텔스 블랙","bg":"#030405","panel":"#080b0f","accent":"#6c92b4"},{"id":"steam-blue","name":"스팀 블루","bg":"#0b121c","panel":"#131f30","accent":"#66c0f4"},{"id":"black-purple","name":"블랙 퍼플","bg":"#030305","panel":"#0c0b12","accent":"#9575db"},{"id": "midnight", "name": "미드나잇", "bg": "#0f1115", "panel": "#171a21", "accent": "#8b5cf6"}, {"id": "neon", "name": "딥 네이비", "bg": "#0f141b", "panel": "#131a24", "accent": "#66c0f4"}, {"id": "rose", "name": "로즈", "bg": "#160d14", "panel": "#24151f", "accent": "#e65b9c"}, {"id": "ocean", "name": "오션", "bg": "#071519", "panel": "#0e252c", "accent": "#22b8cf"}, {"id": "sunset", "name": "선셋", "bg": "#17100a", "panel": "#281a0f", "accent": "#f59f45"}, {"id": "emerald", "name": "에메랄드", "bg": "#07130e", "panel": "#10231a", "accent": "#22c55e"}, {"id": "ruby", "name": "루비", "bg": "#17090d", "panel": "#281118", "accent": "#ef4444"}, {"id": "sapphire", "name": "사파이어", "bg": "#08101d", "panel": "#101d35", "accent": "#3b82f6"}, {"id": "amethyst", "name": "애머시스트", "bg": "#120b1a", "panel": "#211330", "accent": "#a855f7"}, {"id": "lavender", "name": "라벤더", "bg": "#15131c", "panel": "#24212e", "accent": "#a78bfa"}, {"id": "sakura", "name": "사쿠라", "bg": "#1b1115", "panel": "#2d1b22", "accent": "#fb7185"}, {"id": "peach", "name": "피치", "bg": "#1b120d", "panel": "#2d1e16", "accent": "#fb923c"}, {"id": "coral", "name": "코랄", "bg": "#1b100f", "panel": "#2c1b19", "accent": "#f97366"}, {"id": "amber", "name": "앰버", "bg": "#171308", "panel": "#28200e", "accent": "#fbbf24"}, {"id": "lime", "name": "라임", "bg": "#101505", "panel": "#1b260b", "accent": "#84cc16"}, {"id": "mint", "name": "민트", "bg": "#081612", "panel": "#102821", "accent": "#34d399"}, {"id": "aqua", "name": "아쿠아", "bg": "#061518", "panel": "#0d282d", "accent": "#06b6d4"}, {"id": "cobalt", "name": "코발트", "bg": "#090e1c", "panel": "#121b38", "accent": "#4f6df5"}, {"id": "navy", "name": "네이비", "bg": "#08101a", "panel": "#101d2c", "accent": "#4678a9"}, {"id": "graphite", "name": "그래파이트", "bg": "#101214", "panel": "#1a1e22", "accent": "#7c8794"}, {"id": "silver", "name": "실버", "bg": "#17191d", "panel": "#24282e", "accent": "#aeb8c6"}, {"id": "coffee", "name": "커피", "bg": "#17110e", "panel": "#281d18", "accent": "#b77945"}, {"id": "forest", "name": "포레스트", "bg": "#09130b", "panel": "#132318", "accent": "#4d9a62"}, {"id": "cyber", "name": "사이버펑크", "bg": "#080812", "panel": "#141326", "accent": "#f0e130"}, {"id": "aurora", "name": "오로라", "bg": "#0a1016", "panel": "#111f29", "accent": "#33d6a6"}, {"id": "candy", "name": "캔디", "bg": "#17101c", "panel": "#281a31", "accent": "#e879f9"}, {"id": "wine", "name": "와인", "bg": "#160a10", "panel": "#28121c", "accent": "#c2416c"}, {"id": "teal", "name": "틸", "bg": "#071515", "panel": "#102827", "accent": "#2dd4bf"}, {"id": "sky", "name": "스카이", "bg": "#0a1219", "panel": "#122534", "accent": "#38bdf8"}, {"id": "plum", "name": "플럼", "bg": "#160f18", "panel": "#291a2d", "accent": "#d946ef"}, {"id": "cherry", "name": "체리", "bg": "#190b10", "panel": "#2b121b", "accent": "#f43f5e"}, {"id": "orange", "name": "오렌지", "bg": "#181007", "panel": "#2a1c0c", "accent": "#f97316"}];
+const THEME_META=[{"id":"black-white","name":"B/W","bg":"#1c1c1c","panel":"#000000","accent":"#000000"},{"id":"pure-black","name":"퓨어 블랙","bg":"#000000","panel":"#070707","accent":"#8aa7c1"},{"id":"stealth-black","name":"스텔스 블랙","bg":"#030405","panel":"#080b0f","accent":"#6c92b4"},{"id":"steam-blue","name":"스팀 블루","bg":"#0b121c","panel":"#131f30","accent":"#66c0f4"},{"id":"black-purple","name":"블랙 퍼플","bg":"#030305","panel":"#0c0b12","accent":"#9575db"},{"id": "midnight", "name": "미드나잇", "bg": "#0f1115", "panel": "#171a21", "accent": "#8b5cf6"}, {"id": "neon", "name": "딥 네이비", "bg": "#0f141b", "panel": "#131a24", "accent": "#66c0f4"}, {"id": "rose", "name": "로즈", "bg": "#160d14", "panel": "#24151f", "accent": "#e65b9c"}, {"id": "ocean", "name": "오션", "bg": "#071519", "panel": "#0e252c", "accent": "#22b8cf"}, {"id": "sunset", "name": "선셋", "bg": "#17100a", "panel": "#281a0f", "accent": "#f59f45"}, {"id": "emerald", "name": "에메랄드", "bg": "#07130e", "panel": "#10231a", "accent": "#22c55e"}, {"id": "ruby", "name": "루비", "bg": "#17090d", "panel": "#281118", "accent": "#ef4444"}, {"id": "sapphire", "name": "사파이어", "bg": "#08101d", "panel": "#101d35", "accent": "#3b82f6"}, {"id": "amethyst", "name": "애머시스트", "bg": "#120b1a", "panel": "#211330", "accent": "#a855f7"}, {"id": "lavender", "name": "라벤더", "bg": "#15131c", "panel": "#24212e", "accent": "#a78bfa"}, {"id": "sakura", "name": "사쿠라", "bg": "#1b1115", "panel": "#2d1b22", "accent": "#fb7185"}, {"id": "peach", "name": "피치", "bg": "#1b120d", "panel": "#2d1e16", "accent": "#fb923c"}, {"id": "coral", "name": "코랄", "bg": "#1b100f", "panel": "#2c1b19", "accent": "#f97366"}, {"id": "amber", "name": "앰버", "bg": "#171308", "panel": "#28200e", "accent": "#fbbf24"}, {"id": "lime", "name": "라임", "bg": "#101505", "panel": "#1b260b", "accent": "#84cc16"}, {"id": "mint", "name": "민트", "bg": "#081612", "panel": "#102821", "accent": "#34d399"}, {"id": "aqua", "name": "아쿠아", "bg": "#061518", "panel": "#0d282d", "accent": "#06b6d4"}, {"id": "cobalt", "name": "코발트", "bg": "#090e1c", "panel": "#121b38", "accent": "#4f6df5"}, {"id": "navy", "name": "네이비", "bg": "#08101a", "panel": "#101d2c", "accent": "#4678a9"}, {"id": "graphite", "name": "그래파이트", "bg": "#101214", "panel": "#1a1e22", "accent": "#7c8794"}, {"id": "silver", "name": "실버", "bg": "#17191d", "panel": "#24282e", "accent": "#aeb8c6"}, {"id": "coffee", "name": "커피", "bg": "#17110e", "panel": "#281d18", "accent": "#b77945"}, {"id": "forest", "name": "포레스트", "bg": "#09130b", "panel": "#132318", "accent": "#4d9a62"}, {"id": "cyber", "name": "사이버펑크", "bg": "#080812", "panel": "#141326", "accent": "#f0e130"}, {"id": "aurora", "name": "오로라", "bg": "#0a1016", "panel": "#111f29", "accent": "#33d6a6"}, {"id": "candy", "name": "캔디", "bg": "#17101c", "panel": "#281a31", "accent": "#e879f9"}, {"id": "wine", "name": "와인", "bg": "#160a10", "panel": "#28121c", "accent": "#c2416c"}, {"id": "teal", "name": "틸", "bg": "#071515", "panel": "#102827", "accent": "#2dd4bf"}, {"id": "sky", "name": "스카이", "bg": "#0a1219", "panel": "#122534", "accent": "#38bdf8"}, {"id": "plum", "name": "플럼", "bg": "#160f18", "panel": "#291a2d", "accent": "#d946ef"}, {"id": "cherry", "name": "체리", "bg": "#190b10", "panel": "#2b121b", "accent": "#f43f5e"}, {"id": "orange", "name": "오렌지", "bg": "#181007", "panel": "#2a1c0c", "accent": "#f97316"}];
 
 
 /* UI design catalogue v3. Each preset changes layout, component geometry, spacing and motion. */
@@ -163,7 +163,52 @@ window.UI_FRAME_META=UI_FRAME_META;
 /* v5.2 - Device-local presentation preferences. These never belong to shared cloud data. */
 
 const MWS_THEME_FIELDS_V1=[['bg','전체 배경'],['panel','사이드바 및 패널'],['card','카드 및 일반 버튼'],['accent','주요 강조색'],['edge','경계선'],['ink','주요 텍스트'],['muted','보조 텍스트']];
-const MWS_THEME_DEFAULT_V1={"bg":"#000000","panel":"#070707","card":"#101010","accent":"#ffffff","edge":"#242424","ink":"#f0f0f0","muted":"#a0a0a0"};
+const MWS_THEME_DEFAULT_V1={"bg":"#1c1c1c","panel":"#000000","card":"#000000","accent":"#000000","edge":"#1c1c1c","ink":"#e3e3e3","muted":"#cfcfcf"};
+const MWS_THEME_COMPOSITIONS_V2=[
+ {id:'panel',name:'패널 중심',desc:'밝은 배경 · 짙은 패널'},
+ {id:'background',name:'배경 중심',desc:'짙은 배경 · 밝은 패널'},
+ {id:'flat',name:'일체형',desc:'배경과 패널 통일'},
+ {id:'layered',name:'레이어드',desc:'배경 · 패널 · 카드 단계 구분'},
+ {id:'card',name:'카드 중심',desc:'카드만 밝게 강조'},
+ {id:'contrast',name:'고대비',desc:'짙은 배경 · 뚜렷한 경계'}
+];
+function mwsThemeMixV2(a,b,n){return '#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-n)+parseInt(b.slice(i,i+2),16)*n).toString(16).padStart(2,'0')).join('')}
+function mwsThemeComposeV2(colors,id){
+ const c=mwsThemeColorsV1(colors),lum=h=>mwsThemeContrastV1(h,'#000000');
+ const surfaces=[c.bg,c.panel,c.card].sort((a,b)=>lum(a)-lum(b)),dark=surfaces[0],light=surfaces[2];
+ // When surfaces are equal, derive a small tonal difference from existing ink.
+ const lifted=light===dark?mwsThemeMixV2(dark,c.ink,.13):light;
+ const middle=mwsThemeMixV2(dark,lifted,.5);
+ switch(id){
+  case 'panel':return {...c,bg:lifted,panel:dark,card:dark};
+  case 'background':return {...c,bg:dark,panel:lifted,card:lifted};
+  case 'flat':return {...c,bg:dark,panel:dark,card:dark};
+  case 'layered':return {...c,bg:dark,panel:middle,card:lifted};
+  case 'card':return {...c,bg:dark,panel:dark,card:lifted};
+  case 'contrast':return {...c,bg:dark,panel:middle,card:lifted,edge:mwsThemeMixV2(lifted,c.ink,.22)};
+  default:return c;
+ }
+}
+function mwsThemeCompositionRefreshV2(colors=mwsReadThemeColorsV1()){
+ const host=document.querySelector('#mwsThemeEditorV1 [data-theme-compositions]');if(!host)return;
+ const base=mwsThemeColorsV1(host._mwsCompositionBase||colors);
+ const same=(a,b)=>MWS_THEME_FIELDS_V1.every(([k])=>a[k]===b[k]);
+ for(const p of MWS_THEME_COMPOSITIONS_V2){
+  const button=host.querySelector('[data-theme-composition="'+p.id+'"]');if(!button)continue;
+  const next=mwsThemeComposeV2(base,p.id);
+  for(const k of ['bg','panel','card','accent','edge','ink','muted'])button.style.setProperty('--preview-'+k,next[k]);
+  button.setAttribute('aria-pressed',String(same(next,colors)));
+ }
+}
+function mwsThemeCompositionInitV2(host){
+ const group=host.querySelector('[data-theme-compositions]');if(!group||group.children.length)return;
+ for(const p of MWS_THEME_COMPOSITIONS_V2){
+  const b=document.createElement('button');b.type='button';b.className='secondary mws-composition-v2';b.dataset.themeComposition=p.id;b.title=p.desc;b.setAttribute('aria-pressed','false');
+  b.innerHTML='<span class="mws-composition-preview-v2" aria-hidden="true"><i></i><span><b></b><b></b><b></b><b></b></span></span><span class="mws-composition-name-v2">'+p.name+'</span><small>'+p.desc+'</small>';
+  b.onclick=()=>{if(!group._mwsCompositionBase)group._mwsCompositionBase=mwsReadThemeColorsV1();const next=mwsThemeComposeV2(group._mwsCompositionBase,p.id);mwsThemeSetColorsV1(next,{composition:true})};
+  group.append(b);
+ }
+}
 function mwsThemeHexV1(v){return typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():null}
 function mwsThemeColorsV1(v){const out={};for(const [k] of MWS_THEME_FIELDS_V1)out[k]=mwsThemeHexV1(v?.[k])||MWS_THEME_DEFAULT_V1[k];return out}
 function mwsThemeLibraryV1(v){return (Array.isArray(v)?v:[]).filter(x=>x&&typeof x.name==='string'&&x.name.trim()&&x.colors&&MWS_THEME_FIELDS_V1.every(([k])=>mwsThemeHexV1(x.colors[k]))).slice(0,16).map(x=>({name:x.name.trim().slice(0,40),colors:mwsThemeColorsV1(x.colors)}))}
@@ -184,14 +229,15 @@ function mwsThemeContrastV1(a,b){
 function mwsThemeStatusV1(){
  const el=document.getElementById('mwsThemeContrastV1');if(!el)return;const c=mwsReadThemeColorsV1(),surfaces=[c.bg,c.panel,c.card],ratio=Math.min(...surfaces.map(s=>mwsThemeContrastV1(c.ink,s)),...surfaces.map(s=>mwsThemeContrastV1(c.muted,s)));el.textContent=ratio>=4.5?'텍스트 대비 '+ratio.toFixed(1)+':1':'텍스트 대비 '+ratio.toFixed(1)+':1 · 가독성 보정 권장';el.dataset.low=String(ratio<4.5)
 }
-function mwsThemeSetColorsV1(colors,{refresh=true,save=true}={}){
+function mwsThemeSetColorsV1(colors,{refresh=true,save=true,composition=false}={}){
+ const group=document.querySelector("#mwsThemeEditorV1 [data-theme-compositions]");if(group&&!composition)group._mwsCompositionBase=null;
  data.customTheme=mwsThemeColorsV1(colors);data.theme='custom';mwsApplyThemePaintV1();updateUpcomingAccent();if(save)mwsSaveDevicePrefs(data);
  const select=document.getElementById('themeSelect');if(select)select.value='custom';
- if(refresh)renderThemeGrid();else{document.querySelectorAll('#themeGrid .theme-card').forEach(b=>b.classList.toggle('active',b.dataset.themeId==='custom'));const swatches=document.querySelectorAll('#themeGrid [data-theme-id=custom] .theme-swatch');[data.customTheme.bg,data.customTheme.panel,data.customTheme.accent].forEach((c,i)=>{if(swatches[i])swatches[i].style.background=c});mwsThemeStatusV1()}
+ if(refresh)renderThemeGrid();else{document.querySelectorAll('#themeGrid .theme-card').forEach(b=>b.classList.toggle('active',b.dataset.themeId==='custom'));const swatches=document.querySelectorAll('#themeGrid [data-theme-id=custom] .theme-swatch');[data.customTheme.bg,data.customTheme.panel,data.customTheme.accent].forEach((c,i)=>{if(swatches[i])swatches[i].style.background=c});mwsThemeStatusV1();mwsThemeCompositionRefreshV2()}
 }
 function mwsRenderThemeEditorV1(){
  const host=document.getElementById('mwsThemeEditorV1');if(!host)return;
- const colors=mwsReadThemeColorsV1();const fields=host.querySelector('[data-theme-fields]');
+ const colors=mwsReadThemeColorsV1();const fields=host.querySelector('[data-theme-fields]');mwsThemeCompositionInitV2(host);mwsThemeCompositionRefreshV2(colors);
  if(!fields.children.length){
   for(const [k,label] of MWS_THEME_FIELDS_V1){
    const row=document.createElement('label');row.className='mws-theme-field-v1';
@@ -5696,7 +5742,7 @@ function updateUpcomingAccent(){
 window.updateUpcomingAccent=updateUpcomingAccent;
 
 /* 설정 */
-function applyTheme(id,notify=true){if(id!=='custom'&&!THEME_META.some(t=>t.id===id))return;if(id==='custom'&&!data.customTheme)data.customTheme=mwsReadThemeColorsV1();data.theme=id;mwsApplyThemePaintV1();updateUpcomingAccent();mwsSaveDevicePrefs(data);renderThemeGrid();document.getElementById('themeSelect').value=id;if(notify)toast('테마를 변경했습니다')}
+function applyTheme(id,notify=true){if(id!=='custom'&&!THEME_META.some(t=>t.id===id))return;const group=document.querySelector('#mwsThemeEditorV1 [data-theme-compositions]');if(group)group._mwsCompositionBase=null;if(id==='custom'&&!data.customTheme)data.customTheme=mwsReadThemeColorsV1();data.theme=id;mwsApplyThemePaintV1();updateUpcomingAccent();mwsSaveDevicePrefs(data);renderThemeGrid();document.getElementById('themeSelect').value=id;if(notify)toast('테마를 변경했습니다')}
 function renderThemeGrid(){
   const box=document.getElementById('themeGrid'),c=mwsThemeColorsV1(data.customTheme);box.innerHTML=[{id:'custom',name:'커스텀',bg:c.bg,panel:c.panel,accent:c.accent},...THEME_META].map(t=>`<button type="button" data-theme-id="${t.id}" class="theme-card ${t.id===data.theme?'active':''}" onclick="applyTheme('${t.id}')"><div class="theme-swatches"><span class="theme-swatch" style="background:${t.bg}"></span><span class="theme-swatch" style="background:${t.panel}"></span><span class="theme-swatch" style="background:${t.accent}"></span></div><div>${esc(t.name)}</div></button>`).join('');
   mwsRenderThemeEditorV1();
