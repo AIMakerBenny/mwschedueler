@@ -130,7 +130,7 @@ function normalizeMiniGameData(){
   delete data.miniGames.lots;
 }
 
-const THEME_META=[{"id":"steam-dark","name":"스팀 다크","bg":"#101317","panel":"#191d23","accent":"#6399b9"},{"id":"black-white","name":"B/W","bg":"#1c1c1c","panel":"#000000","accent":"#000000"},{"id":"pure-black","name":"퓨어 블랙","bg":"#000000","panel":"#070707","accent":"#8aa7c1"},{"id":"stealth-black","name":"스텔스 블랙","bg":"#030405","panel":"#080b0f","accent":"#6c92b4"},{"id":"steam-blue","name":"스팀 블루","bg":"#0b121c","panel":"#131f30","accent":"#66c0f4"},{"id":"black-purple","name":"블랙 퍼플","bg":"#030305","panel":"#0c0b12","accent":"#9575db"},{"id": "midnight", "name": "미드나잇", "bg": "#0f1115", "panel": "#171a21", "accent": "#8b5cf6"}, {"id": "neon", "name": "딥 네이비", "bg": "#0f141b", "panel": "#131a24", "accent": "#66c0f4"}, {"id": "rose", "name": "로즈", "bg": "#160d14", "panel": "#24151f", "accent": "#e65b9c"}, {"id": "ocean", "name": "오션", "bg": "#071519", "panel": "#0e252c", "accent": "#22b8cf"}, {"id": "sunset", "name": "선셋", "bg": "#17100a", "panel": "#281a0f", "accent": "#f59f45"}, {"id": "emerald", "name": "에메랄드", "bg": "#07130e", "panel": "#10231a", "accent": "#22c55e"}, {"id": "ruby", "name": "루비", "bg": "#17090d", "panel": "#281118", "accent": "#ef4444"}, {"id": "sapphire", "name": "사파이어", "bg": "#08101d", "panel": "#101d35", "accent": "#3b82f6"}, {"id": "amethyst", "name": "애머시스트", "bg": "#120b1a", "panel": "#211330", "accent": "#a855f7"}, {"id": "lavender", "name": "라벤더", "bg": "#15131c", "panel": "#24212e", "accent": "#a78bfa"}, {"id": "sakura", "name": "사쿠라", "bg": "#1b1115", "panel": "#2d1b22", "accent": "#fb7185"}, {"id": "peach", "name": "피치", "bg": "#1b120d", "panel": "#2d1e16", "accent": "#fb923c"}, {"id": "coral", "name": "코랄", "bg": "#1b100f", "panel": "#2c1b19", "accent": "#f97366"}, {"id": "amber", "name": "앰버", "bg": "#171308", "panel": "#28200e", "accent": "#fbbf24"}, {"id": "lime", "name": "라임", "bg": "#101505", "panel": "#1b260b", "accent": "#84cc16"}, {"id": "mint", "name": "민트", "bg": "#081612", "panel": "#102821", "accent": "#34d399"}, {"id": "aqua", "name": "아쿠아", "bg": "#061518", "panel": "#0d282d", "accent": "#06b6d4"}, {"id": "cobalt", "name": "코발트", "bg": "#090e1c", "panel": "#121b38", "accent": "#4f6df5"}, {"id": "navy", "name": "네이비", "bg": "#08101a", "panel": "#101d2c", "accent": "#4678a9"}, {"id": "graphite", "name": "그래파이트", "bg": "#101214", "panel": "#1a1e22", "accent": "#7c8794"}, {"id": "silver", "name": "실버", "bg": "#17191d", "panel": "#24282e", "accent": "#aeb8c6"}, {"id": "coffee", "name": "커피", "bg": "#17110e", "panel": "#281d18", "accent": "#b77945"}, {"id": "forest", "name": "포레스트", "bg": "#09130b", "panel": "#132318", "accent": "#4d9a62"}, {"id": "cyber", "name": "사이버펑크", "bg": "#080812", "panel": "#141326", "accent": "#f0e130"}, {"id": "aurora", "name": "오로라", "bg": "#0a1016", "panel": "#111f29", "accent": "#33d6a6"}, {"id": "candy", "name": "캔디", "bg": "#17101c", "panel": "#281a31", "accent": "#e879f9"}, {"id": "wine", "name": "와인", "bg": "#160a10", "panel": "#28121c", "accent": "#c2416c"}, {"id": "teal", "name": "틸", "bg": "#071515", "panel": "#102827", "accent": "#2dd4bf"}, {"id": "sky", "name": "스카이", "bg": "#0a1219", "panel": "#122534", "accent": "#38bdf8"}, {"id": "plum", "name": "플럼", "bg": "#160f18", "panel": "#291a2d", "accent": "#d946ef"}, {"id": "cherry", "name": "체리", "bg": "#190b10", "panel": "#2b121b", "accent": "#f43f5e"}, {"id": "orange", "name": "오렌지", "bg": "#181007", "panel": "#2a1c0c", "accent": "#f97316"}];
+const THEME_META=[{"id":"site-default","name":"사이트 기본","bg":"#14171a","panel":"#101319","accent":"#a2adb4"},{"id":"steam-dark","name":"스팀 다크","bg":"#101317","panel":"#191d23","accent":"#6399b9"},{"id":"black-white","name":"B/W","bg":"#1c1c1c","panel":"#000000","accent":"#000000"},{"id":"pure-black","name":"퓨어 블랙","bg":"#000000","panel":"#070707","accent":"#8aa7c1"},{"id":"stealth-black","name":"스텔스 블랙","bg":"#030405","panel":"#080b0f","accent":"#6c92b4"},{"id":"steam-blue","name":"스팀 블루","bg":"#0b121c","panel":"#131f30","accent":"#66c0f4"},{"id":"black-purple","name":"블랙 퍼플","bg":"#030305","panel":"#0c0b12","accent":"#9575db"},{"id": "midnight", "name": "미드나잇", "bg": "#0f1115", "panel": "#171a21", "accent": "#8b5cf6"}, {"id": "neon", "name": "딥 네이비", "bg": "#0f141b", "panel": "#131a24", "accent": "#66c0f4"}, {"id": "rose", "name": "로즈", "bg": "#160d14", "panel": "#24151f", "accent": "#e65b9c"}, {"id": "ocean", "name": "오션", "bg": "#071519", "panel": "#0e252c", "accent": "#22b8cf"}, {"id": "sunset", "name": "선셋", "bg": "#17100a", "panel": "#281a0f", "accent": "#f59f45"}, {"id": "emerald", "name": "에메랄드", "bg": "#07130e", "panel": "#10231a", "accent": "#22c55e"}, {"id": "ruby", "name": "루비", "bg": "#17090d", "panel": "#281118", "accent": "#ef4444"}, {"id": "sapphire", "name": "사파이어", "bg": "#08101d", "panel": "#101d35", "accent": "#3b82f6"}, {"id": "amethyst", "name": "애머시스트", "bg": "#120b1a", "panel": "#211330", "accent": "#a855f7"}, {"id": "lavender", "name": "라벤더", "bg": "#15131c", "panel": "#24212e", "accent": "#a78bfa"}, {"id": "sakura", "name": "사쿠라", "bg": "#1b1115", "panel": "#2d1b22", "accent": "#fb7185"}, {"id": "peach", "name": "피치", "bg": "#1b120d", "panel": "#2d1e16", "accent": "#fb923c"}, {"id": "coral", "name": "코랄", "bg": "#1b100f", "panel": "#2c1b19", "accent": "#f97366"}, {"id": "amber", "name": "앰버", "bg": "#171308", "panel": "#28200e", "accent": "#fbbf24"}, {"id": "lime", "name": "라임", "bg": "#101505", "panel": "#1b260b", "accent": "#84cc16"}, {"id": "mint", "name": "민트", "bg": "#081612", "panel": "#102821", "accent": "#34d399"}, {"id": "aqua", "name": "아쿠아", "bg": "#061518", "panel": "#0d282d", "accent": "#06b6d4"}, {"id": "cobalt", "name": "코발트", "bg": "#090e1c", "panel": "#121b38", "accent": "#4f6df5"}, {"id": "navy", "name": "네이비", "bg": "#08101a", "panel": "#101d2c", "accent": "#4678a9"}, {"id": "graphite", "name": "그래파이트", "bg": "#101214", "panel": "#1a1e22", "accent": "#7c8794"}, {"id": "silver", "name": "실버", "bg": "#17191d", "panel": "#24282e", "accent": "#aeb8c6"}, {"id": "coffee", "name": "커피", "bg": "#17110e", "panel": "#281d18", "accent": "#b77945"}, {"id": "forest", "name": "포레스트", "bg": "#09130b", "panel": "#132318", "accent": "#4d9a62"}, {"id": "cyber", "name": "사이버펑크", "bg": "#080812", "panel": "#141326", "accent": "#f0e130"}, {"id": "aurora", "name": "오로라", "bg": "#0a1016", "panel": "#111f29", "accent": "#33d6a6"}, {"id": "candy", "name": "캔디", "bg": "#17101c", "panel": "#281a31", "accent": "#e879f9"}, {"id": "wine", "name": "와인", "bg": "#160a10", "panel": "#28121c", "accent": "#c2416c"}, {"id": "teal", "name": "틸", "bg": "#071515", "panel": "#102827", "accent": "#2dd4bf"}, {"id": "sky", "name": "스카이", "bg": "#0a1219", "panel": "#122534", "accent": "#38bdf8"}, {"id": "plum", "name": "플럼", "bg": "#160f18", "panel": "#291a2d", "accent": "#d946ef"}, {"id": "cherry", "name": "체리", "bg": "#190b10", "panel": "#2b121b", "accent": "#f43f5e"}, {"id": "orange", "name": "오렌지", "bg": "#181007", "panel": "#2a1c0c", "accent": "#f97316"}];
 
 
 /* UI design catalogue v3. Each preset changes layout, component geometry, spacing and motion. */
@@ -163,7 +163,24 @@ window.UI_FRAME_META=UI_FRAME_META;
 /* v5.2 - Device-local presentation preferences. These never belong to shared cloud data. */
 
 const MWS_THEME_FIELDS_V1=[['bg','전체 배경'],['panel','사이드바 및 패널'],['card','카드 및 일반 버튼'],['accent','주요 강조색'],['edge','경계선'],['ink','주요 텍스트'],['muted','보조 텍스트']];
-const MWS_THEME_DEFAULT_V1={"bg":"#101317","panel":"#191d23","card":"#22272e","accent":"#6399b9","edge":"#303740","ink":"#d1d7de","muted":"#9ba6b2"};
+const MWS_THEME_DEFAULT_V1={"bg":"#14171a","panel":"#101319","card":"#171c21","accent":"#a2adb4","edge":"#242d38","ink":"#ffffff","muted":"#9ba6b2"};
+let mwsSiteThemeV1=(()=>{try{const v=JSON.parse(document.body.dataset.siteThemeColors||'null');if(MWS_THEME_FIELDS_V1.every(([k])=>typeof v?.[k]==='string'&&/^#[0-9a-f]{6}$/i.test(v[k])))return Object.fromEntries(MWS_THEME_FIELDS_V1.map(([k])=>[k,v[k].toLowerCase()]))}catch(_){}return {...MWS_THEME_DEFAULT_V1}})();
+function mwsSiteThemeMetaV1(){return {id:'site-default',name:'사이트 기본',...mwsSiteThemeV1}}
+async function mwsPublishSiteThemeV1(){
+ const button=document.querySelector('[data-theme-publish-site]'),status=document.querySelector('[data-theme-site-status]');
+ if(!button||button.disabled||document.body.dataset.mwsMode!=='admin')return;
+ if(window.__mwsAppReadyV130!==true){status.textContent='관리자 데이터 로딩 완료 후 다시 시도해 주세요.';return}
+ const colors=mwsReadThemeColorsV1();button.disabled=true;status.textContent='사이트 기본값 저장 중';
+ try{
+  const response=await fetch('/api/site-default-theme',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({colors})});
+  const result=await response.json();if(!response.ok||!MWS_THEME_FIELDS_V1.every(([k])=>mwsThemeHexV1(result?.colors?.[k])===colors[k]))throw Error(result?.error||'서버 저장 확인 실패');
+  const stillSame=MWS_THEME_FIELDS_V1.every(([k])=>mwsReadThemeColorsV1()[k]===colors[k]);
+  mwsSiteThemeV1=mwsThemeColorsV1(result.colors);
+  if(stillSame){data.theme='site-default';mwsApplyThemePaintV1();updateUpcomingAccent();mwsSaveDevicePrefs(data)}
+  renderThemeGrid();status.textContent='사이트 기본값 저장 완료 · 신규 방문자에게 적용';
+ }catch(error){status.textContent='저장 실패 · '+String(error?.message||'다시 시도해 주세요.').slice(0,160)}finally{button.disabled=false}
+}
+
 const MWS_THEME_COMPOSITIONS_V2=[
  {id:'panel',name:'패널 중심',desc:'밝은 배경 · 짙은 패널'},
  {id:'background',name:'배경 중심',desc:'짙은 배경 · 밝은 패널'},
@@ -213,11 +230,12 @@ function mwsThemeHexV1(v){return typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?
 function mwsThemeColorsV1(v){const out={};for(const [k] of MWS_THEME_FIELDS_V1)out[k]=mwsThemeHexV1(v?.[k])||MWS_THEME_DEFAULT_V1[k];return out}
 function mwsThemeLibraryV1(v){return (Array.isArray(v)?v:[]).filter(x=>x&&typeof x.name==='string'&&x.name.trim()&&x.colors&&MWS_THEME_FIELDS_V1.every(([k])=>mwsThemeHexV1(x.colors[k]))).slice(0,16).map(x=>({name:x.name.trim().slice(0,40),colors:mwsThemeColorsV1(x.colors)}))}
 function mwsApplyThemePaintV1(){
- const body=document.body,custom=data.theme==='custom',colors=mwsThemeColorsV1(data.customTheme);
- body.dataset.theme=custom||THEME_META.some(t=>t.id===data.theme)?data.theme:'steam-dark';
+ const body=document.body,custom=data.theme==='custom'||data.theme==='site-default',colors=data.theme==='site-default'?mwsSiteThemeV1:mwsThemeColorsV1(data.customTheme);
+ body.dataset.theme=custom||THEME_META.some(t=>t.id===data.theme)?data.theme:'site-default';
  for(const [k] of MWS_THEME_FIELDS_V1){const prop='--mws-custom-'+k;if(custom)body.style.setProperty(prop,colors[k]);else body.style.removeProperty(prop)}
 }
 function mwsReadThemeColorsV1(){
+ if(data.theme==='site-default')return {...mwsSiteThemeV1};
  if(data.theme==='custom')return mwsThemeColorsV1(data.customTheme);
  const s=getComputedStyle(document.body),read=k=>mwsThemeHexV1(s.getPropertyValue(k).trim());
  return mwsThemeColorsV1({bg:read('--bg'),panel:read('--panel'),card:read('--navy-card')||read('--panel2'),accent:read('--accent'),edge:read('--border'),ink:read('--text'),muted:read('--muted')});
@@ -247,9 +265,10 @@ function mwsRenderThemeEditorV1(){
    const set=(v,save=true)=>{const color=mwsThemeHexV1(v);if(!color){hex.setAttribute('aria-invalid','true');return}hex.removeAttribute('aria-invalid');picker.value=color;hex.value=color;mwsThemeSetColorsV1({...mwsReadThemeColorsV1(),[k]:color},{refresh:false,save})};
    picker.addEventListener('input',()=>set(picker.value,false));picker.addEventListener('change',()=>set(picker.value));
    hex.addEventListener('change',()=>set(hex.value));hex.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();set(hex.value);hex.blur()}});
-   const reset=document.createElement('button');reset.type='button';reset.className='secondary';reset.textContent='↺';reset.title=label+' 기본색 복원';reset.setAttribute('aria-label',label+' 기본색 복원');reset.onclick=e=>{e.preventDefault();set(MWS_THEME_DEFAULT_V1[k])};row.append(title,picker,hex,reset);fields.append(row)
+   const reset=document.createElement('button');reset.type='button';reset.className='secondary';reset.textContent='↺';reset.title=label+' 기본색 복원';reset.setAttribute('aria-label',label+' 기본색 복원');reset.onclick=e=>{e.preventDefault();set(mwsSiteThemeV1[k])};row.append(title,picker,hex,reset);fields.append(row)
   }
-  host.querySelector('[data-theme-reset]').onclick=()=>applyTheme('steam-dark');
+  host.querySelector('[data-theme-reset]').onclick=()=>applyTheme('site-default');
+  host.querySelector('[data-theme-publish-site]').onclick=mwsPublishSiteThemeV1;
   host.querySelector('[data-theme-contrast]').onclick=()=>{const c=mwsReadThemeColorsV1();const surfaces=[c.bg,c.panel,c.card];for(const k of ['ink','muted'])if(Math.min(...surfaces.map(s=>mwsThemeContrastV1(c[k],s)))<4.5){const opts=['#ffffff','#000000'].sort((a,b)=>Math.min(...surfaces.map(s=>mwsThemeContrastV1(b,s)))-Math.min(...surfaces.map(s=>mwsThemeContrastV1(a,s))));c[k]=opts[0]}mwsThemeSetColorsV1(c)};
   const name=host.querySelector('[data-theme-name]'),saved=host.querySelector('[data-theme-saved]');
   host.querySelector('[data-theme-save]').onclick=()=>{const n=name.value.trim().slice(0,40);if(!n){name.focus();return}let lib=mwsThemeLibraryV1(data.customThemes);const i=lib.findIndex(x=>x.name===n);if(i<0&&lib.length>=16){toast('테마 저장','저장 가능한 테마는 16개입니다.');return}const item={name:n,colors:mwsReadThemeColorsV1()};if(i>=0)lib[i]=item;else lib.push(item);data.customThemes=lib;mwsSaveDevicePrefs(data);mwsRenderThemeEditorV1();saved.value=n};
@@ -270,7 +289,7 @@ const MWS_DEVICE_PREF_KEYS=['theme','themeDefaultRevision','customTheme','custom
 function mwsExtractDevicePrefs(src=data){
   const x=src&&typeof src==='object'?src:{};
   return {
-    theme:String(x.theme||'steam-dark'),
+    theme:String(x.theme||'site-default'),
     themeDefaultRevision:2,
     customTheme:mwsThemeColorsV1(x.customTheme),customThemes:mwsThemeLibraryV1(x.customThemes),
     backgroundImage:typeof x.backgroundImage==='string'?x.backgroundImage:'',
@@ -483,14 +502,14 @@ if(data.sidebarPinned===undefined)data.sidebarPinned=true;
 if(data.dashboardUpcomingHidden===undefined)data.dashboardUpcomingHidden=false;
 normalizeMiniGameData();
 if(loadedDataVersion<28)data.sidebarPinned=true;
-if(!data.theme)data.theme='steam-dark';
+if(!data.theme)data.theme='site-default';
 if(data.backgroundImage===undefined)data.backgroundImage='';
 if(data.backgroundDim===undefined)data.backgroundDim=45;
 if(data.uiFrame===undefined)data.uiFrame='classic';
 if(data.neoTransparency===undefined)data.neoTransparency=10;
 const mwsStoredDevicePrefs=mwsLoadDevicePrefs();
 if(mwsStoredDevicePrefs)mwsApplyDevicePrefs(data,mwsStoredDevicePrefs);
-else if(data.theme==='black-white')data.theme='steam-dark';
+else data.theme='site-default';
 mwsSaveDevicePrefs(data);
 data.version=52;
 data.contacts.forEach(c=>{if(c.pendingSetup===undefined)c.pendingSetup=false});
@@ -513,7 +532,7 @@ let wheelScrollTimers={};
 function loadData(){
   const raw=localStorage.getItem('mawangSchedulerBeta');
   if(raw){try{return JSON.parse(raw)}catch(e){}}
-  return {version:52,categories:DEFAULT_CATEGORIES,contacts:[],posts:[],events:[],collaborations:[],memos:[],patchNotes:[],suggestions:[],targetList:[],contactTags:[],contactTagBanners:{},scheduleClipboard:[],favoriteFolders:[],achievementCards:[],gameLibrary:[],postViewMode:'card',postCardColumns:4,textScale:100,resolutionMode:'fhd',selfContactId:'',sidebarPinned:true,dashboardUpcomingHidden:false,timezones:DEFAULT_TZS,theme:'steam-dark',backgroundImage:'',backgroundDim:45,uiFrame:'classic',neoTransparency:10,miniGames:defaultMiniGames()};
+  return {version:52,categories:DEFAULT_CATEGORIES,contacts:[],posts:[],events:[],collaborations:[],memos:[],patchNotes:[],suggestions:[],targetList:[],contactTags:[],contactTagBanners:{},scheduleClipboard:[],favoriteFolders:[],achievementCards:[],gameLibrary:[],postViewMode:'card',postCardColumns:4,textScale:100,resolutionMode:'fhd',selfContactId:'',sidebarPinned:true,dashboardUpcomingHidden:false,timezones:DEFAULT_TZS,theme:'site-default',backgroundImage:'',backgroundDim:45,uiFrame:'classic',neoTransparency:10,miniGames:defaultMiniGames()};
 }
 const AUTOSAVE_KEY='mawangSchedulerAutoBackups';
 
@@ -775,7 +794,7 @@ normalizeMiniGameData();
     participants:Array.isArray(c.participants)?[...new Set(c.participants.filter(Boolean))]:[]
   })).filter(c=>c.date && !c.restDay && String(c.title||'').trim()!=='휴방');
 
-  if(!data.theme)data.theme='steam-dark';
+  if(!data.theme)data.theme='site-default';
   if(data.backgroundImage===undefined)data.backgroundImage='';
   if(data.backgroundDim===undefined)data.backgroundDim=45;
   data.version=52;
@@ -5733,7 +5752,7 @@ function rgbToHslParts(r,g,b){
   return [h,s*100,l*100];
 }
 function updateUpcomingAccent(){
-  const theme=THEME_META.find(t=>t.id===data.theme)||THEME_META.find(t=>t.id==='steam-dark');
+  const theme=data.theme==='site-default'?mwsSiteThemeMetaV1():THEME_META.find(t=>t.id===data.theme)||mwsSiteThemeMetaV1();
   const [r,g,b]=hexToRgbParts(data.theme==='custom'?mwsThemeColorsV1(data.customTheme).accent:theme.accent);
   const [h]=rgbToHslParts(r,g,b);
   const opposite=(h+165)%360;
@@ -5746,7 +5765,7 @@ window.updateUpcomingAccent=updateUpcomingAccent;
 /* 설정 */
 function applyTheme(id,notify=true){if(id!=='custom'&&!THEME_META.some(t=>t.id===id))return;const group=document.querySelector('#mwsThemeEditorV1 [data-theme-compositions]');if(group)group._mwsCompositionBase=null;if(id==='custom'&&!data.customTheme)data.customTheme=mwsReadThemeColorsV1();data.theme=id;mwsApplyThemePaintV1();updateUpcomingAccent();mwsSaveDevicePrefs(data);renderThemeGrid();document.getElementById('themeSelect').value=id;if(notify)toast('테마를 변경했습니다')}
 function renderThemeGrid(){
-  const box=document.getElementById('themeGrid'),c=mwsThemeColorsV1(data.customTheme);box.innerHTML=[{id:'custom',name:'커스텀',bg:c.bg,panel:c.panel,accent:c.accent},...THEME_META].map(t=>`<button type="button" data-theme-id="${t.id}" class="theme-card ${t.id===data.theme?'active':''}" onclick="applyTheme('${t.id}')"><div class="theme-swatches"><span class="theme-swatch" style="background:${t.bg}"></span><span class="theme-swatch" style="background:${t.panel}"></span><span class="theme-swatch" style="background:${t.accent}"></span></div><div>${esc(t.name)}</div></button>`).join('');
+  const box=document.getElementById('themeGrid'),c=mwsThemeColorsV1(data.customTheme);box.innerHTML=[{id:'custom',name:'커스텀',bg:c.bg,panel:c.panel,accent:c.accent},...THEME_META.map(t=>t.id==='site-default'?mwsSiteThemeMetaV1():t)].map(t=>`<button type="button" data-theme-id="${t.id}" class="theme-card ${t.id===data.theme?'active':''}" onclick="applyTheme('${t.id}')"><div class="theme-swatches"><span class="theme-swatch" style="background:${t.bg}"></span><span class="theme-swatch" style="background:${t.panel}"></span><span class="theme-swatch" style="background:${t.accent}"></span></div><div>${esc(t.name)}</div></button>`).join('');
   mwsRenderThemeEditorV1();
 }
 window.applyTheme=applyTheme;
@@ -6621,7 +6640,7 @@ async function cleanupWardogsMediaAfterImport(){
 
 function prepareImportedFullBackupPayload(payload,currentDevicePrefs){
   mwsApplyDevicePrefs(payload,currentDevicePrefs);
-  if(!payload.theme)payload.theme='steam-dark';
+  if(!payload.theme)payload.theme='site-default';
   if(payload.backgroundImage===undefined)payload.backgroundImage='';
   if(payload.backgroundDim===undefined)payload.backgroundDim=45;
   if(!payload.categories)payload.categories=DEFAULT_CATEGORIES;
