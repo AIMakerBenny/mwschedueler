@@ -272,3 +272,18 @@ html[data-mws-motion=reduced] .cv-step,html[data-mws-motion=reduced] .cv-junctio
 /* Decorative glow is clipped at the document edges without clipping card focus. */
 .cv-scroll-glow-v2,.cv-scroll-line-v2{user-select:none}
 #careerTimeline:not(.active) :is(.cv-scroll-glow-v2,.cv-scroll-line-v2){will-change:auto}
+
+/* Verified related material and descriptive platform marks, timeline only. */
+#careerTimeline .cv-reference-media{min-width:0}
+#careerTimeline .cv-reference-mark{display:grid;place-items:center;min-height:66px;padding:8px;border:1px solid color-mix(in srgb,var(--cv-tone,var(--cv-accent)) 40%,var(--border));border-radius:7px;background:linear-gradient(135deg,#242b34,#10151b);color:#e6edf5;font-size:clamp(10px,1vw,15px);font-weight:800;letter-spacing:.025em;line-height:1.35;overflow-wrap:anywhere}
+#careerTimeline .cv-reference-mark[hidden]{display:none!important}
+#careerTimeline [data-reference=youtube] .cv-reference-mark{background:linear-gradient(135deg,#68232a,#23171e);color:#ffdbdb}
+#careerTimeline [data-reference=cafe] .cv-reference-mark{background:linear-gradient(135deg,#214d3b,#152b24);color:#dcf5e4}
+#careerTimeline [data-reference=soop] .cv-reference-mark{background:linear-gradient(135deg,#263b70,#19233c);color:#dce7ff}
+#careerTimeline [data-reference=crew] .cv-reference-mark{background:linear-gradient(135deg,#2b4350,#15232c)}
+#careerTimeline .cv-reference-image{object-fit:contain;background:#131820}
+#careerTimeline [data-reference=goods] .cv-reference-image{background:#f7f7f7}
+#careerTimeline .cv-reference-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#careerTimeline .cv-reference-link{display:inline-flex;align-items:center;min-height:34px;padding:6px 10px;border:1px solid color-mix(in srgb,var(--cv-tone,var(--cv-accent)) 44%,var(--border));border-radius:6px;background:color-mix(in srgb,var(--panel) 94%,var(--cv-tone,var(--cv-accent)));color:var(--cv-ink);font-size:11px;font-weight:650;text-decoration:none;transition:background .15s,border-color .15s}
+#careerTimeline .cv-reference-link:hover,#careerTimeline .cv-reference-link:focus-visible{background:color-mix(in srgb,var(--panel) 83%,var(--cv-tone,var(--cv-accent)));border-color:var(--cv-tone,var(--cv-accent))}
+@media(max-width:760px){#careerTimeline .cv-reference-link{min-height:44px}}
