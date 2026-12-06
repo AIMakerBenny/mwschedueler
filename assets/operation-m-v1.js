@@ -886,6 +886,19 @@ function dealDraft(run){
   }));
   draftLater(run,2100,()=>{draftPhase(run,'complete');root.querySelector('.op-teams')?.classList.add('op-draft-all-complete');draftLater(run,900,()=>finishDraft(true))});
 }
+function creditsView(){
+  const core=[['기획 · 총괄','대월향'],['제작','하루나데브'],['월드 모델링','도비, 이원향'],['프랍 모델링','이원향'],['드래프트 월드','킴카멘'],['사운드','굴이네'],['중계 화면 UI','오슈이'],['디코 운영','강도38'],['영상 편집','HimZacGa']];
+  const testers=['강도38','사비나루','에스프레소','KSSAF','mutal','Fanconi','ByeolBam','요술콩','눈꽃','chrome_mono','오그림','MNarmy','크리이케','Rat','RANI','라웰','타자','deft_punk','GableKim','TaeGeuk_','Yeonu078','하루나데브','손에꽉쥔백원','뱀부범부','김겨울_vrc','준규공듀','Doyagee','무앙','Hakomu'];
+  const support=[['군복 아바타 지원','Lapland'],['뚜따 지원','루딱딱'],['VR 세팅 지원','크리이케'],['제작 지원','숲, 스콘'],['기타 지원','VR챗'],['상금 지원','Fanconi']];
+  const cards=rows=>rows.map(([label,name])=>'<div><span>'+esc(label)+'</span><strong>'+esc(name)+'</strong></div>').join('');
+  return '<section class="op-credits-workspace" aria-label="개발 운영팀"><figure class="op-credits-figure"><img class="op-credits-image" data-src="assets/operation-m-team-credits.webp" alt="오퍼레이션 M 개발 · 운영팀, 테스터 및 지원팀 크레딧" width="1672" height="941" hidden><div class="op-credits-fallback"><header><span>VRCHAT CQB FPS EVENT</span><h2>OPERATION M <em>MAVERICK</em></h2><p>개발 · 운영팀</p></header><div class="op-credits-grid">'+cards(core)+'</div><h3>테스터</h3><div class="op-credits-testers">'+testers.map(n=>'<span>'+esc(n)+'</span>').join('')+'</div><h3>지원팀</h3><div class="op-credits-grid">'+cards(support)+'</div></div></figure><div class="op-credits-thanks"><span>WITH GRATITUDE</span><p>오퍼레이션 M을 위해 힘써 주신 개발 · 운영팀, 테스터 및 지원팀 모든 분들께 진심으로 감사드립니다.</p></div></section>';
+}
+function bindCreditsImage(){
+  const img=root.querySelector('.op-credits-image');if(!img)return;
+  img.addEventListener('load',()=>{if(!img.isConnected)return;img.hidden=false;const fallback=root.querySelector('.op-credits-fallback');if(fallback)fallback.hidden=true},{once:true});
+  img.addEventListener('error',()=>{img.hidden=true},{once:true});
+  img.src=img.dataset.src;
+}
 function render(){
   if(!root.classList.contains('active')||resetDialog){if(resetDialog)pendingRefresh=true;return}
   if(!workspaceReady){
@@ -900,12 +913,13 @@ function render(){
   const scrolls=lastView===view?Object.fromEntries([...root.querySelectorAll('.op-tier-row')].map(r=>[r.dataset.tier,r.querySelector('.op-player-grid')?.scrollTop||0])):{};
   lastView=view;
   if(!guided)sync();const assigned=ROSTER.filter(n=>TIERS.includes(state.tiers[n])).length;
-  const action=tab==='command'||tab==='roster'||guided||choosingMode?'':button('draft',state.teams.length?'다시 자동 드래프트':'자동 드래프트','class="op-primary" '+(!available()||draftRun?'disabled':''))+(draftRun?button('skip-draft','연출 건너뛰기','class="op-skip-draft"'):tab==='result'&&state.teams.length===4?button('copy-results','명단 복사'):'');
+  const action=tab==='command'||tab==='credits'||tab==='roster'||guided||choosingMode?'':button('draft',state.teams.length?'다시 자동 드래프트':'자동 드래프트','class="op-primary" '+(!available()||draftRun?'disabled':''))+(draftRun?button('skip-draft','연출 건너뛰기','class="op-skip-draft"'):tab==='result'&&state.teams.length===4?button('copy-results','명단 복사'):'');
   const scoreSpread=state.teams.length?Math.max(...state.teams.map(t=>teamStats(t,state.tiers).score))-Math.min(...state.teams.map(t=>teamStats(t,state.tiers).score)):null;
-  const status=tab==='command'?'':notice||(saveFailed?'브라우저 저장 불가':missing.length?'연락처 미연결 '+missing.length+'명 · 관리자 설정이 필요합니다.':'');
+  const status=tab==='command'||tab==='credits'?'':notice||(saveFailed?'브라우저 저장 불가':missing.length?'연락처 미연결 '+missing.length+'명 · 관리자 설정이 필요합니다.':'');
   const previousTab=root.querySelector('.op-tabs [aria-pressed="true"]')?.getBoundingClientRect();
   clearHover();stopCommandTransitions();
-  root.innerHTML='<div class="op-shell'+(entering?' op-view-enter':'')+'" data-view="'+tab+'"><div class="op-toolbar"><span class="op-page-label">'+(tacEmblem()+'<strong>오퍼 M</strong>')+'</span><nav class="op-command-tabs" aria-label="오퍼 M">'+button('tab-command','작전 현황','aria-pressed="'+(tab==='command')+'"')+button('tab-draft','기존 드래프트','aria-pressed="'+(tab!=='command')+'"')+'</nav>'+(tab==='command'?'':'<nav class="op-tabs" aria-label="기존 드래프트 도구">'+[['roster','참가자'],['tier','티어표'],['result','가상 드래프트']].map(([id,label])=>button('tab-'+id,label,'aria-pressed="'+(tab===id)+'"')).join('')+'</nav>')+'<div class="op-actions">'+(tab==='tier'&&!guided?'<span class="op-progress">'+assigned+' / 20</span>':tab==='result'&&!draftRun&&scoreSpread!==null?'<span class="op-progress">점수 차이 <b>'+scoreSpread+'</b></span>':'')+action+(canConfigure()&&!guided&&!draftRun&&!rankLock?button('open-config','인물 설정','class="op-settings" aria-label="관리자 인물 설정"'):'')+'</div></div>'+(status?'<div class="op-status" role="status">'+esc(status)+'</div>':'')+(tab==='command'?commandView():tab==='roster'?roster():tab==='tier'?(choosingMode?modeChoice():guided?guidedBoard():tierBoard()):results())+'</div>';
+  root.innerHTML='<div class="op-shell'+(entering?' op-view-enter':'')+'" data-view="'+tab+'"><div class="op-toolbar"><span class="op-page-label">'+(tacEmblem()+'<strong>오퍼 M</strong>')+'</span><nav class="op-command-tabs" aria-label="오퍼 M">'+button('tab-command','작전 현황','aria-pressed="'+(tab==='command')+'"')+button('tab-draft','기존 드래프트','aria-pressed="'+(!['command','credits'].includes(tab))+'"')+button('tab-credits','개발 운영팀','aria-pressed="'+(tab==='credits')+'"')+'</nav>'+(['command','credits'].includes(tab)?'':'<nav class="op-tabs" aria-label="기존 드래프트 도구">'+[['roster','참가자'],['tier','티어표'],['result','가상 드래프트']].map(([id,label])=>button('tab-'+id,label,'aria-pressed="'+(tab===id)+'"')).join('')+'</nav>')+'<div class="op-actions">'+(tab==='tier'&&!guided?'<span class="op-progress">'+assigned+' / 20</span>':tab==='result'&&!draftRun&&scoreSpread!==null?'<span class="op-progress">점수 차이 <b>'+scoreSpread+'</b></span>':'')+action+(tab!=='credits'&&canConfigure()&&!guided&&!draftRun&&!rankLock?button('open-config','인물 설정','class="op-settings" aria-label="관리자 인물 설정"'):'')+'</div></div>'+(status?'<div class="op-status" role="status">'+esc(status)+'</div>':'')+(tab==='command'?commandView():tab==='credits'?creditsView():tab==='roster'?roster():tab==='tier'?(choosingMode?modeChoice():guided?guidedBoard():tierBoard()):results())+'</div>';
+  if(tab==='credits')bindCreditsImage();
   for(const r of root.querySelectorAll('.op-tier-row')){const g=r.querySelector('.op-player-grid');if(g&&scrolls[r.dataset.tier])g.scrollTop=scrolls[r.dataset.tier]}
   updateSelection();
   if(guided&&root.querySelector('.op-single-stage'))refreshGuided();
@@ -1112,8 +1126,8 @@ window.addEventListener('mws-motion-change',()=>{if(interfaceMotionReduced()){cl
 root.addEventListener('click',e=>{
   if(resetDialog&&!resetDialog.open)resetSettle?.();
   if(resetDialog)return;
-  const b=e.target.closest('button');if(handleConfigClick(e,b))return;if(b?.dataset.opAgent){const t=squadFor(b.dataset.opAgent);if(t&&!artBusy)goCommand(t.id,b.dataset.opAgent,b);return}if(b?.dataset.opSquad){if(!artBusy)goCommand(b.dataset.opSquad,'',b);return}if(b?.dataset.opCompleted){showTierMembers(b.dataset.opCompleted);return}if(b?.dataset.opAction==='close-tier-members'||e.target.classList.contains('op-tier-members')){root.querySelector('.op-tier-members')?.remove();root.querySelector('[data-op-completed="'+expandedTier+'"]')?.focus({preventScroll:true});expandedTier='';return}if(draftRun){const action=b?.dataset.opAction;if(action==='skip-draft'){finishDraft(true);return}if(!['tab-command','tab-draft','tab-roster','tab-tier','tab-result'].includes(action))return;finishDraft(false)}if(b?.hasAttribute('data-op-draw')&&root.contains(b)){drawCard(Number(b.dataset.opDraw));return}if(!b||!root.contains(b)){const target=e.target.closest('.op-tier-row');if(target&&selected&&!rankLock)move(selected,target.dataset.tier);else if(e.target.closest('.op-pool')&&selected&&!rankLock)move(selected,'');return;}
-  if(guided&&['shuffle','draw','flip'].includes(deckPhase)&&!['choose-mode','exit-guided','tab-command','tab-draft','tab-roster','tab-tier','tab-result','toggle-pause','skip-guided','reset'].includes(b.dataset.opAction))return;
+  const b=e.target.closest('button');if(handleConfigClick(e,b))return;if(b?.dataset.opAgent){const t=squadFor(b.dataset.opAgent);if(t&&!artBusy)goCommand(t.id,b.dataset.opAgent,b);return}if(b?.dataset.opSquad){if(!artBusy)goCommand(b.dataset.opSquad,'',b);return}if(b?.dataset.opCompleted){showTierMembers(b.dataset.opCompleted);return}if(b?.dataset.opAction==='close-tier-members'||e.target.classList.contains('op-tier-members')){root.querySelector('.op-tier-members')?.remove();root.querySelector('[data-op-completed="'+expandedTier+'"]')?.focus({preventScroll:true});expandedTier='';return}if(draftRun){const action=b?.dataset.opAction;if(action==='skip-draft'){finishDraft(true);return}if(!['tab-command','tab-credits','tab-draft','tab-roster','tab-tier','tab-result'].includes(action))return;finishDraft(false)}if(b?.hasAttribute('data-op-draw')&&root.contains(b)){drawCard(Number(b.dataset.opDraw));return}if(!b||!root.contains(b)){const target=e.target.closest('.op-tier-row');if(target&&selected&&!rankLock)move(selected,target.dataset.tier);else if(e.target.closest('.op-pool')&&selected&&!rankLock)move(selected,'');return;}
+  if(guided&&['shuffle','draw','flip'].includes(deckPhase)&&!['choose-mode','exit-guided','tab-command','tab-credits','tab-draft','tab-roster','tab-tier','tab-result','toggle-pause','skip-guided','reset'].includes(b.dataset.opAction))return;
   const n=b.dataset.opPlayer;
   if(n){if(b.dataset.opResult||tab!=='tier'||!current(n))return;selected=selected===n?'':n;notice='';updateSelection();return}
   if(b.hasAttribute('data-op-tier')){if(selected)move(selected,b.dataset.opTier);return}
@@ -1121,9 +1135,10 @@ root.addEventListener('click',e=>{
   if(guided&&['tab-tier','tab-draft'].includes(b.dataset.opAction))return;
   if(rankLock&&b.dataset.opAction==='skip-guided'){skipGuidedMotion();return}
   if(rankLock&&b.dataset.opAction==='toggle-pause'){paused=!paused;b.textContent=paused?'계속 진행':'일시정지';b.setAttribute('aria-pressed',String(paused));return}
-  if(rankLock&&b.dataset.opAction!=='reset'){if(!['choose-mode','exit-guided','tab-command','tab-draft','tab-roster','tab-tier','tab-result'].includes(b.dataset.opAction))return;clearRankMotion();rankLock=false;deckPhase='pick';}
+  if(rankLock&&b.dataset.opAction!=='reset'){if(!['choose-mode','exit-guided','tab-command','tab-credits','tab-draft','tab-roster','tab-tier','tab-result'].includes(b.dataset.opAction))return;clearRankMotion();rankLock=false;deckPhase='pick';}
   switch(b.dataset.opAction){
     case 'tab-command':if(!artBusy)goCommand();break;
+    case 'tab-credits':if(artBusy||tab==='credits')break;suspendGuided();finishDraft(false);stopShuffle();clearRankMotion();stopCommandTransitions();rankLock=false;guided=false;choosingMode=false;selected='';notice='';tab='credits';render();if(root.closest('.main'))root.closest('.main').scrollTop=0;root.querySelector('[data-op-action=tab-credits]')?.focus({preventScroll:true});break;
     case 'command-back':if(!artBusy)goCommand();break;
     case 'command-team-back':if(!artBusy)goCommand(activeSquad);break;
     case 'tab-draft':if(artBusy)break;if(guided)break;if(guidedResume&&resumeGuided())break;stopShuffle();clearRankMotion();rankLock=false;choosingMode=false;guided=false;tab='roster';selected='';notice='';render();break;
