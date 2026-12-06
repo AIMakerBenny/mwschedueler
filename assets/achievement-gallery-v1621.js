@@ -268,13 +268,13 @@ function beginDetailDrag(event){
   detailDrag={
     pointerId:event.pointerId,
     pointerType,
-    mode:pointerType==='touch'?'pending':'rotate',
+    mode:pointerType==='touch'&&!detailExpanded?'pending':'rotate',
     startX:event.clientX,
     startY:event.clientY,
     rotateX:detailRotation.x,
     rotateY:detailRotation.y
   };
-  if(pointerType==='touch')return;
+  if(pointerType==='touch'&&!detailExpanded)return;
   event.preventDefault();
   activateDetailDrag(stage,event);
 }
