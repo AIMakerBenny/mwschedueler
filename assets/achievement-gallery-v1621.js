@@ -233,6 +233,7 @@ function setDetailExpanded(expanded,{focus=true}={}){
   const toggle=root.querySelector('.achievement-detail-expand'),close=root.querySelector('.achievement-detail-close'),info=root.querySelector('.achievement-detail-info');
   toggle.setAttribute('aria-pressed',String(detailExpanded));
   toggle.querySelector('span').textContent=detailExpanded?'상세로 돌아가기':'크게 보기';
+  root.querySelector('.achievement-detail-hint-touch').textContent=detailExpanded?'카드를 드래그하여 자유롭게 회전하세요.':'카드를 좌우로 밀어 회전하세요. 위아래 스크롤은 그대로 사용할 수 있습니다.';
   close.setAttribute('aria-label',detailExpanded?'확대 보기 닫기':'업적 상세 닫기');
   root.querySelector('.achievement-detail-flip').hidden=!detailExpanded;
   info.hidden=detailExpanded;
