@@ -79,3 +79,36 @@
   }
   root.mwsCalendarAgendaTimeV1=Object.freeze({summarize});
 })(typeof window!=='undefined'?window:globalThis);
+
+/* Dashboard content activity: count recorded schedule entries, never infer airtime. */
+(function(root){
+  'use strict';
+  const normalize=value=>String(value??'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
+  function summarize(events,today,range,library=[],selfId=''){
+    const past=root.mwsDashboardScheduleStatsV1.summarize([],today,range);
+    if(!past)return null;
+    const days=past.days.map(({date})=>({date,count:0,entries:[]}));
+    const byDate=new Map(days.map(d=>[d.date,d])),games=new Map();
+    const environment={PC:0,VR:0,unknown:0};
+    let count=0,unlinked=0,withPeople=0;
+    const registered=Array.isArray(library)?library:[];
+    for(const event of Array.isArray(events)?events:[]){
+      if(!event||event.restDay||String(event.title||'').trim()==='휴방'||String(event.device||'').trim()==='비방')continue;
+      const day=byDate.get(event.date);if(!day)continue;
+      count++;day.count++;
+      const device=event.device==='PC'?'PC':event.device==='VR'?'VR':'unknown';environment[device]++;
+      const game=event.steamGame;
+      const appid=String(game?.appid||game?.appId||'');
+      const match=game&&registered.find(g=>(game.id&&g.id===game.id)||(appid&&appid!=='0'&&String(g.appid||g.appId||'')===appid));
+      const name=String(match?.name||game?.name||'').trim();
+      if(name){const key=normalize(name),row=games.get(key)||{name,count:0};row.count++;games.set(key,row)}else unlinked++;
+      const excluded=new Set([String(selfId||''),String(event.autoSelfParticipantId||'')]);
+      const participants=new Set((Array.isArray(event.participants)?event.participants:[]).map(String).filter(id=>id&&!excluded.has(id)&&event.participantStatuses?.[id]!=='planned'));
+      if(participants.size)withPeople++;
+      day.entries.push({title:String(event.title||'제목 미등록'),device,game:name,people:participants.size,start:String(event.start||'')});
+    }
+    for(const d of days)d.entries.sort((a,b)=>a.start.localeCompare(b.start)||a.title.localeCompare(b.title,'ko'));
+    return {days,count,activeDays:days.filter(d=>d.count).length,games:[...games.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'ko')),unlinked,environment,withPeople};
+  }
+  root.mwsDashboardContentActivityV1=Object.freeze({summarize});
+})(typeof window!=='undefined'?window:globalThis);
