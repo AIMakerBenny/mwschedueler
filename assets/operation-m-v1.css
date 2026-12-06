@@ -1429,3 +1429,22 @@ html[data-mws-motion=reduced] #operationM .op-tactical-scan{transform:none;trans
    overflow, so changing the flight class must not promote the entire stage. */
 #operationM .op-single-stage .op-guided-stage{z-index:4}
 #operationM .op-single-stage .op-guided-stage:has(.op-rank-flight){z-index:4}
+
+/* Operation M development and operations credits */
+#operationM .op-credits-workspace{display:grid;gap:12px;max-width:1720px;width:100%;margin:0 auto;padding:0 0 20px;color:#e9edf1}
+#operationM .op-credits-figure{margin:0;border:1px solid #4e535e;background:#101216;box-shadow:0 10px 28px #0005;overflow:hidden}
+#operationM .op-credits-image{display:block;width:100%;height:auto;object-fit:contain;max-height:none}
+#operationM .op-credits-image[hidden],#operationM .op-credits-fallback[hidden]{display:none!important}
+#operationM .op-credits-fallback{padding:clamp(12px,2.5cqw,38px);background:linear-gradient(145deg,#1d2024,#101216 65%);text-align:center}
+#operationM .op-credits-fallback header{margin-bottom:18px}
+#operationM .op-credits-fallback header span,#operationM .op-credits-thanks>span{color:#b5b9c1;letter-spacing:.22em;font-size:11px}
+#operationM .op-credits-fallback h2{margin:8px 0;font-size:clamp(24px,4cqw,62px);font-weight:900;letter-spacing:.04em;color:#f4f4f4}
+#operationM .op-credits-fallback h2 em{font-size:.5em;color:#e85758;font-style:normal;display:block;letter-spacing:.3em}
+#operationM .op-credits-fallback header p,#operationM .op-credits-fallback h3{color:#f2f2f2;font-weight:750;margin:12px 0}
+#operationM .op-credits-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:1px;background:#41434a;border:1px solid #41434a}
+#operationM .op-credits-grid>div{display:grid;gap:8px;padding:16px 8px;background:#17191c}
+#operationM .op-credits-grid span{font-size:13px;color:#b9bfc8;border-bottom:1px solid #a4383b;padding-bottom:6px}
+#operationM .op-credits-grid strong{font-size:clamp(15px,1.6cqw,23px)}
+#operationM .op-credits-testers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:8px;border:1px solid #41434a;padding:14px;font-size:14px;overflow-wrap:anywhere}
+#operationM .op-credits-thanks{background:linear-gradient(180deg,#20252c,#14191e);border:1px solid #414956;padding:clamp(14px,2cqw,24px);text-align:center;box-shadow:inset 0 2px #ad4147}
+#operationM .op-credits-thanks p{margin:8px 0 0;color:#f0f3f5;font-size:clamp(13px,1.3cqw,19px);line-height:1.7;word-break:keep-all}
