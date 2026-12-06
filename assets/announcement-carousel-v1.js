@@ -4,6 +4,7 @@
   window.__mwsAnnouncementCarouselV1=true;
   const announcements=[
     {src:'assets/announcements/20261206-operation-m-champion.png.png',title:'환승센터 마왕의 오퍼레이션 M 우승을 축하합니다!',width:1055,height:1491},
+    {src:'assets/announcements/20261126-bis.webp?v=2',title:'마 왕 BiS 전체 장비 수집 완료 · 21일차',width:1448,height:1086},
     {src:'assets/announcements/20261121-expedition.webp',title:'성검 원정대 달렌드의 성검 획득 성공',width:1448,height:1086},
   ];
   const storageKey='mws.announcements.hiddenDay.v1';
