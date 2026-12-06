@@ -173,3 +173,23 @@ test('agenda schedule time distinguishes overnight, overlapping, off-stream, unk
   assert.equal(JSON.stringify(items),original);
   assert.equal(model.summarize([]).count,0);
 });
+
+test('content activity counts only registered past public content and explicit metadata',()=>{
+  const model=sandbox.mwsDashboardContentActivityV1;
+  const rows=[
+    {date:'2026-12-01',title:'A',device:'VR',steamGame:{id:'g1',name:'old'},participants:['self','p','q'],participantStatuses:{q:'planned'}},
+    {date:'2026-12-01',title:'B',device:'PC',steamGame:{id:'g1',name:'Game'},participants:['self'],autoSelfParticipantId:'self'},
+    {date:'2026-12-02',title:'C',device:'',participants:['p'],participantStatuses:{p:'planned'}},
+    {date:'2026-12-03',device:'비방',title:'D'},
+    {date:'2026-12-04',restDay:true},
+    {date:'2026-12-06',title:'today'},
+    {date:'2026-12-07',title:'future'}
+  ];
+  const before=JSON.stringify(rows),r=model.summarize(rows,'2026-12-06',7,[{id:'g1',name:'Game'}],'self');
+  assert.equal(r.count,3);assert.equal(r.activeDays,2);assert.equal(r.games.length,1);assert.equal(r.games[0].count,2);assert.equal(r.unlinked,1);assert.equal(r.withPeople,1);
+  assert.equal(r.environment.PC,1);assert.equal(r.environment.VR,1);assert.equal(r.environment.unknown,1);
+  assert.equal(r.days.find(d=>d.date==='2026-12-01').entries.length,2);
+  assert.equal(JSON.stringify(rows),before);
+  assert.equal(model.summarize([],'2026-12-06',7).count,0);
+  assert(!html.includes('id="dashboardStatsMinutesV1"'));assert(html.includes('id="dashboardStatsGameListV1"'));assert(html.includes('mwsDashboardContentActivityV1?.summarize'));
+});
