@@ -8,10 +8,10 @@ import {launchCalendarBrowser} from './calendar-browser-realtime.mjs';
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url));
 const index=read('index.html').toString();
-assert(index.includes('assets/announcement-carousel-v1.js?v=5')&&index.includes('assets/announcement-carousel-v1.css?v=1'));
+assert(index.includes('assets/announcement-carousel-v1.js?v=8')&&index.includes('assets/announcement-carousel-v1.css?v=1'));
 const styles=[...index.matchAll(/<link rel="stylesheet" href="(assets\/[^"?]+)[^"]*">|<style(?:\s[^>]*)?>([\s\S]*?)<\/style>/gi)]
   .map(m=>m[1]?m[0]:m[0]).join('\n');
-const fixture='<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+styles+'</head><body class="mws-gated mws-premium" data-theme="neon"><div id="mwsAccessGate">Login gate</div><div class="app"><main class="main"><button id="background">Background action</button></main></div><script src="assets/announcement-carousel-v1.js?v=5"></script></body></html>';
+const fixture='<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+styles+'</head><body class="mws-gated mws-premium" data-theme="neon"><div id="mwsAccessGate">Login gate</div><div class="app"><main class="main"><button id="background">Background action</button></main></div><script src="assets/announcement-carousel-v1.js?v=8"></script></body></html>';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const server=createServer((req,res)=>{
   const route=new URL(req.url,'http://localhost').pathname;
@@ -19,7 +19,7 @@ const server=createServer((req,res)=>{
   if(!/^\/assets\/[a-zA-Z0-9/_\-.]+$/.test(route)){res.writeHead(404).end();return}
   const asset=path.resolve(root,'.'+route);
   if(!asset.startsWith(path.join(root,'assets')+path.sep)){res.writeHead(404).end();return}
-  try{res.setHeader('Content-Type',route.endsWith('.css')?'text/css':route.endsWith('.js')?'application/javascript':route.endsWith('.webp')?'image/webp':'application/octet-stream');res.end(readFileSync(asset))}catch{res.writeHead(404).end()}
+  try{res.setHeader('Content-Type',route.endsWith('.css')?'text/css':route.endsWith('.js')?'application/javascript':route.endsWith('.webp')?'image/webp':route.endsWith('.png')?'image/png':'application/octet-stream');res.end(readFileSync(asset))}catch{res.writeHead(404).end()}
 });
 const dir=mkdtempSync(path.join(os.tmpdir(),'mws-announcement-'));
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -48,7 +48,7 @@ try{
       const d=document.getElementById('mwsAnnouncementDialog'),v=d.querySelector('.mws-notice-viewport'),footer=d.querySelector('.mws-notice-footer');
       const imgs=[...d.querySelectorAll('img')];await Promise.all(imgs.map(i=>i.decode()));
       const r=d.getBoundingClientRect(),a=v.getBoundingClientRect(),f=footer.getBoundingClientRect();
-      return {open:d.open,modal:d.matches(':modal'),index:d.dataset.noticeIndex,allImages:imgs.length===4&&imgs[0].src.endsWith('/assets/announcements/20261126-bis.webp?v=2')&&imgs[0].naturalWidth===1448&&imgs[0].naturalHeight===1086&&imgs.slice(1).every(i=>i.naturalWidth===1448&&i.naturalHeight===1086)&&imgs.every(i=>getComputedStyle(i).objectFit==='contain'),fit:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight,ratio:a.width/a.height,footer:f.width,footerFits:footer.scrollWidth<=footer.clientWidth+1,viewport:{x:a.x,y:a.y,w:a.width,h:a.height}}
+      return {open:d.open,modal:d.matches(':modal'),index:d.dataset.noticeIndex,allImages:imgs.length===2&&imgs[0].src.endsWith('/assets/announcements/20261206-operation-m-champion.png.png')&&imgs[0].naturalWidth===1055&&imgs[0].naturalHeight===1491&&imgs[1].src.endsWith('/assets/announcements/20261121-expedition.webp')&&imgs[1].naturalWidth===1448&&imgs[1].naturalHeight===1086&&imgs.every(i=>getComputedStyle(i).objectFit==='contain'),fit:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight,ratio:a.width/a.height,footer:f.width,footerFits:footer.scrollWidth<=footer.clientWidth+1,viewport:{x:a.x,y:a.y,w:a.width,h:a.height}}
     })()`);
     assert(initial.open&&initial.modal&&initial.allImages&&initial.fit&&initial.footerFits&&initial.index==='0'&&Math.abs(initial.ratio-4/3)<.01,JSON.stringify(initial));
     const {x,y,w,h}=initial.viewport;
@@ -61,8 +61,7 @@ try{
     await browser.mouseDrag(end,cy);await browser.mouseUp(end,cy);
     const anim=await browser.evaluate(`(()=>{const t=document.querySelector('.mws-notice-track');return {index:document.getElementById('mwsAnnouncementDialog').dataset.noticeIndex,transition:getComputedStyle(t).transitionDuration,transform:t.style.transform}})()`);
     assert.equal(anim.index,'1');assert.equal(anim.transition,'0.32s');await wait(360);
-    await browser.keyPress('ArrowRight');assert.equal(await getIndex(),'2');
-    await browser.keyPress('ArrowRight');assert.equal(await getIndex(),'3');
+    await browser.keyPress('ArrowRight');assert.equal(await getIndex(),'1');
     await wait(360);
     const last=await browser.evaluate(`(()=>{const d=document.getElementById('mwsAnnouncementDialog');const r=d.querySelector('.mws-notice-slide:last-child').getBoundingClientRect(),v=d.querySelector('.mws-notice-viewport').getBoundingClientRect();return {lastFits:Math.abs(r.x-v.x)<1&&Math.abs(r.width-v.width)<1,lastDisabled:d.querySelector('.mws-notice-next').disabled}})()`);
     assert(last.lastFits&&last.lastDisabled,JSON.stringify(last));
