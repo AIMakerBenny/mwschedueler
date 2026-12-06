@@ -977,7 +977,8 @@ function esc(s=''){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt
 function rgba(hex,a=.16){const h=(hex||'#64748b').replace('#','');if(h.length!==6)return `rgba(100,116,139,${a})`;const n=parseInt(h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`}
 function deviceChip(e){return e.device?`<span class="chip device-chip">${esc(e.device)}</span>`:''}
 
-const legacyFeatureTabsV1=new Set(['gameRps','gamePachinko']);
+const legacyToolKindsV1={toolTier:'tier',toolMatrix:'matrix',toolRelations:'relations'};
+const legacyFeatureTabsV1=new Set(['gameRps','gamePachinko',...Object.keys(legacyToolKindsV1)]);
 function setTab(tab){
   if(tab==='friendFinder'&&!document.getElementById('friendFinder')){
     window.mwsEnsureFriendFinderV5?.();
@@ -1024,7 +1025,19 @@ function setTab(tab){
   window.dispatchEvent(new CustomEvent('mws:workspace-tab-v1',{detail:{tab}}));
 }
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
-document.querySelectorAll('[data-legacy-link-v1]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+let legacyToolOpenSequenceV1=0;
+document.querySelectorAll('[data-legacy-link-v1]').forEach(b=>b.onclick=()=>{
+  const token=++legacyToolOpenSequenceV1,tab=b.dataset.tab,kind=legacyToolKindsV1[tab];
+  if(!kind){setTab(tab);return}
+  let tries=0;
+  const open=()=>{
+    if(token!==legacyToolOpenSequenceV1||!document.getElementById('legacy')?.classList.contains('active'))return;
+    if(typeof window.mwsCleanToolsActivate==='function'){void window.mwsCleanToolsActivate(kind);return}
+    if(++tries<100)setTimeout(open,100);
+    else toast('도구 준비 실패','다시 시도해 주세요.');
+  };
+  open();
+});
 function syncSidebarPinUI(){
   document.body.classList.toggle('sidebar-pinned',Boolean(data.sidebarPinned));
   const btn=document.getElementById('sidebarPinBtn');
