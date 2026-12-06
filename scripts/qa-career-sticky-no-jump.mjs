@@ -77,7 +77,7 @@ try{
   await page.locator('.cv-panel').waitFor({state:'visible',timeout:20000});
   await delay(350);
   const start=await page.evaluate(measure);
-  assert(start.active&&start.total===106,'Checked-out public timeline not rendered: '+JSON.stringify({width,start}));
+  assert(start.active&&start.total===107,'Checked-out public timeline not rendered: '+JSON.stringify({width,start}));
   assert.equal(start.sticky,'sticky',JSON.stringify(start));
   assert.equal(start.barPosition,'relative',JSON.stringify(start));
   assert(start.hostHeight>25&&start.barHeight>25&&start.overflow<2,JSON.stringify(start));
@@ -168,7 +168,7 @@ try{
   assert((await page.locator('.cv-result').count())>=2,'Timeline search was broken');
   await q.fill('');
   await delay(250);
-  assert.equal(await page.locator('.cv-entry').count(),106);
+  assert.equal(await page.locator('.cv-entry').count(),107);
   console.log('TIMELINE_STICKY_NO_JUMP_OK',width,height,JSON.stringify({
     root:start.root,barHeight:start.barHeight,barWidth:start.barWidth,
     samples:samples.length,scrollEnd:jumped.scroll,firstHeadingY:start.yearDocY,errors:errors.length
