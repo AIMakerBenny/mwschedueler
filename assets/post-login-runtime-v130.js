@@ -143,8 +143,8 @@ async function start(){
   // Achievement/access extras are explicitly non-blocking after the shell is released.
   void Promise.all([
     load('achievement-media-v1621','/assets/achievement-media-v1621.js?v=1.6.21-phase107-cloud1-quota2&request-budget=5','__mwsAchievementMediaRuntimeV1621'),
-    loadStyle('achievement-gallery-v1621','/assets/achievement-gallery-v1621.css?v=1.6.21-phase116'),
-    load('achievement-gallery-v1621','/assets/achievement-gallery-v1621.js?v=1.6.21-phase115&request-budget=5','__mwsAchievementGalleryRuntimeV1621'),
+    loadStyle('achievement-gallery-v1621','/assets/achievement-gallery-v1621.css?v=1.6.21-phase116&enlarged-card=1'),
+    load('achievement-gallery-v1621','/assets/achievement-gallery-v1621.js?v=1.6.21-phase115&request-budget=5&enlarged-card=1','__mwsAchievementGalleryRuntimeV1621'),
     load('mobile-access-tools-v130','/assets/mobile-access-tools-v130.js?v=1.3.0-mobile-cleanup','__mwsMobileAccessToolsV130')
   ]).then(results=>{
     const previous=Array.isArray(window.__mwsPostLoginOptionalErrorsV130)?window.__mwsPostLoginOptionalErrorsV130:[];
