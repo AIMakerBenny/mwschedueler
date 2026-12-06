@@ -888,7 +888,7 @@ function dealDraft(run){
 }
 function creditsView(){
   const core=[['기획 · 총괄','대월향'],['제작','하루나데브'],['월드 모델링','도비, 이원향'],['프랍 모델링','이원향'],['드래프트 월드','킴카멘'],['사운드','굴이네'],['중계 화면 UI','오슈이'],['디코 운영','강도38'],['영상 편집','HimZacGa']];
-  const testers=['강도38','사비나루','에스프레소','KSSAF','mutal','Fanconi','ByeolBam','요술콩','눈꽃','chrome_mono','오그림','MNarmy','크리이케','Rat','RANI','라웰','타자','deft_punk','GableKim','TaeGeuk_','Yeonu078','하루나데브','손에꽉쥔백원','뱀부범부','김겨울_vrc','준규공듀','Doyagee','무앙','Hakomu'];
+  const testers=['강도38','사비나루','에스프레소','KSSAF','mutal','Fanconi','ByeolBam','요술콩','눈꽃','chrome_mono','오그림','MNarmy','크리이케','Rat','RANI','라웰','타자','deft_punk','GableKim','TaeGeuk_','Yeonu078','하루나데브','손에꼭쥔백원','뱀부범부','김겨울_vrc','준규공듀','Doyagee','무양','Hakomu'];
   const support=[['군복 아바타 지원','Lapland'],['뚜따 지원','루딱딱'],['VR 세팅 지원','크리이케'],['제작 지원','숲, 스콘'],['기타 지원','VR챗'],['상금 지원','Fanconi']];
   const cards=rows=>rows.map(([label,name])=>'<div><span>'+esc(label)+'</span><strong>'+esc(name)+'</strong></div>').join('');
   return '<section class="op-credits-workspace" aria-label="개발 운영팀"><figure class="op-credits-figure"><img class="op-credits-image" data-src="assets/operation-m-team-credits.webp" alt="오퍼레이션 M 개발 · 운영팀, 테스터 및 지원팀 크레딧" width="1672" height="941" hidden><div class="op-credits-fallback"><header><span>VRCHAT CQB FPS EVENT</span><h2>OPERATION M <em>MAVERICK</em></h2><p>개발 · 운영팀</p></header><div class="op-credits-grid">'+cards(core)+'</div><h3>테스터</h3><div class="op-credits-testers">'+testers.map(n=>'<span>'+esc(n)+'</span>').join('')+'</div><h3>지원팀</h3><div class="op-credits-grid">'+cards(support)+'</div></div></figure><div class="op-credits-thanks"><span>WITH GRATITUDE</span><p>오퍼레이션 M을 위해 힘써 주신 개발 · 운영팀, 테스터 및 지원팀 모든 분들께 진심으로 감사드립니다.</p></div></section>';
