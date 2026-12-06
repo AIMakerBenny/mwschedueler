@@ -51,8 +51,6 @@
     function paint(offset=0){track.style.transform=`translate3d(calc(-${index*100}% + ${offset}px),0,0)`}
     function go(to){
       index=Math.max(0,Math.min(slides.length-1,to));
-      const notice=announcements[index];
-      dialog.style.setProperty('--mws-notice-ratio',String(notice.width/notice.height));
       paint();
       prev.disabled=index===0;next.disabled=index===slides.length-1;
       slides.forEach((slide,i)=>slide.setAttribute('aria-hidden',String(i!==index)));
