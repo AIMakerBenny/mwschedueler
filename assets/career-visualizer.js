@@ -168,14 +168,15 @@
     // Curated record-specific media and links. Platform badges are not historical photographs.
     const recordReferences={
   "마왕 유튜브 채널": {
-    "label": "YouTube",
+    "label": "마왕 유튜브 채널 프로필",
     "style": "youtube",
     "links": [
       [
         "공식 유튜브 채널",
         "https://www.youtube.com/channel/UCNpcMizRJ73OJm48LszuytQ"
       ]
-    ]
+    ],
+    "image": "https://vling.net/delta/_next/image?q=75&url=https%3A%2F%2Fyt3.ggpht.com%2FaXJcR-s6KR9MsF7QFBVxml5b3uq_ib966pQ9pff04_WI1n8pB-eLxCyOuJpXjRV6MnElVFQt%3Ds800-c-k-c0x00ffffff-no-rj&w=3840"
   },
   "마왕 팬카페": {
     "label": "NAVER CAFE",
@@ -198,14 +199,15 @@
     ]
   },
   "마왕 첫 공식 굿즈": {
-    "label": "MARPPLE SHOP",
+    "label": "개백수티 · 실제 구매 사진",
     "style": "goods",
     "links": [
       [
         "공식 마플샵",
         "https://all.marpple.shop/kr/mawang0216"
       ]
-    ]
+    ],
+    "image": "https://common.image.cf.marpple.co/files/u_4599678/2024/8/original/8042575359f739a1c71ab0ee546a592fd1d8a0ca1.jpg?f=webp&q=100&w=684"
   },
   "마왕 공식 굿즈 출시": {
     "label": "개백수티 Ver.2 · MD",
@@ -223,19 +225,10 @@
     ]
   },
   "워독스 한국 서버": {
-    "label": "WARDOGS · 게임 이미지",
+    "label": "WARDOGS · 기존 게임 자료",
     "style": "wardogs",
-    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1867240/59d4daf753bd5d982e6675f7eee363bc817c574e/header.jpg?t=1794488577",
-    "links": [
-      [
-        "공식 Steam 게임 페이지",
-        "https://store.steampowered.com/app/1867240/WARDOGS/"
-      ],
-      [
-        "마왕 공식 방송국",
-        "https://www.sooplive.com/station/mawang0216"
-      ]
-    ]
+    "links": [],
+    "image": "assets/wardogs-frames/assault.webp"
   },
   "환승센터": {
     "label": "환승센터 · CREW",
@@ -423,17 +416,13 @@
         image.addEventListener('error',()=>{image.hidden=true;cover.classList.add('cv-media-unavailable')},{once:true});
         cover.append(image,node('span','cv-media-label',media[0]));summary.classList.add('cv-with-media');summary.append(cover);
       }
-      if(!media&&reference){
+      if(!media&&reference?.image){
         const cover=node('span','cv-media cv-reference-media');cover.dataset.reference=reference.style;
-        const badge=node('span','cv-reference-mark',reference.label);
-        if(reference.image){
-          const image=node('img','cv-image cv-reference-image');
-          image.alt=reference.label;image.loading='lazy';image.decoding='async';image.referrerPolicy='no-referrer';
-          image.addEventListener('error',()=>{image.remove();badge.hidden=false;cover.classList.add('cv-reference-fallback')},{once:true});
-          badge.hidden=true;image.src=reference.image;cover.append(image);
-        }
-        cover.append(badge);
-        if(reference.image)cover.append(node('span','cv-media-label',reference.label));
+        const image=node('img','cv-image cv-reference-image');
+        image.alt=reference.label;image.loading='lazy';image.decoding='async';image.referrerPolicy='no-referrer';
+        image.addEventListener('error',()=>{cover.remove();summary.classList.remove('cv-with-media');invalidateLayout()},{once:true});
+        image.src=reference.image;
+        cover.append(image,node('span','cv-media-label',reference.label));
         summary.classList.add('cv-with-media');summary.append(cover);
       }
       const detail=node('div','cv-detail');
