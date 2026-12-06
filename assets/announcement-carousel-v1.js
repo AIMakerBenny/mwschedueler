@@ -4,7 +4,7 @@
   window.__mwsAnnouncementCarouselV1=true;
   const announcements=[
     {src:'assets/announcements/20261206-operation-m-champion.png.png',title:'환승센터 마왕의 오퍼레이션 M 우승을 축하합니다!',width:1055,height:1491},
-    {src:'assets/announcements/20261121-expedition.webp',title:'성검 원정대 달렌드의 성검 획득 성공'},
+    {src:'assets/announcements/20261121-expedition.webp',title:'성검 원정대 달렌드의 성검 획득 성공',width:1448,height:1086},
   ];
   const storageKey='mws.announcements.hiddenDay.v1';
   const dayKST=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -49,7 +49,10 @@
     }
     function paint(offset=0){track.style.transform=`translate3d(calc(-${index*100}% + ${offset}px),0,0)`}
     function go(to){
-      index=Math.max(0,Math.min(slides.length-1,to));paint();
+      index=Math.max(0,Math.min(slides.length-1,to));
+      const notice=announcements[index];
+      dialog.style.setProperty('--mws-notice-ratio',String(notice.width/notice.height));
+      paint();
       prev.disabled=index===0;next.disabled=index===slides.length-1;
       slides.forEach((slide,i)=>slide.setAttribute('aria-hidden',String(i!==index)));
       dots.forEach((dot,i)=>dot.setAttribute('aria-current',String(i===index)));
