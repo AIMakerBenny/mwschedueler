@@ -36,3 +36,37 @@
     margin-top:2px;
   }
 }
+
+/* Content activity dashboard, scoped to the existing statistics card. */
+#dashboardScheduleStatsV1.dashboard-content-activity-v1{padding:14px;min-width:0}
+#dashboardScheduleStatsV1 .activity-kpis-v1{gap:8px;margin:10px 0 12px}
+#dashboardScheduleStatsV1 .activity-kpis-v1>div{border:1px solid color-mix(in srgb,var(--border) 70%,transparent);border-radius:8px;padding:10px 12px;background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 94%,var(--text) 6%),var(--panel));min-width:0}
+#dashboardScheduleStatsV1 .activity-kpis-v1 strong{font-size:clamp(17px,1.4vw,24px);font-variant-numeric:tabular-nums}
+#dashboardScheduleStatsV1 .activity-body-v1{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(240px,1fr);gap:12px}
+#dashboardScheduleStatsV1 .activity-body-v1>section{border:1px solid var(--border);border-radius:9px;padding:12px;min-width:0;background:color-mix(in srgb,var(--panel) 95%,#000)}
+#dashboardScheduleStatsV1 .activity-body-v1 h4{margin:0 0 10px;font-size:13px;color:var(--text);font-weight:700}
+#dashboardScheduleStatsV1 .dashboard-stats-bar-v1{background:linear-gradient(180deg,#83b9d8,#3c6c8a);box-shadow:inset 0 1px #ffffff38;transition:height .23s ease,filter .15s ease}
+#dashboardScheduleStatsV1 .dashboard-stats-column-v1:hover .dashboard-stats-bar-v1,#dashboardScheduleStatsV1 .dashboard-stats-column-v1[aria-pressed=true] .dashboard-stats-bar-v1{filter:brightness(1.35)}
+#dashboardScheduleStatsV1 .dashboard-stats-day-v1{margin-top:8px;font-weight:700;color:var(--text)}
+#dashboardScheduleStatsV1 .activity-entries-v1{display:grid;gap:4px;max-height:132px;overflow:auto;margin-top:6px}
+#dashboardScheduleStatsV1 .activity-entry-v1{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border:1px solid color-mix(in srgb,var(--border) 75%,transparent);border-radius:5px;background:var(--panel)}
+#dashboardScheduleStatsV1 .activity-entry-title-v1{font-size:12px;overflow-wrap:anywhere;min-width:0;color:var(--text)}
+#dashboardScheduleStatsV1 .activity-entry-meta-v1{font-size:10px;text-align:right;color:var(--muted);flex:0 1 auto;overflow-wrap:anywhere}
+#dashboardScheduleStatsV1 .activity-game-list-v1{display:grid;gap:9px;max-height:158px;overflow:auto;padding-right:4px;margin-bottom:14px}
+#dashboardScheduleStatsV1 .activity-game-label-v1{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--text);margin-bottom:4px}
+#dashboardScheduleStatsV1 .activity-game-label-v1 span{overflow-wrap:anywhere}
+#dashboardScheduleStatsV1 .activity-game-label-v1 b{flex-shrink:0;font-variant-numeric:tabular-nums}
+#dashboardScheduleStatsV1 .activity-game-track-v1,#dashboardScheduleStatsV1 .activity-env-track-v1{display:flex;overflow:hidden;background:color-mix(in srgb,var(--border) 48%,var(--panel));height:7px;border-radius:4px}
+#dashboardScheduleStatsV1 .activity-game-bar-v1{display:block;background:linear-gradient(90deg,#487b9c,#87bad6);border-radius:4px}
+#dashboardScheduleStatsV1 .activity-env-track-v1{height:11px}
+#dashboardScheduleStatsV1 [data-env=PC]{--activity-env:#78a9c8}
+#dashboardScheduleStatsV1 [data-env=VR]{--activity-env:#b29bde}
+#dashboardScheduleStatsV1 [data-env=unknown]{--activity-env:#777e87}
+#dashboardScheduleStatsV1 .activity-env-segment-v1,#dashboardScheduleStatsV1 .activity-env-item-v1>i{background:var(--activity-env)}
+#dashboardScheduleStatsV1 .activity-env-labels-v1{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:9px}
+#dashboardScheduleStatsV1 .activity-env-item-v1{display:inline-flex;align-items:center;gap:5px;color:var(--text);font-size:11px}
+#dashboardScheduleStatsV1 .activity-env-item-v1>i{width:8px;height:8px;border-radius:2px}
+#dashboardScheduleStatsV1 .activity-empty-v1{font-size:11px;color:var(--muted);margin:2px 0}
+#dashboardScheduleStatsV1 .dashboard-stats-note-v1{margin-top:9px;line-height:1.5}
+@media(max-width:1000px){#dashboardScheduleStatsV1 .activity-body-v1{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#dashboardScheduleStatsV1.dashboard-content-activity-v1{padding:10px}#dashboardScheduleStatsV1 .activity-kpis-v1{grid-template-columns:repeat(2,minmax(0,1fr))}#dashboardScheduleStatsV1 .activity-body-v1>section{padding:9px}#dashboardScheduleStatsV1 .activity-entry-v1{flex-wrap:wrap}#dashboardScheduleStatsV1 .activity-entry-meta-v1{text-align:left}}
