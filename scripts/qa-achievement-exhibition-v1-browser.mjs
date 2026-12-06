@@ -140,6 +140,12 @@ try{
     assert(geometry.infoOverflow==='auto',JSON.stringify({width,geometry}));
   }
   if(capture)writeFileSync(path.join(output,'hall-'+width+'-detail-front.jpg'),Buffer.from(await browser.captureScreenshot(),'base64'));
+  const zoom=await browser.evaluate(`(()=>{const q=s=>document.querySelector(s),modal=q('#achievementDetailModal'),stage=q('.achievement-detail-stage'),card=q('[data-achievement-card3d]'),front=q('.achievement-detail-front img'),before=stage.getBoundingClientRect(),requests=window.fixtureMediaRequests;q('.achievement-detail-expand').click();const after=stage.getBoundingClientRect(),controls=q('.achievement-detail-controls').getBoundingClientRect(),info=q('.achievement-detail-info');q('.achievement-detail-flip').click();const flipped=Number(card.dataset.rotateY);return {expanded:modal.classList.contains('is-expanded'),sameCard:card===q('[data-achievement-card3d]')&&front===q('.achievement-detail-front img'),sameRequests:requests===window.fixtureMediaRequests,infoHidden:info.hidden,larger:after.height>before.height+1,centered:Math.abs(after.x+after.width/2-innerWidth/2)<2,ratio:after.width/after.height,fit:after.top>=0&&after.bottom<=controls.top+2&&controls.bottom<=innerHeight+1,flipped}})()`);
+  assert(zoom.expanded&&zoom.sameCard&&zoom.sameRequests&&zoom.infoHidden&&zoom.larger&&zoom.centered&&Math.abs(zoom.ratio-2/3)<.02&&zoom.fit&&zoom.flipped===180,JSON.stringify({width,height,zoom}));
+  if(capture)writeFileSync(path.join(output,'hall-'+width+'-expanded.jpg'),Buffer.from(await browser.captureScreenshot(),'base64'));
+  await browser.evaluate("document.querySelector('.achievement-detail-reset').click()");
+  await browser.keyPress('Escape');
+  assert(await browser.evaluate("(()=>{const d=document.getElementById('achievementDetailModal');return !d.hidden&&!d.classList.contains('is-expanded')&&!d.querySelector('.achievement-detail-info').hidden})()"),'Escape should return to detail rather than close it');
   if(width>760){
     const pt=await browser.evaluate(`(()=>{const r=document.querySelector('.achievement-detail-stage').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()`);
     await browser.mouseDown(pt.x,pt.y);await browser.mouseDrag(pt.x+155,pt.y);await browser.mouseUp(pt.x+155,pt.y);
