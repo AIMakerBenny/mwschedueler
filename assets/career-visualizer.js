@@ -166,6 +166,103 @@
     Object.assign(art,{zomboid:['Project Zomboid'],rust:['Rust'],party:['Party Animals'],assetto:['Assetto Corsa'],sf6:['Street Fighter 6'],delta:['Delta Force'],civ6:['문명 VI'],terraria:['Terraria']});
     Object.assign(recordArt,{'러스트 스트리머 서버':'rust','파티 애니멀즈':'party','아세토 코르사 고갯길 대회':'assetto','고세구 스트리트파이터 6':'sf6','델타포스 20 대 20':'delta','문명 6 멀티 대회':'civ6','테라리아 마왕의 놀이터':'terraria'});
     const artFor=r=>r.artKey||recordArt[r.year+' '+r.name]||recordArt[r.name]||(/배그/.test(r.name)?'pubg':/파블로프/.test(r.name)?'pavlov':r.tags?.includes('프로젝트 좀보이드')?'zomboid':null);
+    // Curated record-specific media and links. Platform badges are not historical photographs.
+    const recordReferences={
+  "마왕 유튜브 채널": {
+    "label": "YouTube",
+    "style": "youtube",
+    "links": [
+      [
+        "공식 유튜브 채널",
+        "https://www.youtube.com/channel/UCNpcMizRJ73OJm48LszuytQ"
+      ]
+    ]
+  },
+  "마왕 팬카페": {
+    "label": "NAVER CAFE",
+    "style": "cafe",
+    "links": [
+      [
+        "공식 팬카페",
+        "https://cafe.naver.com/mawangvr"
+      ]
+    ]
+  },
+  "아프리카TV 베스트 BJ": {
+    "label": "SOOP",
+    "style": "soop",
+    "links": [
+      [
+        "마왕 공식 방송국",
+        "https://www.sooplive.com/station/mawang0216"
+      ]
+    ]
+  },
+  "마왕 첫 공식 굿즈": {
+    "label": "MARPPLE SHOP",
+    "style": "goods",
+    "links": [
+      [
+        "공식 마플샵",
+        "https://all.marpple.shop/kr/mawang0216"
+      ]
+    ]
+  },
+  "마왕 공식 굿즈 출시": {
+    "label": "개백수티 Ver.2 · MD",
+    "style": "goods",
+    "image": "https://fantompick.com/web/product/small/202603/8d0428db248c6128dceab26664a02cf9.png",
+    "links": [
+      [
+        "공식 굿즈 출시 소식",
+        "https://parable-asia.com/%EB%A7%88%EC%99%95-official-md-%EC%98%A4%ED%94%88/"
+      ],
+      [
+        "MD 풀세트 상품 정보",
+        "https://fantompick.com/product/%EB%A7%88%EC%99%950216-md-%ED%92%80-%EC%84%B8%ED%8A%B8/271/"
+      ]
+    ]
+  },
+  "워독스 한국 서버": {
+    "label": "WARDOGS · 게임 이미지",
+    "style": "wardogs",
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1867240/59d4daf753bd5d982e6675f7eee363bc817c574e/header.jpg?t=1794488577",
+    "links": [
+      [
+        "공식 Steam 게임 페이지",
+        "https://store.steampowered.com/app/1867240/WARDOGS/"
+      ],
+      [
+        "마왕 공식 방송국",
+        "https://www.sooplive.com/station/mawang0216"
+      ]
+    ]
+  },
+  "환승센터": {
+    "label": "환승센터 · CREW",
+    "style": "crew",
+    "links": [
+      [
+        "크루 멤버 공개 영상",
+        "https://vod.sooplive.com/player/179166833"
+      ],
+      [
+        "크루 소개",
+        "https://www.mo-v.kr/crew/center"
+      ]
+    ]
+  },
+  "오퍼레이션 M": {
+    "label": "VRChat",
+    "style": "vrchat",
+    "links": [
+      [
+        "VRChat 공식 게임 페이지",
+        "https://store.steampowered.com/app/438100/"
+      ]
+    ]
+  }
+};
     const descriptions={
       '그란투리스모 7':'2022년 4월 2일, 레이싱 게임 그란투리스모 7의 와크-무런 대회 4강에 Team 신짱게이밍 소속으로 출전했다. 데이토나 코스에서 개인 1위를 기록했고, 팀은 최종 3위에 올랐다.',
       '신호등':'아이네의 이무진 신호등 커버 뮤직비디오 제작에 총감독으로 참여했다. VRChat을 활용해 뮤직비디오의 연출과 아바타 제작, 카메라, 몸연기를 맡았다.',
@@ -330,12 +427,25 @@
       if(r.context)copy.append(node('span','cv-context',r.context));
       if(r.extra&&!r.results.length&&!/미확인/.test(r.extra)&&r.extra!==r.info)copy.append(node('span','cv-extra',r.extra));
       summary.append(copy);
-      const key=artFor(r),media=art[key];
+      const key=artFor(r),media=art[key],reference=recordReferences[r.name];
       if(media){
         const cover=node('span','cv-media');cover.dataset.art=key;
         const image=node('img','cv-image');image.alt='';image.loading='lazy';image.decoding='async';image.src=media[1]?.startsWith('assets/announcements/')?media[1]:'assets/career-media/'+key+'.webp';
         image.addEventListener('error',()=>{image.hidden=true;cover.classList.add('cv-media-unavailable')},{once:true});
         cover.append(image,node('span','cv-media-label',media[0]));summary.classList.add('cv-with-media');summary.append(cover);
+      }
+      if(!media&&reference){
+        const cover=node('span','cv-media cv-reference-media');cover.dataset.reference=reference.style;
+        const badge=node('span','cv-reference-mark',reference.label);
+        if(reference.image){
+          const image=node('img','cv-image cv-reference-image');
+          image.alt=reference.label;image.loading='lazy';image.decoding='async';image.referrerPolicy='no-referrer';
+          image.addEventListener('error',()=>{image.remove();badge.hidden=false;cover.classList.add('cv-reference-fallback')},{once:true});
+          badge.hidden=true;image.src=reference.image;cover.append(image);
+        }
+        cover.append(badge);
+        if(reference.image)cover.append(node('span','cv-media-label',reference.label));
+        summary.classList.add('cv-with-media');summary.append(cover);
       }
       const detail=node('div','cv-detail');
       const meta=node('span','cv-detail-meta',[r.year==='레거시'?'':r.year+'년 '+r.date,media?media[0]:''].filter(Boolean).join(' · '));
@@ -343,6 +453,14 @@
       detail.append(node('p','',descriptions[r.year+' '+r.name]||descriptions[r.name]||r.info));
       const detailsTags=r.tags.filter(t=>!t.includes('미확인'));
       if(detailsTags.length)detail.append(node('small','',detailsTags.join(' · ')));
+      if(reference?.links?.length){
+        const links=node('div','cv-reference-links');links.setAttribute('aria-label','관련 자료');
+        for(const [label,url] of reference.links){
+          const link=node('a','cv-reference-link',label);link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.referrerPolicy='no-referrer';
+          links.append(link);
+        }
+        detail.append(links);
+      }
       card.append(summary,detail);entry.append(card);entries.set(r.id,entry);
       if(r.year!=='레거시')anim.push(entry);
       summary.addEventListener('click',()=>markSelected(r));
