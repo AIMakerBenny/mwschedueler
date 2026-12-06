@@ -13,7 +13,7 @@ export function runPhase93AchievementTouchAudit(){
     "const TOUCH_HORIZONTAL_RATIO=1.18;",
     "const TOUCH_ROTATE_X_PER_PX=.28;",
     "const TOUCH_ROTATE_Y_PER_PX=1.18;",
-    "pointerType==='touch'?'pending':'rotate'",
+    "pointerType==='touch'&&!detailExpanded?'pending':'rotate'",
     "if(detailDrag.pointerType==='touch'&&detailDrag.mode==='pending')",
     "if(Math.max(ax,ay)<TOUCH_DRAG_THRESHOLD)return",
     "if(ay>ax){",
@@ -32,7 +32,7 @@ export function runPhase93AchievementTouchAudit(){
   }
 
   if(gallery.includes("if(event.pointerType&&event.pointerType!=='mouse')return"))issues.push('legacy touch-blocking guard still prevents mobile card rotation');
-  if(!gallery.includes("if(pointerType==='touch')return;"))issues.push('touch pointerdown should defer capture until direction is known');
+  if(!gallery.includes("if(pointerType==='touch'&&!detailExpanded)return;"))issues.push('touch pointerdown should defer capture until direction is known');
   if(!gallery.includes("activateDetailDrag(stage,event);"))issues.push('direction-locked touch gesture never activates card rotation');
   if(!gallery.includes("let detailTouchFrame=0;"))issues.push('touch rotation is not frame-batched');
   if(!gallery.includes("let detailTouchPending=null;"))issues.push('touch rotation has no pending-frame state');
