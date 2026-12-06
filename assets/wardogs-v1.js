@@ -659,13 +659,19 @@ function onKeydown(event){
 
 function init(){
   const root=document.getElementById('wardogs');
-  if(!root||root.dataset.wardogsTabsBoundV117==='1')return;
-  root.dataset.wardogsTabsBoundV117='1';
-  root.querySelectorAll('[data-wardogs-class]').forEach(btn=>{
-    btn.addEventListener('click',()=>setClass(btn.dataset.wardogsClass));
-    btn.addEventListener('keydown',onKeydown);
-  });
-  setClass(activeClass);
+  if(!root)return;
+  // Bind the class controls once, but refresh whenever hydrated data becomes
+  // available or the workspace opens. The initial shell can precede hydration.
+  if(root.dataset.wardogsTabsBoundV117!=='1'){
+    root.dataset.wardogsTabsBoundV117='1';
+    root.querySelectorAll('[data-wardogs-class]').forEach(btn=>{
+      btn.addEventListener('click',()=>setClass(btn.dataset.wardogsClass));
+      btn.addEventListener('keydown',onKeydown);
+    });
+    setClass(activeClass);
+  }else if(root.classList.contains('active')){
+    setClass(activeClass);
+  }
 }
 
 window.mwsWardogsV117=Object.freeze({
@@ -697,9 +703,13 @@ else init();
 
 window.addEventListener('mws:app-ready',init);
 window.addEventListener('mws:cloud-runtime-v130-ready',init);
+window.addEventListener('mws:workspace-tab-v1',event=>{
+  if(event?.detail?.tab==='wardogs')init();
+});
 window.addEventListener('mws:parts-loaded',event=>{
   const parts=Array.isArray(event?.detail?.parts)?event.detail.parts:[];
   if(parts.includes('wardogs'))void renderGallery();
+  else if(parts.includes('contacts')&&document.getElementById('wardogs')?.classList.contains('active'))void renderGallery();
 });
 window.addEventListener('mawang:datachange',event=>{
   const reason=String(event?.detail?.reason||'');
