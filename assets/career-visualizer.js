@@ -149,6 +149,7 @@
       wowmount:['WoW Forever · 천골마','assets/announcements/20261121-mount.webp'],
       wowwarrior:['WoW Forever · 전사','assets/announcements/20261121-warrior.webp'],
       wowsword:['WoW Forever · 성검 원정대','assets/announcements/20261121-expedition.webp'],
+      operationm:['Operation M · 우승','assets/announcements/20261206-operation-m-champion.png.png'],
       f1:['F1 25',steam(3059520)]
     };
     const recordArt={
