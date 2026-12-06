@@ -16,6 +16,7 @@ let detailRotation={x:0,y:0};
 let detailDrag=null;
 let detailTouchFrame=0;
 let detailTouchPending=null;
+let detailExpanded=false,detailScrollBeforeExpand=0;
 let managerModal=null;
 let managerLastFocus=null;
 let managerSelectedId='';
@@ -215,6 +216,36 @@ function resetDetailRotation(){
   detailModal?.querySelector('[data-achievement-stage]')?.classList.remove('dragging','touch-dragging');
   applyDetailRotation();
 }
+function setDetailExpanded(expanded,{focus=true}={}){
+  const root=detailModal;if(!root)return;
+  const stage=root.querySelector('[data-achievement-stage]');
+  if(detailDrag){
+    const pointerId=detailDrag.pointerId;
+    if(detailDrag.pointerType==='touch')flushDetailTouchRotation();
+    detailDrag=null;
+    try{if(stage?.hasPointerCapture(pointerId))stage.releasePointerCapture(pointerId)}catch(_){}
+    stage?.classList.remove('dragging','touch-dragging');
+    root.classList.remove('is-touch-rotating');
+  }
+  if(expanded&&!detailExpanded)detailScrollBeforeExpand=root.scrollTop;
+  detailExpanded=Boolean(expanded);
+  root.classList.toggle('is-expanded',detailExpanded);
+  const toggle=root.querySelector('.achievement-detail-expand'),close=root.querySelector('.achievement-detail-close'),info=root.querySelector('.achievement-detail-info');
+  toggle.setAttribute('aria-pressed',String(detailExpanded));
+  toggle.querySelector('span').textContent=detailExpanded?'상세로 돌아가기':'크게 보기';
+  close.setAttribute('aria-label',detailExpanded?'확대 보기 닫기':'업적 상세 닫기');
+  root.querySelector('.achievement-detail-flip').hidden=!detailExpanded;
+  info.hidden=detailExpanded;
+  root.scrollTop=detailExpanded?0:detailScrollBeforeExpand;
+  if(!detailExpanded)detailScrollBeforeExpand=0;
+  if(focus&&!root.hidden)toggle.focus({preventScroll:true});
+}
+function flipDetailCard(){
+  cancelDetailTouchFrame();
+  const y=detailRotation.y;
+  detailRotation={x:0,y:Math.round(y/180)*180+180};
+  applyDetailRotation();
+}
 const TOUCH_DRAG_THRESHOLD=8;
 const TOUCH_HORIZONTAL_RATIO=1.18;
 const TOUCH_ROTATE_X_PER_PX=.28;
@@ -317,7 +348,11 @@ function ensureDetailModal(){
           </div>
           <div class="achievement-detail-controls">
             <span class="achievement-detail-hint"><span class="achievement-detail-hint-mouse">마우스로 드래그해 카드를 회전하세요.</span><span class="achievement-detail-hint-touch">카드를 좌우로 밀어 회전하세요. 위아래 스크롤은 그대로 사용할 수 있습니다.</span></span>
-            <button type="button" class="achievement-detail-reset">정면 보기</button>
+            <div class="achievement-detail-actions">
+              <button type="button" class="achievement-detail-reset">정면 보기</button>
+              <button type="button" class="achievement-detail-flip" hidden>뒤집기</button>
+              <button type="button" class="achievement-detail-expand" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg><span>크게 보기</span></button>
+            </div>
           </div>
         </div>
         <aside class="achievement-detail-info" role="region" aria-label="업적 상세 정보" tabindex="0">
@@ -340,7 +375,9 @@ function ensureDetailModal(){
         </aside>
       </div>
     </div>`;
-  root.querySelector('.achievement-detail-close')?.addEventListener('click',closeDetail);
+  root.querySelector('.achievement-detail-close')?.addEventListener('click',()=>detailExpanded?setDetailExpanded(false):closeDetail());
+  root.querySelector('.achievement-detail-expand')?.addEventListener('click',()=>setDetailExpanded(!detailExpanded));
+  root.querySelector('.achievement-detail-flip')?.addEventListener('click',flipDetailCard);
   root.querySelector('.achievement-detail-reset')?.addEventListener('click',resetDetailRotation);
   const stage=root.querySelector('[data-achievement-stage]');
   stage?.addEventListener('pointerdown',beginDetailDrag);
@@ -359,7 +396,7 @@ function ensureDetailModal(){
   root.addEventListener('dragstart',event=>{
     if(event.target.closest?.('[data-achievement-card3d]'))event.preventDefault();
   });
-  root.addEventListener('click',event=>{if(event.target===root)closeDetail()});
+  root.addEventListener('click',event=>{if(event.target===root){if(detailExpanded)setDetailExpanded(false);else closeDetail()}});
   document.body.appendChild(root);
   detailModal=root;
   return root;
@@ -460,6 +497,7 @@ function openDetail(id){
   const contentField=root.querySelector('[data-achievement-detail="content"]');
   // Preserve the original field but do not display the same name twice.
   contentField.parentElement.hidden=contentField.textContent===title.textContent;
+  setDetailExpanded(false,{focus:false});
   root.hidden=false;
   document.body.classList.add('mws-achievement-modal-open');
   resetDetailRotation();
@@ -471,6 +509,7 @@ function closeDetail(){
   if(!detailModal||detailModal.hidden)return;
   detailToken++;
   detailModal.hidden=true;
+  setDetailExpanded(false,{focus:false});
   document.body.classList.remove('mws-achievement-modal-open');
   cancelDetailTouchFrame();
   detailModal.classList.remove('is-touch-rotating');
@@ -1228,7 +1267,7 @@ window.addEventListener('mws:achievement-media-ready',()=>{
 document.addEventListener('keydown',event=>{
   if(event.key!=='Escape')return;
   if(managerModal&&!managerModal.hidden){event.preventDefault();closeManager();return}
-  if(detailModal&&!detailModal.hidden){event.preventDefault();closeDetail()}
+  if(detailModal&&!detailModal.hidden){event.preventDefault();if(detailExpanded)setDetailExpanded(false);else closeDetail()}
 });
 window.addEventListener('beforeunload',()=>{
   galleryObserver?.disconnect();
