@@ -926,3 +926,33 @@ body.mws-achievement-manager-open{overflow:hidden!important}
   .achievement-detail-hint-mouse{display:none}
   .achievement-detail-hint-touch{display:inline}
 }
+
+/* Full-size card mode: one existing 3D card, no duplicate image load. */
+#achievementDetailModal .achievement-detail-actions{display:flex;flex:0 0 auto;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#achievementDetailModal :is(.achievement-detail-expand,.achievement-detail-flip){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:7px 11px;border:1px solid var(--border);border-radius:9px;background:var(--panel);color:var(--text);font:inherit;font-weight:750;white-space:nowrap;cursor:var(--mws-cursor-pointer,pointer)}
+#achievementDetailModal .achievement-detail-expand{background:color-mix(in srgb,var(--panel) 72%,var(--accent));border-color:color-mix(in srgb,var(--border) 60%,var(--accent));}
+#achievementDetailModal .achievement-detail-expand svg{width:15px;height:15px;flex:0 0 15px}
+#achievementDetailModal :is(.achievement-detail-expand,.achievement-detail-flip):hover{border-color:var(--accent);filter:brightness(1.15)}
+#achievementDetailModal :is(.achievement-detail-expand,.achievement-detail-flip):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#achievementDetailModal .achievement-detail-flip[hidden],#achievementDetailModal .achievement-detail-info[hidden]{display:none!important}
+#achievementDetailModal.is-expanded{padding:0;align-items:center;overflow:hidden;background:#07090ef2}
+#achievementDetailModal.is-expanded .achievement-detail-dialog{width:100%;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;background:radial-gradient(ellipse at 50% 45%,#25313f 0%,#12171e 43%,#080b10 80%);box-shadow:none;overflow:hidden;animation:none!important}
+#achievementDetailModal.is-expanded .achievement-detail-close{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));margin:0;width:44px;height:44px;z-index:15}
+#achievementDetailModal.is-expanded .achievement-detail-layout{grid-template-columns:minmax(0,1fr);height:100%;padding:12px 12px max(12px,env(safe-area-inset-bottom));gap:0}
+#achievementDetailModal.is-expanded .achievement-detail-visual{grid-template-rows:minmax(0,1fr) auto;gap:8px;height:100%}
+#achievementDetailModal.is-expanded .achievement-detail-stage{width:min(88vw,920px,calc((100dvh - 92px) * 2 / 3));height:auto;max-width:100%;max-height:none;aspect-ratio:2/3;touch-action:none;perspective:1800px}
+#achievementDetailModal.is-expanded .achievement-detail-controls{width:min(100%,680px);justify-content:center;gap:12px;flex-wrap:wrap;align-items:center}
+#achievementDetailModal.is-expanded .achievement-detail-hint{color:#c7ced9}
+#achievementDetailModal.is-expanded .achievement-detail-actions{justify-content:center}
+#achievementDetailModal.is-expanded .achievement-detail-expand svg{transform:rotate(180deg)}
+@media(max-width:760px){
+  #achievementDetailModal .achievement-detail-controls{flex-wrap:wrap;justify-content:center}
+  #achievementDetailModal .achievement-detail-hint{flex:1 1 100%;text-align:center}
+  #achievementDetailModal .achievement-detail-actions{justify-content:center}
+  #achievementDetailModal :is(.achievement-detail-expand,.achievement-detail-flip){min-height:46px}
+  #achievementDetailModal.is-expanded .achievement-detail-stage{width:min(90vw,calc((100dvh - 140px) * 2 / 3));}
+}
+@media(max-height:420px){
+  #achievementDetailModal.is-expanded .achievement-detail-stage{width:min(88vw,calc((100dvh - 112px) * 2 / 3))}
+  #achievementDetailModal.is-expanded .achievement-detail-hint{display:none}
+}
