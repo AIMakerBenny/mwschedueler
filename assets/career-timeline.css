@@ -287,3 +287,7 @@ html[data-mws-motion=reduced] .cv-step,html[data-mws-motion=reduced] .cv-junctio
 #careerTimeline .cv-reference-link{display:inline-flex;align-items:center;min-height:34px;padding:6px 10px;border:1px solid color-mix(in srgb,var(--cv-tone,var(--cv-accent)) 44%,var(--border));border-radius:6px;background:color-mix(in srgb,var(--panel) 94%,var(--cv-tone,var(--cv-accent)));color:var(--cv-ink);font-size:11px;font-weight:650;text-decoration:none;transition:background .15s,border-color .15s}
 #careerTimeline .cv-reference-link:hover,#careerTimeline .cv-reference-link:focus-visible{background:color-mix(in srgb,var(--panel) 83%,var(--cv-tone,var(--cv-accent)));border-color:var(--cv-tone,var(--cv-accent))}
 @media(max-width:760px){#careerTimeline .cv-reference-link{min-height:44px}}
+
+/* Fit original thumbnail artwork completely, without cutting logos or portrait posters. */
+#careerTimeline .cv-image{object-fit:contain;object-position:center;background:#101218}
+#careerTimeline .cv-card:hover .cv-image{transform:none}
