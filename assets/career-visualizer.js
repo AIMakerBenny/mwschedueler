@@ -168,7 +168,7 @@
     // Curated record-specific media and links. Platform badges are not historical photographs.
     const recordReferences={
   "마왕 유튜브 채널": {
-    "label": "마왕 유튜브 채널 프로필",
+    "label": "마왕 유튜브 · 대표 영상",
     "style": "youtube",
     "links": [
       [
@@ -176,7 +176,7 @@
         "https://www.youtube.com/channel/UCNpcMizRJ73OJm48LszuytQ"
       ]
     ],
-    "image": "https://vling.net/delta/_next/image?q=75&url=https%3A%2F%2Fyt3.ggpht.com%2FaXJcR-s6KR9MsF7QFBVxml5b3uq_ib966pQ9pff04_WI1n8pB-eLxCyOuJpXjRV6MnElVFQt%3Ds800-c-k-c0x00ffffff-no-rj&w=3840"
+    "image": "https://i.ytimg.com/vi/oP565EZ4Mwo/hqdefault.jpg"
   },
   "마왕 팬카페": {
     "label": "NAVER CAFE",
@@ -217,30 +217,23 @@
       [
         "공식 굿즈 출시 소식",
         "https://parable-asia.com/%EB%A7%88%EC%99%95-official-md-%EC%98%A4%ED%94%88/"
-      ],
-      [
-        "MD 풀세트 상품 정보",
-        "https://fantompick.com/product/%EB%A7%88%EC%99%950216-md-%ED%92%80-%EC%84%B8%ED%8A%B8/271/"
       ]
     ]
   },
   "워독스 한국 서버": {
-    "label": "WARDOGS · 기존 게임 자료",
+    "label": "WARDOGS",
     "style": "wardogs",
-    "links": [],
-    "image": "assets/wardogs-frames/assault.webp"
+    "image": "https://bulkhead.sfo3.cdn.digitaloceanspaces.com/3a28ff2c11f9c422b686ef498d003e50.png",
+    "links": []
   },
   "환승센터": {
-    "label": "환승센터 · CREW",
+    "label": "환승센터 · SOOP 단체 배너",
     "style": "crew",
+    "image": "data:image/webp;base64,UklGRgoMAABXRUJQVlA4IP4LAABwNgCdASq0AFUAPwFuq0+rJqOiLjh8+WAgCWwzmp4VLiQEz7qCCh3g/QvOz679a5wuuv6fy0Phe5p64Nv95lP209X703f6Tfut6p/yNryNhtfplzYxlT8iFMZwd7fxzCzrwUp/ZfnlrlON3Ni6gabgXi0atVEe4B7WPj7HqhiMfkLHmmZbNxQC5D0fSLvVTZVShipuNx/Xe+55KC61c7A32HDaA5t4F/fEUGy3wMVdSdUPMDNVMGEuFO1OVYRDqauNVveJz370cQdZvLGF0uPM0aJUJJtplb3tEQxYUKkzVMhifuYsRdcMeOkeMTbICwoaG2RPLHhQWg6VsKPTYHki18EJ/SzgUfsaZmht7veaaE9cniyejptz3nae3dg2ZoLRwB83Kf3Ier/M6Lt0DFqzBDekhDKZ8nYscPpJy0Dokf0bRRNL+iL3dBl8rkyawi63U4SlzsCmvzXzFhtByZY+0jribMvAIef2/CST173OdE+Wez27RfDMeCIKMYSGUkg3Sv7GKSlsCZYAqW6K83zCQsMmm0r7qUuQOlebbyIJLxvAOi9WDcklM62IvolvQP24em2gC+xekVYQQKAA/ucT2HhtZQOzPAB57xlQjrVM4+XJtfP+6p+561BaXabFNT7lq6D//CS+cb5Po9KZdBz2GGzzIZXu91etuplMdVLPG28XTt/zv91bCNo7iyxRIK2PuP3Z0pt0mkpQrG6P7pKFD1bpc15E16s0TYqICiX37GsDBRry07GsXWv1u2QTZ7YH3Y4TPOG88Zs85HPUmzRqhcDhSIYjKt+ImP3KI56ks5gw1g0W4RZkBvwJu1IlRsMMqnHazvOSSFRVFP6vjS6s/odpcw3hisep0aoDZCQrrcUKVy0XsfmxP4TqdWR9VNyXtzwh8STo4ZUyQ3uOnVoqYs0dyMFhYFMkldz8x4OHLr4yTSrSuyXKkQ5pNbpMpiLwGnlw2JsjpS3l1RX7jE50EKAznV8zcT63YWzA6jGNwYqN5XM2Udf6PUQS9zBwCmiciX9eRKis5pH6KdLRRiuCBnkYI4X/pdxxeEbd7FkuNZyr1bQwEw7kE8F/SN3rHILoeHivpjK3o59zRvFN8XzsDuhC+iwwXo6akLpDepWxPgrr6LmfxFN2JR3RxJKiv9a/Mkr6b+mn4u5LnYJmkxprr9V6mFaqEKnfNW1QQ84K4YzDUqmwJsw/7R8K0X2sc+cYoAPRY87enUMJZ7GGl7ZLvStvCG5H87YgT4geV9pBfCF56ocl500az2wE9MiWSpgdU696qOKzFlDx9Xv7u1oIH1G7egM/xsFQ7mzSjQsozn7ArzNYOzTQm8d7GbAaU5vik6JBuvnlRTyONsp8fr/8NfXa9EipnNss2bhSa4oRbqC2u+lZ4cWHKAMRlMXhrPMWuw0v3ihFbySH467I5x3vKKsDkP5dtECIv7WzI0cqnB0GWrCuyzXjwnD/MG6S7TwsB4fggBdBjHt/3gTKbaThtYJ8cc8Oxzd9jQ/S86+rI7YDEEc1xN7eJCXRU8iSK51ICa1AWfiim0BuGIKQ2GniMVKGfPSfLMMBrP4mdYXSvFMEbwgwdOaZ9Qu/dqE+MTRt+vaZAN14HG5YRnlbvcPOagJwsjw8OpC5DyMEfBIhJ+4+miz51KTZQlU4aiQctlj/lUr2vcorZmA6mXCfGUoFObLKlRH39UdqoIVRsiviDttiQz+MlyRfWyn5O7VrJ6I1l2fqop0s7y5Az4hVWaRSyVVmIVpV4LJzFEKesTbmlW+DMePBbw0VWl8RIEZ8rQz0iSd+mNnuSKwPrO80FdHKkI+eIt6ZvotItai70+tGI8S3SANgVTuA0tEJoZ+Qur1KleMNSoLN5L1nOMjGqUEUvxLtD0DHCZdPKD2pO+j0vZrr5/tffzqg4c1S1ZZaZ0QmvV8uy0vJ8COReCArF5Ct4adHPXOWiwYgenJ519nXqMVadCNWJQy+VTGnPcmMzGG4k+OgHX19nyKy+eVYGaSswRiuIDtn16XY6EqOGECBDcYqTSclvwkIXtblaI5cwQmiktbWmPpJ3o045BvIoqrxLyq7V9F0vrKG5ilZ250Cj5fDT1gR8ysDy/Jfm5ihpXBxmwoIhg25jriCfeIbsy408gi7u4IkHsnm4ciCN53xagQrr1P3mH8OslZanQteyMR8Tlxb9xaLvdIJxkICaIYwnjVflp/0ycK0qVxwAr30G8nwYlJk+eoxDlNnNFuxcR3fiZmh4bE/ZJ06MqN1x5cUtcsUgAsRXt9WdVqVHqTHx/UW0A73TvGTp1IQ4WPabA+AiXOjq3LiqoDfP1VTmpR7Am6yAab0+u+zXZTKYG+foVVa4I0/GWHTL47QM7DOcKhN6uHiAoin+FWr/DSN0VftV9Nr2SxdZprMM+eMj/A5fNHzRMNeHz3L9zrSCePsWGKGz9GNogFBQZV2sOJRhdi8POwAFbZTO3wy6CA7aVGAHYelgV2oI/qYxg4WrQmria29N5UZ+/DCNbor3pQS7eeZj7Nc2qlNFbaJC7qWKw1TlLf7BS0KXMzSgvd9P8kJ21GdMJ01kbmgdUAUZVo3MteWm+oytIv75KgNHTeBHse2wOYdDc8M5IlWzaQYx5puDP/a+QVAJuunoegofTV/RZmoD6UONJ8KcVz/f/dMyw4Vrd2fBY4JDnveh+GPQR4CXd4JcIA0ZEAdLaGebJSseH1nSfeyjWGFHGoQMtOEBz+vUQk1QhEXBaY+hKmN17EtYoayD6yVZXhiM4v9mnYUeicZu61JDmqLgXWMY4OxGgjy7sF0mWf+Z+kOUccF/0yxa+KZGmiX8yegBPICmHQ3i5AmoVbvcO281jnCoGRUptOlVjdvddUD+7V/s/fSZYUiz5AXc90uWlWBcsM9Lhzr6o7EU17IRu1gqu4wD+24j2Ag+pLvj42h1jfeDA+jc6x46K1Keu2g8mPCXPTeGpF+zPY9aJU7a6XTFPPmA6OhGKciYgS7N+A5l+qskgNGB6iJgkr56WOOIbuyHfz1Gp6KQvDw01lfkrYAD7JihgLuiYW1jztlRfZajBpC7rjhg00myJCx3wsskwGtoRDKIjtp6IiGHCL9JeCK+QmGpb2Pe5mg4B9Q0fSLLfsKYRGLCZ8pSo9UsHvGggjjCVL0lbuffoEC+WXbFLeft4QnpWXS7kAiOtHmIAGMwH4abcXQc8E1jZaE7YM6bL3zjdCLcPi9oMPgCbplfwL2EvQsERvQvarh+EKVv8vVC7dA27HpVk4LDe2IVdFitavQ8eOWTxWy0dRpCCiV1WfYA75SIIuWSU0uXi4KmKvGMnCkOXNDC73hTW412t2k6k7ZZDh9insUzk6pTQaTSYOPiFJu8B8+EioVdBnPUC0UtoFdLvOYBYqWvcfIXJVF+WwNRDFvehou5K6CIh7rTT/Z4zyQSjm3Nc7Mz1jOYyD658DUgiiA0tqYUUIL9i49PBlUlKQR3FV4+qi27BWPzQy1yt0xE6m0zGEgkbsoAM8pbJXfho0RlCfv27pCM5Ox7quLSCcusaUVT/gLJjd9tIq02EqP1X0AN+NI3jSvcHJ30n+sCRXQxhRbMwlvpdy8ESDb+7hmkbEEEyGp1tmbrNXP0L2PQvyGOSVGR5B0khukdlAJWEZ/AC/eZh676Yiu0RborwRwNxBQRhKxIS20nZVJoRXLiyDt/Tk/G39C3XVV65R1WfV5XawsSdNvpr21BqJIWA7X3B0GTOFZsM59X6wzOdmUYMU2XFSuw6IIkBtWYGlPqVSy3mGxW9jVlZ7egBhZvHLbf3hAqVFQ3bVyItMrCSebQsrKOUwH8NsZPDc8S/3OS8LKCRNhbZjxk67yBiYIU48u/LHppuINe9L1s94JK2h8CGVrLyiVlmXOP8j6SmeKQgBXTLdpqPWGdpY0TfxVkE2ogBcDTDMn0RiMhBQU7tsG1M19U4irAE8QCOGgVODgdKvkvAXCEHRPpiqW2ew2IQTnzDhhGk9p6d87MF0VRTehjc39Mk4+Gw5P4tsGjvsVVmAIpAhNMAp9I31f/eAa8RJc08XcPlkGsFWfNoJ2VMjyPceNDdtmHyNvYPS1IVcWg3VEAAAA",
     "links": [
       [
-        "크루 멤버 공개 영상",
-        "https://vod.sooplive.com/player/179166833"
-      ],
-      [
-        "크루 소개",
-        "https://www.mo-v.kr/crew/center"
+        "SOOP 환승센터",
+        "https://www.sooplive.com/search?szLocation=station&szSearchType=total&szKeyword=%ED%99%98%EC%8A%B9%EC%84%BC%ED%84%B0&szStype=di&szActype=input_field"
       ]
     ]
   }
