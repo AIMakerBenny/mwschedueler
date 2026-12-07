@@ -179,8 +179,9 @@
     "image": "https://i.ytimg.com/vi/oP565EZ4Mwo/hqdefault.jpg"
   },
   "마왕 팬카페": {
-    "label": "NAVER CAFE",
+    "label": "마왕 성 · 공식 팬카페 배너",
     "style": "cafe",
+    "image": "assets/career-media/mawang-fancafe-banner.webp",
     "links": [
       [
         "공식 팬카페",
