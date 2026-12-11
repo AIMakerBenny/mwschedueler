@@ -22,7 +22,7 @@ test('default list preserves existing notices and injection escapes markup',asyn
  const initial=await readAnnouncements(env);
  assert.deepEqual(initial.items,DEFAULT_ANNOUNCEMENTS);
  const html=injectAnnouncements('<body class="app"><script src="assets/announcement-carousel-v1.js?v=11"></script>',{version:'test',items:[{title:"' <script> &"}]});
- assert(html.includes('v=12'));
+ assert(html.includes('v=13'));
  const encoded=html.match(/data-site-announcements='([^']+)'/)[1];
  assert.equal(JSON.parse(decodeURIComponent(encoded)).items[0].title,"' <script> &");
  assert(!encoded.includes('<'));
@@ -53,4 +53,12 @@ test('reject forged URL, invalid image, and duplicate IDs; accept uploaded image
  const media=await handleAnnouncements(new Request(origin+state.items[0].src),env,async()=>null);
  assert.equal(media.status,200);assert.equal(media.headers.get('content-type'),'image/png');
  assert.deepEqual(new Uint8Array(await media.arrayBuffer()),bytes);
+});
+
+test('visibility and ordering persist together and omitted enabled retains stored state',async()=>{
+ const {env}=fixture();const items=DEFAULT_ANNOUNCEMENTS.slice().reverse().map((item,i)=>({...item,enabled:i!==0}));
+ const saved=await handleAnnouncements(request('initial',items),env,admin);assert.equal(saved.status,200);
+ const state=await saved.json();assert.deepEqual(state.items.map(x=>x.id),items.map(x=>x.id));assert.equal(state.items[0].enabled,false);
+ const next=await handleAnnouncements(request(state.version,state.items.map(({id,title})=>({id,title}))),env,admin);
+ assert.equal(next.status,200);assert.equal((await next.json()).items[0].enabled,false);
 });

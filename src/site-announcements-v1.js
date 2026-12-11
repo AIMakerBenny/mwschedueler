@@ -21,7 +21,7 @@ export async function readAnnouncements(env){
 }
 export function injectAnnouncements(html,state){
  const value=encodeURIComponent(JSON.stringify(state)).replaceAll("'",'%27');
- return html.replace(/<body\b/i,()=>"<body data-site-announcements='"+value+"'").replace('announcement-carousel-v1.js?v=11','announcement-carousel-v1.js?v=12');
+ return html.replace(/<body\b/i,()=>"<body data-site-announcements='"+value+"'").replace('announcement-carousel-v1.js?v=11','announcement-carousel-v1.js?v=13').replace('announcement-carousel-v1.css?v=3','announcement-carousel-v1.css?v=4').replace('request-budget-meter-v1.js?v=3','request-budget-meter-v1.js?v=4');
 }
 function validImage(type,b){
  if(type==='image/png')return b.length>=24&&[137,80,78,71,13,10,26,10].every((n,i)=>b[i]===n);
@@ -65,8 +65,8 @@ export async function handleAnnouncements(request,env,currentAdmin){
    const bytes=new Uint8Array(await file.arrayBuffer());if(!validImage(file.type,bytes))return response({error:'Invalid image format'},400);
    const key=crypto.randomUUID();
    uploads.push({key,bytes,type:file.type});
-   items.push({id:item.id,title:item.title.trim(),src:'/media/site-announcement/'+key,width:item.width,height:item.height});
-  }else if(old){items.push({...old,title:item.title.trim()})}
+   items.push({id:item.id,title:item.title.trim(),src:'/media/site-announcement/'+key,width:item.width,height:item.height,enabled:item.enabled!==false});
+  }else if(old){items.push({...old,title:item.title.trim(),enabled:typeof item.enabled==='boolean'?item.enabled:old.enabled!==false})}
   else return response({error:'새 공지에는 이미지가 필요합니다.'},400);
  }
  const next={version:crypto.randomUUID(),items};
