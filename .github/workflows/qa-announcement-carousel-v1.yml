@@ -1,5 +1,11 @@
 name: Entry announcement carousel browser QA
 on:
+  push:
+    branches: [cloudflare-production]
+    paths:
+      - 'assets/announcement-carousel-v1.*'
+      - 'src/site-announcements-v1.js'
+      - 'scripts/qa-*announcement*.mjs'
   pull_request:
     branches: [cloudflare-production]
     paths:

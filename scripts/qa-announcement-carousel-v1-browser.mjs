@@ -14,9 +14,10 @@ const styles=[...index.matchAll(/<link rel="stylesheet" href="(assets\/[^"?]+)[^
   .map(m=>m[1]?m[0]:m[0]).join('\n');
 const fixture='<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+styles+'</head><body class="mws-gated mws-premium" data-theme="neon"><div id="mwsAccessGate">Login gate</div><div class="app"><main class="main"><button id="background">Background action</button></main></div><script src="assets/announcement-carousel-v1.js?v=11"></script></body></html>';
 let persisted={version:'initial',items:DEFAULT_ANNOUNCEMENTS.map(x=>({...x}))};
+const archiveMarkup=index.slice(index.indexOf('<section id="announcementArchive"'),index.indexOf('<section id="settings"'));
 const settingsMarkup=index.slice(index.indexOf('<section id="settings"'),index.indexOf('</main>',index.indexOf('<section id="settings"'))).trim().replace('id="settings" class="section"','id="settings" class="section active"').replace('<div class="grid cols-2">','<div class="card mws-device-card"><h3>화면 모드</h3></div><div class="grid cols-2">');
 function managerFixture(mode){
- return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+styles+'</head><body data-mws-mode="'+mode+'" data-site-announcements="'+encodeURIComponent(JSON.stringify(persisted)).replaceAll("'",'%27')+'"><div class="app"><main class="main">'+settingsMarkup+'</main></div><script src="assets/announcement-carousel-v1.js?v=13"></script></body></html>';
+ return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+styles+'</head><body data-mws-mode="'+mode+'" data-site-announcements="'+encodeURIComponent(JSON.stringify(persisted)).replaceAll("'",'%27')+'"><div class="app"><nav class="nav"><button data-tab="announcementArchive" onclick="document.querySelectorAll(\'.section\').forEach(s=>s.classList.toggle(\'active\',s.id===\'announcementArchive\'));window.dispatchEvent(new CustomEvent(\'mws:workspace-tab-v1\',{detail:{tab:\'announcementArchive\'}}))">공지 아카이브</button></nav><main class="main">'+archiveMarkup+settingsMarkup+'</main></div><script src="assets/announcement-carousel-v1.js?v=14"></script></body></html>';
 }
 const root=fileURLToPath(new URL('../',import.meta.url));
 const server=createServer(async(req,res)=>{
@@ -138,5 +139,16 @@ try{
   const published=await browser.evaluate("[...document.querySelectorAll('#mwsAnnouncementDialog .mws-notice-slide img')].map(i=>i.getAttribute('src'))");
   assert.deepEqual(published,persisted.items.filter(x=>x.enabled!==false).map(x=>x.src));
   console.log('MWS_NOTICE_MANAGER_ORDER_VISIBILITY_LAYOUT_OK',JSON.stringify(layout));
+  // Public archive retains hidden notices, while editing is limited to Admin.
+  await browser.evaluate("document.querySelector('.mws-notice-all')?.click();document.querySelector('.nav [data-tab=announcementArchive]').click()");
+  assert.equal(await browser.evaluate("document.querySelector('#announcementArchive').classList.contains('active')"),true);
+  assert.equal(await browser.evaluate("document.querySelectorAll('.mws-archive-card').length"),persisted.items.length);
+  assert.equal(await browser.evaluate("document.querySelector('[data-archive-manage]').hidden"),true);
+  await browser.navigate(origin+'/admin-fixture',1366,768);
+  await browser.evaluate("document.querySelector('.mws-notice-all')?.click();document.querySelector('.nav [data-tab=announcementArchive]').click()");
+  assert.equal(await browser.evaluate("document.querySelector('[data-archive-manage]').hidden"),false);
+  await browser.evaluate("document.querySelector('.mws-archive-card-actions button').click()");
+  assert.equal(await browser.evaluate("!!document.querySelector('#announcementArchive #mwsAnnouncementManager[open] .mws-archive-selected')"),true);
+  console.log('MWS_NOTICE_ARCHIVE_EDIT_OK');
 
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));rmSync(dir,{recursive:true,force:true})}

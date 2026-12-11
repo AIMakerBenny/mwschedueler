@@ -405,7 +405,7 @@
         const items=[...(state.items||[]),...(state.archive||[])];
         const matches=items.filter(item=>{
           const title=typeof item?.title==='string'?norm(item.title):'';
-          return title.includes(target)&&!Object.values(raidNoticeNames).some(other=>other!==target&&title.includes(other))&&typeof item.src==='string'&&/^\/media\/site-announcement\/[a-f0-9-]{36}$/.test(item.src);
+          return (item.raidKey?item.raidKey===key:title.includes(target)&&!Object.values(raidNoticeNames).some(other=>other!==target&&title.includes(other)))&&typeof item.src==='string'&&/^\/media\/site-announcement\/[a-f0-9-]{36}$/.test(item.src);
         });
         return matches.length===1?matches[0].src:'';
       }catch{return ''}

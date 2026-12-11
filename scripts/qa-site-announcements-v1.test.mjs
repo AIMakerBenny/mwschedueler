@@ -20,7 +20,7 @@ function request(version,items,{originHeader=origin,file}={}){
 test('default list preserves existing notices and injection escapes markup',async()=>{
  const {env}=fixture();
  const initial=await readAnnouncements(env);
- assert.deepEqual(initial.items,DEFAULT_ANNOUNCEMENTS);
+ assert.deepEqual(initial.items.map(({raidKey,...item})=>item),DEFAULT_ANNOUNCEMENTS);
  const html=injectAnnouncements('<body class="app"><script src="assets/announcement-carousel-v1.js?v=11"></script>',{version:'test',items:[{title:"' <script> &"}]});
  assert(html.includes('v=14'));
  const encoded=html.match(/data-site-announcements='([^']+)'/)[1];
@@ -74,4 +74,14 @@ test('historical archive survives omission, editing and republication without a 
  assert.equal(saved.status,200);const next=await saved.json();
  assert.equal(next.items[0].title,'천골마 수정');assert.equal(next.items[0].src,mount.src);
  assert.equal(next.archive.length,4);assert.equal(next.archive.some(x=>x.id===mount.id),false);
+});
+
+test('raid media linkage survives title edits and archiving',async()=>{
+ const {env}=fixture();const bytes=Uint8Array.from([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82,0,0,0,1,0,0,0,1]);
+ const item={id:'raid',title:'오닉시아 토벌 성공',width:1,height:1};
+ const first=await handleAnnouncements(request('initial',[item],{file:{id:'raid',blob:new Blob([bytes],{type:'image/png'})}}),env,admin);
+ assert.equal(first.status,200);const saved=await first.json();
+ const changed=await handleAnnouncements(request(saved.version,[{id:'raid',title:'레이드 기념',archived:true}]),env,admin);
+ assert.equal(changed.status,200);const next=await changed.json();const raid=next.archive.find(x=>x.id==='raid');
+ assert.equal(raid.raidKey,'wowonyxia');assert.equal(raid.src,saved.items[0].src);assert.equal(raid.enabled,false);
 });

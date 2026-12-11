@@ -14,9 +14,15 @@ export const HISTORICAL_ANNOUNCEMENTS=[
  {id:'warrior',src:'assets/announcements/20261121-warrior.webp',title:'같이와포하자 길드 최초 만렙 분노 전사 마 왕',date:'2026-11-21'}
 ];
 const assetPath=src=>String(src||'').split('?')[0];
+function raidKeyFor(item){
+ if(['wowonyxia','wowdeep'].includes(item.raidKey))return item.raidKey;
+ const title=String(item.title||'').normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+ const onyxia=title.includes('오닉시아'),deep=title.includes('지하심굴');
+ return onyxia===deep?'':onyxia?'wowonyxia':'wowdeep';
+}
 function withArchive(state){
- const items=state.items.map(item=>({...item,date:item.date??HISTORICAL_ANNOUNCEMENTS.find(x=>x.id===item.id||assetPath(x.src)===assetPath(item.src))?.date??''}));
- const archive=(Array.isArray(state.archive)?state.archive:[]).filter(x=>!items.some(y=>y.id===x.id)).map(x=>({...x,enabled:false,archived:true}));
+ const items=state.items.map(item=>({...item,raidKey:raidKeyFor(item),date:item.date??HISTORICAL_ANNOUNCEMENTS.find(x=>x.id===item.id||assetPath(x.src)===assetPath(item.src))?.date??''}));
+ const archive=(Array.isArray(state.archive)?state.archive:[]).filter(x=>!items.some(y=>y.id===x.id)).map(x=>({...x,raidKey:raidKeyFor(x),enabled:false,archived:true}));
  for(const item of HISTORICAL_ANNOUNCEMENTS){
   if(![...items,...archive].some(x=>x.id===item.id||assetPath(x.src)===assetPath(item.src)))archive.push({...item,enabled:false,archived:true});
  }
@@ -79,6 +85,7 @@ export async function handleAnnouncements(request,env,currentAdmin){
   const archived=typeof item.archived==='boolean'?item.archived:old?.archived===true;
   const enabled=!archived&&(typeof item.enabled==='boolean'?item.enabled:old?.enabled!==false);
   const destination=archived?archive:items;
+  const raidKey=raidKeyFor({title:item.title,raidKey:old?.raidKey});
   if(file!==null){
    if(typeof file==='string'||!TYPES.includes(file.type)||file.size<1||file.size>LIMIT)return response({error:'PNG, JPG, WEBP 이미지 8MB 이하만 가능합니다.'},400);
    total+=file.size;if(total>TOTAL)return response({error:'한 번에 최대 32MB까지 업로드 가능합니다.'},413);
@@ -86,8 +93,8 @@ export async function handleAnnouncements(request,env,currentAdmin){
    const bytes=new Uint8Array(await file.arrayBuffer());if(!validImage(file.type,bytes))return response({error:'Invalid image format'},400);
    const key=crypto.randomUUID();
    uploads.push({key,bytes,type:file.type});
-   destination.push({id:item.id,title:item.title.trim(),src:'/media/site-announcement/'+key,width:item.width,height:item.height,date,enabled,archived});
-  }else if(old){destination.push({...old,title:item.title.trim(),date,enabled,archived})}
+   destination.push({id:item.id,title:item.title.trim(),src:'/media/site-announcement/'+key,width:item.width,height:item.height,date,enabled,archived,raidKey});
+  }else if(old){destination.push({...old,title:item.title.trim(),date,enabled,archived,raidKey})}
   else return response({error:'새 공지에는 이미지가 필요합니다.'},400);
  }
  // An omitted published notice is archived, never discarded. No R2 object is deleted.

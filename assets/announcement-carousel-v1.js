@@ -140,7 +140,7 @@
   organizeSettings();
 
   const archiveSection=document.getElementById('announcementArchive');
-  const archiveItems=()=>[...(siteState?.items||[]),...(siteState?.archive||[])];
+  const archiveItems=()=>[...(siteState?.items||announcements),...(siteState?.archive||[])];
   const normText=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/\s+/g,'');
   function showArchiveImage(item){
     const dialog=document.createElement('dialog');dialog.className='mws-notice-preview-v2 mws-archive-preview';
@@ -155,7 +155,7 @@
     const pageTitle=document.getElementById('pageTitle');if(pageTitle)pageTitle.textContent='공지 아카이브';
     const search=archiveSection.querySelector('[data-archive-search]'),filter=archiveSection.querySelector('[data-archive-filter]'),grid=archiveSection.querySelector('[data-archive-grid]');
     const admin=document.body.dataset.mwsMode==='admin';
-    archiveSection.querySelector('[data-archive-manage]').hidden=!admin;
+    archiveSection.querySelector('[data-archive-manage]').hidden=!admin||!siteState;
     const all=archiveItems();
     const matches=all.filter(x=>normText(x.title+' '+(x.date||'')).includes(normText(search.value))&&(filter.value==='all'||(filter.value==='active'?x.enabled!==false&&!x.archived:x.enabled===false||x.archived)));
     matches.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
@@ -173,7 +173,7 @@
       const bottom=document.createElement('div');bottom.className='mws-archive-card-actions';
       const state=document.createElement('span');state.className='mws-archive-status';state.textContent=item.enabled!==false&&!item.archived?'팝업 표시':'보관 중';
       bottom.append(state);
-      if(admin){const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='수정';edit.onclick=()=>openArchiveEditor(item.id);bottom.append(edit)}
+      if(admin&&siteState){const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='수정';edit.onclick=()=>openArchiveEditor(item.id);bottom.append(edit)}
       body.append(date,title,bottom);card.append(imageButton,body);grid.append(card);
     }
     archiveSection.querySelector('[data-archive-more]').hidden=matches.length<=archivePage*24;
@@ -184,6 +184,7 @@
     const panel=document.getElementById('mwsAnnouncementManager');if(!panel)return;
     archiveSection.querySelector('[data-archive-editor]').append(panel);panel.open=true;
     const row=id?[...panel.querySelectorAll('[data-notice-id]')].find(x=>x.dataset.noticeId===id):null;
+    panel.querySelectorAll('[data-notice-id]').forEach(x=>x.classList.toggle('mws-archive-selected',x===row));
     (row||panel).scrollIntoView({block:'start',behavior:'instant'});row?.querySelector('input')?.focus({preventScroll:true});
   }
   if(archiveSection){

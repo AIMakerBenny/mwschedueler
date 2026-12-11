@@ -101,38 +101,38 @@ html:has(#mwsAnnouncementDialog[open]){overflow:hidden}
 #settings .neo-transparency-preview-panel i{display:block;flex:1;height:100%;background:var(--input);border-radius:4px}
 #settings .neo-transparency-settings-card.frame-option-disabled .neo-transparency-preview{display:none!important}
 #settings .mws-device-card .mws-device-options button{min-height:56px;padding:8px}
-#settings #mwsAnnouncementManager{padding:12px 14px!important;overflow:visible}
-#settings #mwsAnnouncementManager>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font-size:14px;font-weight:700;min-height:30px}
-#settings #mwsAnnouncementManager>summary::-webkit-details-marker{display:none}
-#settings #mwsAnnouncementManager>summary::before{content:'›';font-size:20px;line-height:1;transition:transform .15s ease}
-#settings #mwsAnnouncementManager[open]>summary::before{transform:rotate(90deg)}
-#settings #mwsAnnouncementManager>summary>span:first-child{flex:1;min-width:0}
-#settings #mwsAnnouncementManager summary small{font-size:11px;color:var(--muted);font-weight:400;margin-left:8px}
-#settings #mwsAnnouncementManager:not([open])>.mws-notice-manager-body{display:none!important}
-#settings .mws-notice-manager-body{display:grid;gap:10px;margin-top:12px}
-#settings #mwsAnnouncementManager [data-list]{display:grid;gap:8px}
-#settings .mws-notice-editor-row{display:grid;grid-template-columns:50px 132px minmax(0,1fr);align-items:center;gap:12px;padding:10px;border:1px solid var(--border);background:var(--input);border-radius:8px;min-width:0}
-#settings .mws-notice-reorder-handle{cursor:grab;color:var(--muted);font-weight:700;white-space:nowrap;user-select:none}
-#settings .mws-notice-reorder-handle:active{cursor:grabbing}
-#settings .mws-notice-editor-row.is-dragging{opacity:.45}
-#settings .mws-notice-editor-row.is-drop-target{outline:2px solid var(--accent);outline-offset:-2px}
-#settings .mws-notice-editor-row[data-enabled=false] .mws-notice-editor-thumb{opacity:.4}
-#settings .mws-notice-editor-thumb{width:132px;height:94px;object-fit:contain;border-radius:6px;background:var(--panel)}
-#settings .mws-notice-editor-fields{display:grid;gap:8px;min-width:0}
-#settings .mws-notice-editor-fields input:not([type=file]){width:100%;min-width:0}
-#settings .mws-notice-editor-fields input[hidden]{display:none!important}
-#settings .mws-notice-editor-fields .row,#settings .mws-notice-manager-actions{flex-wrap:wrap;gap:6px}
-#settings .mws-notice-editor-fields button{min-width:0;padding:6px 9px}
+:is(#settings,#announcementArchive) #mwsAnnouncementManager{padding:12px 14px!important;overflow:visible}
+:is(#settings,#announcementArchive) #mwsAnnouncementManager>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font-size:14px;font-weight:700;min-height:30px}
+:is(#settings,#announcementArchive) #mwsAnnouncementManager>summary::-webkit-details-marker{display:none}
+:is(#settings,#announcementArchive) #mwsAnnouncementManager>summary::before{content:'›';font-size:20px;line-height:1;transition:transform .15s ease}
+:is(#settings,#announcementArchive) #mwsAnnouncementManager[open]>summary::before{transform:rotate(90deg)}
+:is(#settings,#announcementArchive) #mwsAnnouncementManager>summary>span:first-child{flex:1;min-width:0}
+:is(#settings,#announcementArchive) #mwsAnnouncementManager summary small{font-size:11px;color:var(--muted);font-weight:400;margin-left:8px}
+:is(#settings,#announcementArchive) #mwsAnnouncementManager:not([open])>.mws-notice-manager-body{display:none!important}
+:is(#settings,#announcementArchive) .mws-notice-manager-body{display:grid;gap:10px;margin-top:12px}
+:is(#settings,#announcementArchive) #mwsAnnouncementManager [data-list]{display:grid;gap:8px}
+:is(#settings,#announcementArchive) .mws-notice-editor-row{display:grid;grid-template-columns:50px 132px minmax(0,1fr);align-items:center;gap:12px;padding:10px;border:1px solid var(--border);background:var(--input);border-radius:8px;min-width:0}
+:is(#settings,#announcementArchive) .mws-notice-reorder-handle{cursor:grab;color:var(--muted);font-weight:700;white-space:nowrap;user-select:none}
+:is(#settings,#announcementArchive) .mws-notice-reorder-handle:active{cursor:grabbing}
+:is(#settings,#announcementArchive) .mws-notice-editor-row.is-dragging{opacity:.45}
+:is(#settings,#announcementArchive) .mws-notice-editor-row.is-drop-target{outline:2px solid var(--accent);outline-offset:-2px}
+:is(#settings,#announcementArchive) .mws-notice-editor-row[data-enabled=false] .mws-notice-editor-thumb{opacity:.4}
+:is(#settings,#announcementArchive) .mws-notice-editor-thumb{width:132px;height:94px;object-fit:contain;border-radius:6px;background:var(--panel)}
+:is(#settings,#announcementArchive) .mws-notice-editor-fields{display:grid;gap:8px;min-width:0}
+:is(#settings,#announcementArchive) .mws-notice-editor-fields input:not([type=file]){width:100%;min-width:0}
+:is(#settings,#announcementArchive) .mws-notice-editor-fields input[hidden]{display:none!important}
+:is(#settings,#announcementArchive) .mws-notice-editor-fields .row,:is(#settings,#announcementArchive) .mws-notice-manager-actions{flex-wrap:wrap;gap:6px}
+:is(#settings,#announcementArchive) .mws-notice-editor-fields button{min-width:0;padding:6px 9px}
 .mws-notice-preview-v2{max-width:min(90vw,1000px);max-height:90dvh;padding:12px;border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:10px}
 .mws-notice-preview-v2::backdrop{background:rgba(0,0,0,.75)}
 .mws-notice-preview-v2 img{display:block;max-width:100%;max-height:76dvh;object-fit:contain;margin:0 auto 10px}
 .mws-notice-preview-v2 button{display:block;margin:0 auto}
-@media(max-width:900px){#settings .mws-settings-columns-v2{grid-template-columns:minmax(0,1fr)}#settings .mws-notice-editor-row{grid-template-columns:36px 92px minmax(0,1fr);gap:8px}#settings .mws-notice-editor-thumb{width:92px;height:78px}}
+@media(max-width:900px){#settings .mws-settings-columns-v2{grid-template-columns:minmax(0,1fr)}:is(#settings,#announcementArchive) .mws-notice-editor-row{grid-template-columns:36px 92px minmax(0,1fr);gap:8px}:is(#settings,#announcementArchive) .mws-notice-editor-thumb{width:92px;height:78px}}
 body[data-device-mode=mobile] #settings .mws-settings-columns-v2{grid-template-columns:minmax(0,1fr)}
-@media(max-width:520px){#settings .mws-notice-editor-row{grid-template-columns:34px minmax(0,1fr)}#settings .mws-notice-editor-thumb{width:100%;height:100px}#settings .mws-notice-editor-fields{grid-column:1/-1}#settings #mwsAnnouncementManager summary small{display:none}}
+@media(max-width:520px){:is(#settings,#announcementArchive) .mws-notice-editor-row{grid-template-columns:34px minmax(0,1fr)}:is(#settings,#announcementArchive) .mws-notice-editor-thumb{width:100%;height:100px}:is(#settings,#announcementArchive) .mws-notice-editor-fields{grid-column:1/-1}:is(#settings,#announcementArchive) #mwsAnnouncementManager summary small{display:none}}
 
 /* Notice archive: same theme tokens, image-first grid, no requests until opened. */
-#mwsAnnouncementDialog .mws-notice-footer-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+#mwsAnnouncementDialog .mws-notice-footer-actions{justify-self:end;display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
 #mwsAnnouncementDialog .mws-notice-all{font-size:12px!important;white-space:nowrap;padding:7px 10px!important;border-radius:8px!important;background:#273342!important;color:#e2eaf5!important;border:1px solid #526276!important}
 #mwsAnnouncementDialog .mws-notice-all:hover{background:#3a526b!important}
 #mwsAnnouncementDialog .mws-notice-pagination{flex-wrap:wrap;justify-content:center;max-width:100%}
@@ -158,3 +158,8 @@ body[data-device-mode=mobile] #settings .mws-settings-columns-v2{grid-template-c
 #announcementArchive #mwsAnnouncementManager{margin-bottom:18px}
 .mws-archive-preview h3{margin:0 0 8px;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){#announcementArchive .mws-archive-card{transition:none;transform:none!important}}
+
+#mwsAnnouncementDialog .mws-notice-footer{grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr)}
+@media(max-width:650px),(max-height:480px){#mwsAnnouncementDialog .mws-notice-footer{grid-template-columns:minmax(0,1fr) auto}#mwsAnnouncementDialog .mws-notice-footer-actions{grid-row:2;grid-column:2}#mwsAnnouncementDialog .mws-notice-pagination{grid-row:1;grid-column:1/-1;justify-self:center}}
+
+#announcementArchive .mws-archive-selected{outline:2px solid var(--accent);outline-offset:-2px;scroll-margin:16px}
