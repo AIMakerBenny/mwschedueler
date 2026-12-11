@@ -25,7 +25,7 @@
     dialog.id='mwsAnnouncementDialog';
     dialog.setAttribute('aria-labelledby','mwsNoticeHeadingV1');
     dialog.innerHTML=`
-      <h2 id="mwsNoticeHeadingV1" class="mws-notice-sr">마왕 스케줄러 공지사항</h2>
+      <h2 id="mwsNoticeHeadingV1" class="mws-notice-sr" tabindex="-1" autofocus>마왕 스케줄러 공지사항</h2>
       <div class="mws-notice-stage">
         <div class="mws-notice-viewport" aria-label="공지 이미지, 좌우로 드래그하여 이동" tabindex="0">
           <div class="mws-notice-track"></div>
@@ -37,7 +37,7 @@
       <div class="mws-notice-footer">
         <button type="button" class="mws-notice-today">오늘 하루 보지 않기</button>
         <div class="mws-notice-pagination" role="group" aria-label="공지 선택"></div>
-        <div class="mws-notice-footer-actions"><button type="button" class="mws-notice-all">전체 공지 보기</button><button type="button" class="mws-notice-close" data-notice-close autofocus>닫기</button></div>
+        <div class="mws-notice-footer-actions"><button type="button" class="mws-notice-all">${svg('M4 5h16v14H4zM4 9h16M8 13h8')}<span>전체 공지 보기</span></button><button type="button" class="mws-notice-close" data-notice-close>닫기</button></div>
       </div>
       <span class="mws-notice-sr" role="status" aria-live="polite"></span>`;
     const $=selector=>dialog.querySelector(selector);
@@ -143,11 +143,25 @@
   const archiveItems=()=>[...(siteState?.items||announcements),...(siteState?.archive||[])];
   const normText=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/\s+/g,'');
   function showArchiveImage(item){
+    if(!item.src)return;
+    const previousFocus=document.activeElement;
     const dialog=document.createElement('dialog');dialog.className='mws-notice-preview-v2 mws-archive-preview';
-    const img=document.createElement('img');img.src=item.src;img.alt=item.title;
-    const title=document.createElement('h3');title.textContent=item.title;
-    const close=document.createElement('button');close.type='button';close.className='secondary';close.textContent='닫기';close.onclick=()=>dialog.close();
-    dialog.append(title,img,close);dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
+    dialog.setAttribute('aria-label',item.title||'공지 이미지');
+    const header=document.createElement('header');header.className='mws-archive-preview-header';
+    const title=document.createElement('h3');title.textContent=item.title;title.tabIndex=-1;title.setAttribute('autofocus','');
+    const close=document.createElement('button');close.type='button';close.className='mws-archive-preview-close';close.setAttribute('aria-label','닫기');close.innerHTML=svg('M6 6l12 12M18 6 6 18');close.onclick=()=>dialog.close();
+    header.append(title,close);
+    const img=document.createElement('img');img.src=item.src;img.alt=item.title;img.draggable=false;
+    dialog.append(header,img);
+    // Native dialog backdrop events target the dialog itself. Coordinates distinguish
+    // its exterior from padding and prevent closing when a drag starts on the image.
+    let outsideStart=null;
+    const outside=e=>{const r=dialog.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
+    dialog.addEventListener('pointerdown',e=>{outsideStart=e.isPrimary&&e.button===0&&e.target===dialog&&outside(e)?e.pointerId:null});
+    dialog.addEventListener('pointerup',e=>{const dismiss=outsideStart===e.pointerId&&e.target===dialog&&outside(e);outsideStart=null;if(dismiss)dialog.close()});
+    dialog.addEventListener('pointercancel',()=>{outsideStart=null});
+    dialog.addEventListener('close',()=>{dialog.remove();if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true})},{once:true});
+    document.body.append(dialog);dialog.showModal();title.focus({preventScroll:true});
   }
   let archivePage=1;
   function renderArchive(){
@@ -233,13 +247,7 @@
       if(from<0||to<0||to>=draft.length||from===to)return;
       const [item]=draft.splice(from,1);draft.splice(to,0,item);markDirty();render();
     }
-    function preview(item){
-      if(!item.src)return;
-      const dialog=document.createElement('dialog');dialog.className='mws-notice-preview-v2';
-      const img=document.createElement('img');img.src=item.src;img.alt=item.title;
-      const b=document.createElement('button');b.className='secondary';b.type='button';b.textContent='닫기';b.onclick=()=>dialog.close();
-      dialog.append(img,b);dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
-    }
+    function preview(item){showArchiveImage(item)}
     function render(){
       list.replaceChildren();
       $('[data-count]').textContent=draft.filter(x=>x.enabled!==false).length+'개 표시 · 총 '+draft.length+'개';

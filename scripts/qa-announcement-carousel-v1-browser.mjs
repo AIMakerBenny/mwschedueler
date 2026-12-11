@@ -10,6 +10,7 @@ import {launchCalendarBrowser} from './calendar-browser-realtime.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url));
 const index=read('index.html').toString();
 assert(index.includes('assets/announcement-carousel-v1.js?v=11')&&index.includes('assets/announcement-carousel-v1.css?v=3'));
+assert.match(index,/<button data-tab="settings"[\s\S]*?<\/button>\s*<button data-tab="announcementArchive" title="공지">/);
 const styles=[...index.matchAll(/<link rel="stylesheet" href="(assets\/[^"?]+)[^"]*">|<style(?:\s[^>]*)?>([\s\S]*?)<\/style>/gi)]
   .map(m=>m[1]?m[0]:m[0]).join('\n');
 const fixture='<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+styles+'</head><body class="mws-gated mws-premium" data-theme="neon"><div id="mwsAccessGate">Login gate</div><div class="app"><main class="main"><button id="background">Background action</button></main></div><script src="assets/announcement-carousel-v1.js?v=11"></script></body></html>';
@@ -68,6 +69,8 @@ try{
       return {open:d.open,modal:d.matches(':modal'),index:d.dataset.noticeIndex,allImages:imgs.length===3&&imgs[0].src.endsWith('/assets/announcements/20261206-operation-m-champion.png.png')&&imgs[0].naturalWidth===1055&&imgs[0].naturalHeight===1491&&imgs[1].src.endsWith('/assets/announcements/20261126-bis.webp?v=2')&&imgs[2].src.endsWith('/assets/announcements/20261121-expedition.webp')&&imgs.slice(1).every(i=>i.naturalWidth===1448&&i.naturalHeight===1086)&&imgs.every(i=>getComputedStyle(i).objectFit==='contain'),fit:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight,ratio:a.width/a.height,footer:f.width,footerFits:footer.scrollWidth<=footer.clientWidth+1,viewport:{x:a.x,y:a.y,w:a.width,h:a.height}}
     })()`);
     assert(initial.open&&initial.modal&&initial.allImages&&initial.fit&&initial.footerFits&&initial.index==='0'&&Math.abs(initial.ratio-1)<.01,JSON.stringify(initial));
+    const footerAlignment=await browser.evaluate(`(()=>{const f=document.querySelector('.mws-notice-footer'),a=f.querySelector('.mws-notice-footer-actions'),p=f.querySelector('.mws-notice-pagination'),b=[...a.querySelectorAll('button')].map(e=>e.getBoundingClientRect()),r=f.getBoundingClientRect(),ar=a.getBoundingClientRect(),pr=p.getBoundingClientRect();return {right:r.right-ar.right,center:Math.abs((pr.left+pr.right-r.left-r.right)/2),sameHeight:Math.abs(b[0].height-b[1].height)<1,aligned:Math.abs(b[0].top-b[1].top)<1,inside:ar.right<=r.right&&ar.left>=r.left}})()`);
+    assert(footerAlignment.right>=6&&footerAlignment.right<=18&&footerAlignment.center<2&&footerAlignment.sameHeight&&footerAlignment.aligned&&footerAlignment.inside,JSON.stringify(footerAlignment));
     const {x,y,w,h}=initial.viewport;
     const stableSize=()=>browser.evaluate("(()=>{const d=document.getElementById('mwsAnnouncementDialog'),v=d.querySelector('.mws-notice-viewport'),r=v.getBoundingClientRect();return {w:r.width,h:r.height,footer:d.querySelector('.mws-notice-footer').getBoundingClientRect().width}})()");
     await wait(250);const fixed=await stableSize();
@@ -150,5 +153,20 @@ try{
   await browser.evaluate("document.querySelector('.mws-archive-card-actions button').click()");
   assert.equal(await browser.evaluate("!!document.querySelector('#announcementArchive #mwsAnnouncementManager[open] .mws-archive-selected')"),true);
   console.log('MWS_NOTICE_ARCHIVE_EDIT_OK');
+  await browser.evaluate("document.querySelector('.mws-archive-image').click()");
+  assert.equal(await browser.evaluate("!!document.querySelector('dialog.mws-archive-preview[open]')"),true);
+  await browser.evaluate("document.querySelector('dialog.mws-archive-preview img').decode()");
+  const lightbox=await browser.evaluate("(()=>{const d=document.querySelector('dialog.mws-archive-preview'),r=d.getBoundingClientRect(),i=d.querySelector('img').getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,ix:i.x+i.width/2,iy:i.y+i.height/2,fit:r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight}})()");
+  assert(lightbox.fit,JSON.stringify(lightbox));
+  await browser.clickPoint(lightbox.ix,lightbox.iy);
+  assert.equal(await browser.evaluate("!!document.querySelector('dialog.mws-archive-preview[open]')"),true);
+  await browser.clickPoint(2,2);
+  assert.equal(await browser.evaluate("!!document.querySelector('dialog.mws-archive-preview[open]')"),false);
+  await browser.evaluate("document.querySelector('.mws-archive-image').click()");
+  await browser.keyPress('Escape');
+  assert.equal(await browser.evaluate("!!document.querySelector('dialog.mws-archive-preview[open]')"),false);
+  await browser.evaluate("document.querySelector('.mws-archive-image').click();document.querySelector('.mws-archive-preview-close').click()");
+  assert.equal(await browser.evaluate("!!document.querySelector('dialog.mws-archive-preview[open]')"),false);
+  console.log('MWS_NOTICE_LIGHTBOX_DISMISS_OK');
 
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));rmSync(dir,{recursive:true,force:true})}
