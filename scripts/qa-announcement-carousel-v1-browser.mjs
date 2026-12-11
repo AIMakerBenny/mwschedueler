@@ -164,8 +164,9 @@ try{
   assert.equal(await browser.evaluate("!!document.querySelector('dialog.mws-archive-preview[open]')"),false);
   await browser.evaluate("document.querySelector('.mws-archive-image').click()");
   await browser.keyPress('Escape');
+  for(let i=0;i<10&&await browser.evaluate("!!document.querySelector('dialog.mws-archive-preview[open]')");i++)await wait(50);
   assert.equal(await browser.evaluate("!!document.querySelector('dialog.mws-archive-preview[open]')"),false);
-  await browser.evaluate("document.querySelector('.mws-archive-image').click();document.querySelector('.mws-archive-preview-close').click()");
+  await browser.evaluate("document.querySelector('.mws-archive-image').click();document.querySelector('dialog.mws-archive-preview[open] .mws-archive-preview-close').click()");
   assert.equal(await browser.evaluate("!!document.querySelector('dialog.mws-archive-preview[open]')"),false);
   console.log('MWS_NOTICE_LIGHTBOX_DISMISS_OK');
 

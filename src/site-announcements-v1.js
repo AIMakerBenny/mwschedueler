@@ -43,7 +43,7 @@ export async function readAnnouncements(env){
 }
 export function injectAnnouncements(html,state){
  const value=encodeURIComponent(JSON.stringify(state)).replaceAll("'",'%27');
- return html.replace(/<body\b/i,()=>"<body data-site-announcements='"+value+"'").replace('announcement-carousel-v1.js?v=11','announcement-carousel-v1.js?v=15').replace('announcement-carousel-v1.css?v=3','announcement-carousel-v1.css?v=6').replace('request-budget-meter-v1.js?v=3','request-budget-meter-v1.js?v=4');
+ return html.replace(/<body\b/i,()=>"<body data-site-announcements='"+value+"'").replace('announcement-carousel-v1.js?v=11','announcement-carousel-v1.js?v=16').replace('announcement-carousel-v1.css?v=3','announcement-carousel-v1.css?v=6').replace('request-budget-meter-v1.js?v=3','request-budget-meter-v1.js?v=4');
 }
 function validImage(type,b){
  if(type==='image/png')return b.length>=24&&[137,80,78,71,13,10,26,10].every((n,i)=>b[i]===n);

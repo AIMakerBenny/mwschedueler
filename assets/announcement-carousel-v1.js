@@ -160,6 +160,8 @@
     dialog.addEventListener('pointerdown',e=>{outsideStart=e.isPrimary&&e.button===0&&e.target===dialog&&outside(e)?e.pointerId:null});
     dialog.addEventListener('pointerup',e=>{const dismiss=outsideStart===e.pointerId&&e.target===dialog&&outside(e);outsideStart=null;if(dismiss)dialog.close()});
     dialog.addEventListener('pointercancel',()=>{outsideStart=null});
+    dialog.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dialog.close()}},true);
+    dialog.addEventListener('cancel',e=>{e.preventDefault();dialog.close()});
     dialog.addEventListener('close',()=>{dialog.remove();if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true})},{once:true});
     document.body.append(dialog);dialog.showModal();title.focus({preventScroll:true});
   }
