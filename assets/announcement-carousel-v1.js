@@ -117,7 +117,7 @@
     panel.innerHTML='<div class="space" style="flex-wrap:wrap"><h3>공지 관리</h3><span class="chip" data-count></span></div><div data-list style="display:grid;gap:10px;margin:12px 0"></div><div class="row" style="flex-wrap:wrap"><button type="button" class="secondary" data-add>공지 추가</button><button type="button" class="primary" data-publish>변경사항 게시</button><button type="button" class="secondary" data-reset>변경 취소</button></div><p class="muted small" role="status" data-status></p>';
     settings.prepend(panel);
     const $=s=>panel.querySelector(s),list=$('[data-list]'),status=$('[data-status]');
-    let draft=[],busy=false,dirty=false;
+    let draft=[],busy=false,dirty=false,decoding=0;
     const pending=new Map();
     const release=id=>{const p=pending.get(id);if(p){URL.revokeObjectURL(p.preview);pending.delete(id)}};
     const reset=()=>{for(const id of [...pending.keys()])release(id);draft=siteState.items.map(x=>({...x}));dirty=false;render()};
@@ -129,7 +129,7 @@
       list.replaceChildren();
       $('[data-count]').textContent=draft.length+' / 12';
       $('[data-add]').disabled=busy||draft.length>=12||siteState.version==='unavailable';
-      $('[data-publish]').disabled=busy||!dirty||siteState.version==='unavailable';
+      $('[data-publish]').disabled=busy||decoding>0||!dirty||siteState.version==='unavailable';
       $('[data-reset]').disabled=busy||!dirty;
       if(!draft.length){const empty=document.createElement('p');empty.className='muted small';empty.textContent='등록된 공지가 없습니다.';list.append(empty)}
       draft.forEach((item,i)=>{
@@ -137,16 +137,16 @@
         const img=document.createElement('img');img.alt=item.title;img.style.cssText='width:132px;height:94px;object-fit:contain;border-radius:6px;background:#101318';if(item.src)img.src=item.src;
         const body=document.createElement('div');body.style.cssText='flex:1;min-width:180px;display:grid;gap:8px';
         const title=document.createElement('input');title.value=item.title;title.maxLength=120;title.placeholder='공지 제목';title.setAttribute('aria-label',(i+1)+'번 공지 제목');title.disabled=busy;
-        title.addEventListener('input',()=>{item.title=title.value;dirty=true;$('[data-publish]').disabled=false;$('[data-reset]').disabled=false});
+        title.addEventListener('input',()=>{item.title=title.value;dirty=true;$('[data-publish]').disabled=busy||decoding>0;$('[data-reset]').disabled=false});
         const controls=document.createElement('div');controls.className='row';controls.style.flexWrap='wrap';
         const file=document.createElement('input');file.type='file';file.accept='image/png,image/jpeg,image/webp';file.hidden=true;
         file.addEventListener('change',async()=>{
           const selected=file.files?.[0];if(!selected)return;
           if(!['image/png','image/jpeg','image/webp'].includes(selected.type)||selected.size>8*1024*1024){message('PNG, JPG, WEBP 이미지 8MB 이하만 가능합니다.');return}
-          const preview=URL.createObjectURL(selected);
+          const preview=URL.createObjectURL(selected);decoding++;$('[data-publish]').disabled=true;
           try{const probe=new Image();probe.src=preview;await probe.decode();if(!draft.includes(item)||!panel.isConnected){URL.revokeObjectURL(preview);return}if(probe.naturalWidth>12000||probe.naturalHeight>12000)throw Error();
             release(item.id);pending.set(item.id,{file:selected,preview});item.src=preview;item.width=probe.naturalWidth;item.height=probe.naturalHeight;dirty=true;render();message('이미지 선택 완료. 게시하면 모든 이용자에게 적용됩니다.');
-          }catch{URL.revokeObjectURL(preview);message('이미지를 읽을 수 없습니다.')}
+          }catch{URL.revokeObjectURL(preview);message('이미지를 읽을 수 없습니다.')}finally{decoding--;render()}
         });
         controls.append(action(item.src?'이미지 교체':'이미지 선택',()=>file.click()),file,
           action('위로',()=>{[draft[i-1],draft[i]]=[draft[i],draft[i-1]];dirty=true;render()},i===0),
@@ -158,7 +158,7 @@
     $('[data-add]').addEventListener('click',()=>{draft.push({id:crypto.randomUUID(),title:'',src:'',width:0,height:0});dirty=true;render();list.lastElementChild?.querySelector('input')?.focus()});
     $('[data-reset]').addEventListener('click',()=>{reset();message('게시하지 않은 변경사항을 취소했습니다.')});
     $('[data-publish]').addEventListener('click',async()=>{
-      if(busy||!dirty||document.body.dataset.mwsMode!=='admin')return;
+      if(busy||decoding>0||!dirty||document.body.dataset.mwsMode!=='admin')return;
       if(draft.some(x=>!x.title.trim()||!x.src)){message('모든 공지에 제목과 이미지를 등록하세요.');return}
       const form=new FormData();
       form.append('manifest',JSON.stringify({version:siteState.version,items:draft.map(({id,title,width,height})=>({id,title,width,height}))}));
