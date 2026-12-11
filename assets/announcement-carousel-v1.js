@@ -91,7 +91,7 @@
       else if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();event.stopPropagation();go(index+(event.key==='ArrowRight'?1:-1))}
     });
     dialog.querySelectorAll('[data-notice-close]').forEach(button=>button.addEventListener('click',()=>dialog.close()));
-    $('.mws-notice-all').addEventListener('click',()=>{dialog.close();document.querySelector('.nav button[data-tab="announcementArchive"]')?.click()});
+    $('.mws-notice-all').addEventListener('click',()=>{dialog.close();document.getElementById('mwsAnnouncementLink')?.click()});
     $('.mws-notice-today').addEventListener('click',()=>{
       try{localStorage.setItem(storageKey,dayKST())}catch(_){}
       dialog.close();
@@ -140,6 +140,22 @@
   organizeSettings();
 
   const archiveSection=document.getElementById('announcementArchive');
+  const archiveLink=document.getElementById('mwsAnnouncementLink');
+  archiveLink?.addEventListener('click',event=>{
+    event.preventDefault();
+    if(typeof window.setTab!=='function')return;
+    window.setTab('announcementArchive');
+    window.setMobileDrawer?.(false);
+  });
+  function syncArchiveLink(){
+    if(!archiveLink)return;
+    const active=archiveSection?.classList.contains('active');
+    if(active)archiveLink.setAttribute('aria-current','page');else archiveLink.removeAttribute('aria-current');
+  }
+  if(archiveSection&&archiveLink){
+    new MutationObserver(syncArchiveLink).observe(archiveSection,{attributes:true,attributeFilter:['class']});
+    syncArchiveLink();
+  }
   const archiveItems=()=>[...(siteState?.items||announcements),...(siteState?.archive||[])];
   const normText=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/\s+/g,'');
   function showArchiveImage(item){

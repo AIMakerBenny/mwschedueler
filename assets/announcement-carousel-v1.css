@@ -221,3 +221,8 @@ dialog.mws-archive-preview .mws-archive-preview-close svg{width:18px;height:18px
 dialog.mws-archive-preview .mws-archive-preview-close:focus-visible{outline:2px solid #8eb9df!important;outline-offset:2px!important}
 dialog.mws-archive-preview>img{display:block!important;width:auto!important;height:auto!important;max-width:100%!important;max-height:calc(92dvh - 70px)!important;object-fit:contain;margin:0 auto!important;user-select:none}
 html:has(dialog.mws-archive-preview[open]){overflow:hidden}
+
+/* Footer shortcuts: four equal icon buttons, independent of the scrolling categories. */
+.app>.sidebar .mws-creator-links{gap:7px!important}
+.app>.sidebar .mws-creator-links>a{box-sizing:border-box!important;flex:0 1 35px!important;min-width:0!important;width:35px!important;height:35px!important}
+.app>.sidebar .mws-creator-links>a[data-site="announcements"][aria-current="page"]{color:var(--text);border-color:color-mix(in srgb,var(--accent) 70%,var(--border));background:color-mix(in srgb,var(--accent) 20%,var(--panel));box-shadow:inset 0 1px 0 #ffffff0a}

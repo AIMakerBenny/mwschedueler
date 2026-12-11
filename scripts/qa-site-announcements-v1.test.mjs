@@ -22,7 +22,7 @@ test('default list preserves existing notices and injection escapes markup',asyn
  const initial=await readAnnouncements(env);
  assert.deepEqual(initial.items.map(({raidKey,...item})=>item),DEFAULT_ANNOUNCEMENTS);
  const html=injectAnnouncements('<body class="app"><script src="assets/announcement-carousel-v1.js?v=11"></script>',{version:'test',items:[{title:"' <script> &"}]});
- assert(html.includes('v=16'));
+ assert(html.includes('v=17'));
  const encoded=html.match(/data-site-announcements='([^']+)'/)[1];
  assert.equal(JSON.parse(decodeURIComponent(encoded)).items[0].title,"' <script> &");
  assert(!encoded.includes('<'));

@@ -10,7 +10,10 @@ import {launchCalendarBrowser} from './calendar-browser-realtime.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url));
 const index=read('index.html').toString();
 assert(index.includes('assets/announcement-carousel-v1.js?v=11')&&index.includes('assets/announcement-carousel-v1.css?v=3'));
-assert.match(index,/<button data-tab="settings"[\s\S]*?<\/button>\s*<button data-tab="announcementArchive" title="공지">/);
+assert.doesNotMatch(index,/<button[^>]+data-tab="announcementArchive"/);
+const creatorLinks=index.match(/<nav class="mws-creator-links"[\s\S]*?<\/nav>/)[0];
+assert.match(creatorLinks,/id="mwsAnnouncementLink"/);
+assert.equal((creatorLinks.match(/<a /g)||[]).length,4);
 const styles=[...index.matchAll(/<link rel="stylesheet" href="(assets\/[^"?]+)[^"]*">|<style(?:\s[^>]*)?>([\s\S]*?)<\/style>/gi)]
   .map(m=>m[1]?m[0]:m[0]).join('\n');
 const fixture='<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+styles+'</head><body class="mws-gated mws-premium" data-theme="neon"><div id="mwsAccessGate">Login gate</div><div class="app"><main class="main"><button id="background">Background action</button></main></div><script src="assets/announcement-carousel-v1.js?v=11"></script></body></html>';
@@ -18,7 +21,7 @@ let persisted={version:'initial',items:DEFAULT_ANNOUNCEMENTS.map(x=>({...x}))};
 const archiveMarkup=index.slice(index.indexOf('<section id="announcementArchive"'),index.indexOf('<section id="settings"'));
 const settingsMarkup=index.slice(index.indexOf('<section id="settings"'),index.indexOf('</main>',index.indexOf('<section id="settings"'))).trim().replace('id="settings" class="section"','id="settings" class="section active"').replace('<div class="grid cols-2">','<div class="card mws-device-card"><h3>화면 모드</h3></div><div class="grid cols-2">');
 function managerFixture(mode){
- return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+styles+'</head><body data-mws-mode="'+mode+'" data-site-announcements="'+encodeURIComponent(JSON.stringify(persisted)).replaceAll("'",'%27')+'"><div class="app"><nav class="nav"><button data-tab="announcementArchive" onclick="document.querySelectorAll(\'.section\').forEach(s=>s.classList.toggle(\'active\',s.id===\'announcementArchive\'));window.dispatchEvent(new CustomEvent(\'mws:workspace-tab-v1\',{detail:{tab:\'announcementArchive\'}}))">공지 아카이브</button></nav><main class="main">'+archiveMarkup+settingsMarkup+'</main></div><script src="assets/announcement-carousel-v1.js?v=14"></script></body></html>';
+ return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+styles+'</head><body data-mws-mode="'+mode+'" data-site-announcements="'+encodeURIComponent(JSON.stringify(persisted)).replaceAll("'",'%27')+'"><div class="app"><aside class="sidebar">'+creatorLinks+'</aside><script>window.setTab=tab=>{document.querySelectorAll(".section").forEach(s=>s.classList.toggle("active",s.id===tab));window.dispatchEvent(new CustomEvent("mws:workspace-tab-v1",{detail:{tab}}))};</script><main class="main">'+archiveMarkup+settingsMarkup+'</main></div><script src="assets/announcement-carousel-v1.js?v=14"></script></body></html>';
 }
 const root=fileURLToPath(new URL('../',import.meta.url));
 const server=createServer(async(req,res)=>{
@@ -143,12 +146,16 @@ try{
   assert.deepEqual(published,persisted.items.filter(x=>x.enabled!==false).map(x=>x.src));
   console.log('MWS_NOTICE_MANAGER_ORDER_VISIBILITY_LAYOUT_OK',JSON.stringify(layout));
   // Public archive retains hidden notices, while editing is limited to Admin.
-  await browser.evaluate("document.querySelector('.mws-notice-all')?.click();document.querySelector('.nav [data-tab=announcementArchive]').click()");
+  await browser.evaluate("document.querySelector('.mws-notice-all')?.click();document.getElementById('mwsAnnouncementLink').click()");
   assert.equal(await browser.evaluate("document.querySelector('#announcementArchive').classList.contains('active')"),true);
+  assert.equal(await browser.evaluate("document.getElementById('mwsAnnouncementLink').getAttribute('aria-current')"),'page');
+  await browser.evaluate("window.setTab('settings')");
+  assert.equal(await browser.evaluate("document.getElementById('mwsAnnouncementLink').hasAttribute('aria-current')"),false);
+  await browser.evaluate("document.getElementById('mwsAnnouncementLink').click()");
   assert.equal(await browser.evaluate("document.querySelectorAll('.mws-archive-card').length"),persisted.items.length);
   assert.equal(await browser.evaluate("document.querySelector('[data-archive-manage]').hidden"),true);
   await browser.navigate(origin+'/admin-fixture',1366,768);
-  await browser.evaluate("document.querySelector('.mws-notice-all')?.click();document.querySelector('.nav [data-tab=announcementArchive]').click()");
+  await browser.evaluate("document.querySelector('.mws-notice-all')?.click();document.getElementById('mwsAnnouncementLink').click()");
   assert.equal(await browser.evaluate("document.querySelector('[data-archive-manage]').hidden"),false);
   await browser.evaluate("document.querySelector('.mws-archive-card-actions button').click()");
   assert.equal(await browser.evaluate("!!document.querySelector('#announcementArchive #mwsAnnouncementManager[open] .mws-archive-selected')"),true);
