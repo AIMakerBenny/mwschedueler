@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {DEFAULT_ANNOUNCEMENTS} from '../src/site-announcements-v1.js';
 import {readFileSync,mkdtempSync,rmSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {fileURLToPath} from 'node:url';
@@ -12,9 +13,24 @@ assert(index.includes('assets/announcement-carousel-v1.js?v=11')&&index.includes
 const styles=[...index.matchAll(/<link rel="stylesheet" href="(assets\/[^"?]+)[^"]*">|<style(?:\s[^>]*)?>([\s\S]*?)<\/style>/gi)]
   .map(m=>m[1]?m[0]:m[0]).join('\n');
 const fixture='<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+styles+'</head><body class="mws-gated mws-premium" data-theme="neon"><div id="mwsAccessGate">Login gate</div><div class="app"><main class="main"><button id="background">Background action</button></main></div><script src="assets/announcement-carousel-v1.js?v=11"></script></body></html>';
+let persisted={version:'initial',items:DEFAULT_ANNOUNCEMENTS.map(x=>({...x}))};
+const settingsMarkup=index.slice(index.indexOf('<section id="settings"'),index.indexOf('</main>',index.indexOf('<section id="settings"'))).trim().replace('id="settings" class="section"','id="settings" class="section active"').replace('<div class="grid cols-2">','<div class="card mws-device-card"><h3>화면 모드</h3></div><div class="grid cols-2">');
+function managerFixture(mode){
+ return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+styles+'</head><body data-mws-mode="'+mode+'" data-site-announcements="'+encodeURIComponent(JSON.stringify(persisted)).replaceAll("'",'%27')+'"><div class="app"><main class="main">'+settingsMarkup+'</main></div><script src="assets/announcement-carousel-v1.js?v=13"></script></body></html>';
+}
 const root=fileURLToPath(new URL('../',import.meta.url));
-const server=createServer((req,res)=>{
+const server=createServer(async(req,res)=>{
   const route=new URL(req.url,'http://localhost').pathname;
+  if(route==='/admin-fixture'||route==='/public-fixture'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(managerFixture(route==='/admin-fixture'?'admin':'public'));return}
+  if(route==='/api/site-announcements'&&req.method==='POST'){
+    const parts=[];for await(const part of req)parts.push(part);
+    const form=await new Request('http://localhost'+route,{method:'POST',headers:{'content-type':req.headers['content-type']},body:Buffer.concat(parts)}).formData();
+    const manifest=JSON.parse(form.get('manifest'));
+    if(manifest.version!==persisted.version){res.writeHead(409,{'content-type':'application/json'}).end('{"error":"conflict"}');return}
+    const old=new Map(persisted.items.map(item=>[item.id,item]));
+    persisted={version:'saved-'+Date.now(),items:manifest.items.map(item=>({...old.get(item.id),...item}))};
+    res.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify(persisted));return
+  }
   if(route==='/fixture'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(fixture);return}
   if(!/^\/assets\/[a-zA-Z0-9/_\-.]+$/.test(route)){res.writeHead(404).end();return}
   const asset=path.resolve(root,'.'+route);
@@ -97,4 +113,30 @@ try{
   await browser.setReducedMotion(true);
   assert.equal(await browser.evaluate("getComputedStyle(document.querySelector('.mws-notice-track')).transitionDuration"),'0s');
   console.log('MWS_NOTICE_DAILY_DISMISS_OK',JSON.stringify(date));
+  const origin='http://127.0.0.1:'+server.address().port;
+  await browser.navigate(origin+'/admin-fixture',1366,768);
+  await browser.evaluate("document.querySelector('#mwsAnnouncementDialog')?.close();document.querySelector('#mwsAnnouncementManager').open=true");
+  const order=()=>browser.evaluate("[...document.querySelectorAll('#mwsAnnouncementManager [data-notice-id]')].map(x=>x.dataset.noticeId)");
+  const initialOrder=persisted.items.map(x=>x.id);
+  assert.deepEqual(await order(),initialOrder);
+  const layout=await browser.evaluate("(()=>{const root=document.querySelector('.mws-settings-layout-v2'),opacity=document.querySelector('.neo-transparency-settings-card');return {groups:root.querySelectorAll('.mws-settings-group-v2').length,manager:!!root.querySelector('#mwsSettingsAdminV2 #mwsAnnouncementManager'),diagnostic:getComputedStyle(document.querySelector('#mwsRequestBudgetSettings')).display,opacityHeight:opacity.getBoundingClientRect().height,overflow:document.querySelector('#settings').scrollWidth>document.querySelector('#settings').clientWidth+2}})()");
+  assert.equal(layout.groups,3);assert(layout.manager);assert.equal(layout.diagnostic,'none');assert(layout.opacityHeight<280,JSON.stringify(layout));
+  await browser.evaluate("document.querySelector('[data-notice-move=down]').click()");
+  assert.deepEqual(await order(),[initialOrder[1],initialOrder[0],initialOrder[2]]);
+  await browser.evaluate("(()=>{const rows=document.querySelectorAll('[data-notice-id]'),dt=new DataTransfer();rows[2].querySelector('[draggable=true]').dispatchEvent(new DragEvent('dragstart',{dataTransfer:dt,bubbles:true}));rows[0].dispatchEvent(new DragEvent('drop',{dataTransfer:dt,bubbles:true,cancelable:true}))})()");
+  const reordered=[initialOrder[2],initialOrder[1],initialOrder[0]];
+  assert.deepEqual(await order(),reordered);
+  await browser.evaluate("document.querySelector('[data-notice-toggle]').click()");
+  assert.equal(await browser.evaluate("document.querySelector('[data-notice-id]').dataset.enabled"),'false');
+  await browser.evaluate("document.querySelector('#mwsAnnouncementManager [data-publish]').click()");
+  for(let i=0;i<40&&persisted.version==='initial';i++)await wait(100);
+  assert.deepEqual(persisted.items.map(x=>x.id),reordered);assert.equal(persisted.items[0].enabled,false);
+  for(let i=0;i<40&&await browser.evaluate("document.querySelector('[data-dirty]').textContent")!=='게시됨';i++)await wait(100);
+  assert.equal(await browser.evaluate("document.querySelector('[data-dirty]').textContent"),'게시됨');
+  await browser.navigate(origin+'/public-fixture',390,844);
+  assert.equal(await browser.evaluate("!!document.querySelector('#mwsAnnouncementManager')"),false);
+  const published=await browser.evaluate("[...document.querySelectorAll('#mwsAnnouncementDialog .mws-notice-slide img')].map(i=>i.getAttribute('src'))");
+  assert.deepEqual(published,persisted.items.filter(x=>x.enabled!==false).map(x=>x.src));
+  console.log('MWS_NOTICE_MANAGER_ORDER_VISIBILITY_LAYOUT_OK',JSON.stringify(layout));
+
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));rmSync(dir,{recursive:true,force:true})}
