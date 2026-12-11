@@ -1,4 +1,5 @@
 import {handleMediaBatch} from './media-batch-v5.js';
+import {handleAnnouncements} from './site-announcements-v1.js';
 import {writeSiteTheme} from './site-default-theme-v1.js';
 import appWorker from './cf-v110-steam.js';
 import {normalizeCampaigns} from '../assets/content-applications-model-v1.js';
@@ -518,6 +519,7 @@ export default{
   async fetch(request,env,ctx){
     try{
       const url=new URL(request.url),path=url.pathname;
+      if(path==='/api/site-announcements'||path.startsWith('/media/site-announcement/'))return handleAnnouncements(request,env,currentAdmin);
       if(path.startsWith('/api/mawang-gallery')||path==='/api/mawang-profile'||path.startsWith('/api/mawang-profile/')||path.startsWith('/media/mawang-archive/')||path.startsWith('/media/mawang-profile/')){
         const gallery=await handleArchiveGallery(request,env,currentAdmin);if(gallery)return gallery;
       }

@@ -1,4 +1,5 @@
 import authWorker from './cf-v120-friend.js';
+import {readAnnouncements,injectAnnouncements} from './site-announcements-v1.js';
 import {readSiteTheme,injectSiteTheme} from './site-default-theme-v1.js';
 import {handleSoopContactRoute} from './soop-contact-autofill-v1.js';
 
@@ -352,7 +353,8 @@ export default {
     const contentType=response.headers.get('content-type')||'';
     if(!contentType.toLowerCase().includes('text/html'))return response;
 
-    const html=injectSiteTheme(normalizeVersionHtml(await response.text(),env),await readSiteTheme(env));
+    const [theme,notices]=await Promise.all([readSiteTheme(env),readAnnouncements(env)]);
+    const html=injectAnnouncements(injectSiteTheme(normalizeVersionHtml(await response.text(),env),theme),notices);
     const headers=new Headers(response.headers);
     headers.delete('content-length');
     headers.set('cache-control','no-store, max-age=0');
