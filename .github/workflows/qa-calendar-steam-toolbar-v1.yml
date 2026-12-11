@@ -1,0 +1,27 @@
+name: Calendar Steam toolbar visual QA
+on:
+  push:
+    branches: [cloudflare-production]
+    paths:
+      - 'assets/desktop-finish-v1.css'
+      - 'assets/topbar-context-v1.css'
+      - 'scripts/qa-calendar-steam-toolbar-v1-browser.mjs'
+      - '.github/workflows/qa-calendar-steam-toolbar-v1.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  MWS_QA_OFFLINE: '1'
+jobs:
+  toolbar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - shell: bash scripts/mws-v3-network-only.sh bash -eo pipefail {0}
+        run: node scripts/qa-calendar-steam-toolbar-v1-browser.mjs
+      - shell: bash scripts/mws-v3-network-only.sh bash -eo pipefail {0}
+        run: node scripts/qa-calendar-toolbar-v4-browser.mjs

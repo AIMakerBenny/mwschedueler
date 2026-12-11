@@ -103,22 +103,78 @@ html body.mws-premium :is(#dashboard,#contacts,#contactFrequency,#contentApplica
   box-shadow:var(--finish-raised)!important;
  }
 }
-/* Calendar toolbar has its own icon mask and control geometry. */
+/* Calendar toolbar: one quiet instrument strip. Keep the original geometry,
+   icon masks, hit areas, keyboard access and all control event handlers. */
+html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4{
+ --cal-steam-group:color-mix(in srgb,var(--text) 3%,transparent);
+ --cal-steam-hover:color-mix(in srgb,var(--text) 9%,transparent);
+ --cal-steam-active:color-mix(in srgb,var(--accent) 20%,var(--panel));
+ --cal-steam-divider:color-mix(in srgb,var(--text) 11%,transparent);
+ --cal-steam-ink:color-mix(in srgb,var(--text) 82%,var(--muted));
+}
+html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 :is(.calendar-view-tabs-v172,.calendar-toolbar>.row,.calendar-group-toolbar-v2){
+ background:var(--cal-steam-group)!important;
+ border:0!important;border-radius:6px!important;box-shadow:none!important;
+}
+html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 .calendar-jump{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
 html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 button:not(#calendarQuickSearchClearV174){
- border-radius:3px!important;
- background-image:var(--finish-lighting)!important;
+ background:transparent!important;border:0!important;border-radius:5px!important;
+ box-shadow:none!important;text-shadow:none!important;outline:none;
+ color:var(--cal-steam-ink)!important;
+ transition:background-color .16s ease,color .16s ease,box-shadow .16s ease!important;
+ transform:none!important;
 }
-html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 button:not(#calendarQuickSearchClearV174):not(:disabled):not(:is(.active,[aria-selected=true],[aria-pressed=true],[aria-expanded=true],.drag-over)){
- background-color:var(--finish-face)!important;
- box-shadow:var(--finish-rim)!important;
+html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 button:not(#calendarQuickSearchClearV174):disabled{
+ background:transparent!important;box-shadow:none!important;opacity:.38!important;cursor:not-allowed;
 }
-html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 button:is(.active,[aria-selected=true],[aria-pressed=true],[aria-expanded=true]){
- background-color:var(--finish-selected)!important;
- box-shadow:inset 0 -2px var(--accent),inset 0 1px var(--finish-edge)!important;
+html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 button:not(#calendarQuickSearchClearV174):is(.active,[aria-selected=true],[aria-pressed=true],[aria-expanded=true],.drag-over):not(:disabled){
+ background:var(--cal-steam-active)!important;
+ color:color-mix(in srgb,var(--accent) 48%,var(--text))!important;
+ box-shadow:inset 0 -2px color-mix(in srgb,var(--accent) 65%,var(--text))!important;
+ outline:none!important;
+}
+html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 .calendar-jump select{
+ background-color:transparent!important;border:0!important;border-radius:5px!important;
+ box-shadow:none!important;text-shadow:none!important;color:var(--text)!important;
+ transition:background-color .16s ease,color .16s ease!important;
+}
+html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 .calendar-quick-search-v174{
+ background:color-mix(in srgb,var(--input) 80%,transparent)!important;
+ border:0!important;border-radius:6px!important;box-shadow:none!important;
+}
+html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 #calendarQuickSearchV174{
+ background:transparent!important;border:1px solid var(--cal-steam-divider)!important;
+ border-radius:6px!important;box-shadow:none!important;text-shadow:none!important;
+ transition:border-color .16s ease,background-color .16s ease!important;
+}
+html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 #calendarQuickSearchV174:focus{
+ border-color:color-mix(in srgb,var(--accent) 60%,var(--text))!important;
+ background:var(--cal-steam-hover)!important;
+}
+html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 .calendar-toolbar>.row{
+ border-inline-end:1px solid var(--cal-steam-divider)!important;
+}
+html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 #calendarCopyTrayToggleV4{
+ margin-inline-start:3px!important;
 }
 @media(hover:hover) and (pointer:fine),(hover:none) and (pointer:none) and (min-width:901px){
- html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 button:not(#calendarQuickSearchClearV174):not(:disabled):not(:is(.active,[aria-selected=true],[aria-pressed=true],[aria-expanded=true],.drag-over)):hover{background-color:var(--finish-face-light)!important}
+ html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 button:not(#calendarQuickSearchClearV174):not(:disabled):not(:is(.active,[aria-selected=true],[aria-pressed=true],[aria-expanded=true],.drag-over)):hover,
+ html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 .calendar-jump select:hover{
+  background:var(--cal-steam-hover)!important;color:var(--text)!important;box-shadow:none!important;
+ }
 }
+html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 button:not(#calendarQuickSearchClearV174):not(:disabled):active{
+ background:var(--cal-steam-active)!important;scale:none!important;
+}
+html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 :is(button,select,input):focus-visible{
+ outline:2px solid color-mix(in srgb,var(--accent) 60%,var(--text))!important;outline-offset:-2px!important;
+}
+@media(prefers-reduced-motion:reduce){
+ html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 :is(button,select,input){transition:none!important}
+}
+html[data-mws-motion=reduced] body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active .calendar-topbar-v4 :is(button,select,input){transition:none!important}
 html body.mws-premium:has(#calendar.section.active) .app>.main>.topbar #newEventBtn{
  border-radius:4px!important;
  background-image:var(--navy-primary,linear-gradient(120deg,color-mix(in srgb,var(--accent) 80%,var(--text)),var(--accent2,var(--accent))))!important;
@@ -136,7 +192,7 @@ html body.mws-premium #calendar.section.active #calendarGrid.calendar.calendar-r
 html body.mws-premium #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-day-more-v2{
  border-radius:3px!important;
 }
-html body.mws-premium #calendar.section.active .calendar-quick-search-v174 input{
+html body.mws-premium:is([data-device-mode=mobile],[data-resolution=mobile]) #calendar.section.active .calendar-quick-search-v174 input{
  border-radius:3px!important;
  border-color:var(--finish-line)!important;
  text-shadow:none!important;
