@@ -274,7 +274,7 @@
         });
         const up=action('위로',()=>move(item.id,i-1),i===0);up.dataset.noticeMove='up';up.setAttribute('aria-label',(i+1)+'번 공지 위로 이동');
         const down=action('아래로',()=>move(item.id,i+1),i===draft.length-1);down.dataset.noticeMove='down';down.setAttribute('aria-label',(i+1)+'번 공지 아래로 이동');
-        const toggle=action(item.enabled===false||item.archived?'팝업 표시':'팝업 숨기기',()=>{item.enabled=item.enabled===false||item.archived;item.archived=!item.enabled;markDirty();render()});toggle.dataset.noticeToggle='1';
+        const toggle=action(item.enabled===false||item.archived?'팝업 표시':'팝업 숨기기',()=>{item.enabled=item.enabled===false||item.archived===true;item.archived=!item.enabled;markDirty();render()});toggle.dataset.noticeToggle='1';
         const remove=action('보관',()=>{if(!archiveItems().some(x=>x.id===item.id)){release(item.id);draft.splice(i,1)}else{item.enabled=false;item.archived=true}markDirty();render()},item.archived===true);
         remove.className='danger';
         controls.append(action(item.src?'이미지 교체':'이미지 선택',()=>file.click()),file,action('미리보기',()=>preview(item),!item.src),up,down,toggle,remove);
