@@ -975,6 +975,7 @@ body.mws-premium #mwsAccessGate .mws-login-title{font-size:22px!important;margin
         <button data-tab="export" title="가져오기 / 내보내기">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14"/></svg></span><span class="nav-label">가져오기 / 내보내기</span>
         </button>
+        <button data-tab="announcementArchive" title="공지 아카이브"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 5h18v4H3zM5 9v11h14V9M9 13h6"/></svg></span><span class="nav-label">공지 아카이브</span></button>
         <button data-tab="settings" title="설정">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9 7 7m10 10 2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg></span><span class="nav-label">설정</span>
         </button>
@@ -2802,6 +2803,10 @@ body.mws-premium #mwsAccessGate .mws-login-title{font-size:22px!important;margin
       <div class="card" style="margin-top:14px"><h3>데이터 안내</h3><p class="muted small">Admin은 변경사항을 온라인 공유 데이터에 저장합니다. Public은 모든 기능을 사용할 수 있지만 변경사항은 현재 세션에만 적용되며 서버나 다른 이용자에게 기록되지 않습니다. Public 작업을 유지하려면 전체 백업 JSON을 직접 내보내 보관해 주세요.</p></div>
     </section>
 
+    <section id="announcementArchive" class="section" aria-label="공지 아카이브">
+      <div class="mws-archive-toolbar"><div><h2>전체 공지</h2><span data-archive-count class="muted"></span></div><div class="mws-archive-controls"><input type="search" data-archive-search placeholder="공지 제목 또는 날짜 검색" aria-label="공지 검색"><select data-archive-filter aria-label="공지 상태"><option value="all">전체</option><option value="active">팝업 표시</option><option value="archived">보관 중</option></select><button type="button" class="primary" data-archive-manage hidden>공지 관리</button></div></div>
+      <div data-archive-editor></div><div data-archive-grid class="mws-archive-grid"></div><button type="button" class="secondary mws-archive-more" data-archive-more hidden>더 보기</button>
+    </section>
     <section id="settings" class="section">
       <div class="grid cols-2">
         <div class="card"><div class="space"><div><h3>카테고리</h3><div class="subtle" style="margin-top:3px">추가 후 이름을 바로 입력할 수 있습니다. 변경 내용은 즉시 저장됩니다.</div></div><button class="secondary" id="addCategoryBtn">추가</button></div><div id="categoryList" class="settings-list"></div></div>
@@ -5331,7 +5336,7 @@ body.mws-premium #mwsAccessGate .mws-login-title{font-size:22px!important;margin
 
 
 <script src="assets/announcement-carousel-v1.js?v=11"></script>
-<script defer src="assets/career-visualizer.js?v=24&single-view=1&stage20viz=2&layout20261202=1&raid20261212=1"></script>
+<script defer src="assets/career-visualizer.js?v=24&single-view=1&stage20viz=2&layout20261202=1&raid20261212=2"></script>
 <script defer src="assets/posts-masonry-v3.js?v=1"></script>
 
 <script src="assets/ui-interactions-v1.js?v=2"></script>

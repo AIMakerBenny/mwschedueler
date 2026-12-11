@@ -37,7 +37,7 @@
       <div class="mws-notice-footer">
         <button type="button" class="mws-notice-today">오늘 하루 보지 않기</button>
         <div class="mws-notice-pagination" role="group" aria-label="공지 선택"></div>
-        <button type="button" class="mws-notice-close" data-notice-close autofocus>닫기</button>
+        <div class="mws-notice-footer-actions"><button type="button" class="mws-notice-all">전체 공지 보기</button><button type="button" class="mws-notice-close" data-notice-close autofocus>닫기</button></div>
       </div>
       <span class="mws-notice-sr" role="status" aria-live="polite"></span>`;
     const $=selector=>dialog.querySelector(selector);
@@ -91,6 +91,7 @@
       else if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();event.stopPropagation();go(index+(event.key==='ArrowRight'?1:-1))}
     });
     dialog.querySelectorAll('[data-notice-close]').forEach(button=>button.addEventListener('click',()=>dialog.close()));
+    $('.mws-notice-all').addEventListener('click',()=>{dialog.close();document.querySelector('.nav button[data-tab="announcementArchive"]')?.click()});
     $('.mws-notice-today').addEventListener('click',()=>{
       try{localStorage.setItem(storageKey,dayKST())}catch(_){}
       dialog.close();
@@ -138,6 +139,69 @@
   }
   organizeSettings();
 
+  const archiveSection=document.getElementById('announcementArchive');
+  const archiveItems=()=>[...(siteState?.items||[]),...(siteState?.archive||[])];
+  const normText=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+  function showArchiveImage(item){
+    const dialog=document.createElement('dialog');dialog.className='mws-notice-preview-v2 mws-archive-preview';
+    const img=document.createElement('img');img.src=item.src;img.alt=item.title;
+    const title=document.createElement('h3');title.textContent=item.title;
+    const close=document.createElement('button');close.type='button';close.className='secondary';close.textContent='닫기';close.onclick=()=>dialog.close();
+    dialog.append(title,img,close);dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
+  }
+  let archivePage=1;
+  function renderArchive(){
+    if(!archiveSection?.classList.contains('active'))return;
+    const pageTitle=document.getElementById('pageTitle');if(pageTitle)pageTitle.textContent='공지 아카이브';
+    const search=archiveSection.querySelector('[data-archive-search]'),filter=archiveSection.querySelector('[data-archive-filter]'),grid=archiveSection.querySelector('[data-archive-grid]');
+    const admin=document.body.dataset.mwsMode==='admin';
+    archiveSection.querySelector('[data-archive-manage]').hidden=!admin;
+    const all=archiveItems();
+    const matches=all.filter(x=>normText(x.title+' '+(x.date||'')).includes(normText(search.value))&&(filter.value==='all'||(filter.value==='active'?x.enabled!==false&&!x.archived:x.enabled===false||x.archived)));
+    matches.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+    archiveSection.querySelector('[data-archive-count]').textContent=matches.length+'개 공지';
+    grid.replaceChildren();
+    if(!matches.length){const empty=document.createElement('div');empty.className='mws-archive-empty';empty.textContent=siteState?.version==='unavailable'?'공지 데이터를 불러오지 못했습니다.':'표시할 공지가 없습니다.';grid.append(empty)}
+    for(const item of matches.slice(0,archivePage*24)){
+      const card=document.createElement('article');card.className='mws-archive-card';
+      const imageButton=document.createElement('button');imageButton.type='button';imageButton.className='mws-archive-image';imageButton.setAttribute('aria-label',item.title+' 확대');
+      const img=document.createElement('img');img.src=item.src;img.alt=item.title;img.loading='lazy';img.decoding='async';img.addEventListener('error',()=>{img.hidden=true;imageButton.classList.add('is-unavailable');imageButton.textContent='이미지를 불러올 수 없습니다'},{once:true});
+      imageButton.append(img);imageButton.onclick=()=>showArchiveImage(item);
+      const body=document.createElement('div');body.className='mws-archive-copy';
+      const date=document.createElement('small');date.textContent=item.date||'날짜 미확인';
+      const title=document.createElement('strong');title.textContent=item.title;
+      const bottom=document.createElement('div');bottom.className='mws-archive-card-actions';
+      const state=document.createElement('span');state.className='mws-archive-status';state.textContent=item.enabled!==false&&!item.archived?'팝업 표시':'보관 중';
+      bottom.append(state);
+      if(admin){const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='수정';edit.onclick=()=>openArchiveEditor(item.id);bottom.append(edit)}
+      body.append(date,title,bottom);card.append(imageButton,body);grid.append(card);
+    }
+    archiveSection.querySelector('[data-archive-more]').hidden=matches.length<=archivePage*24;
+  }
+  function openArchiveEditor(id){
+    if(document.body.dataset.mwsMode!=='admin')return;
+    mountAnnouncementManager();
+    const panel=document.getElementById('mwsAnnouncementManager');if(!panel)return;
+    archiveSection.querySelector('[data-archive-editor]').append(panel);panel.open=true;
+    const row=id?[...panel.querySelectorAll('[data-notice-id]')].find(x=>x.dataset.noticeId===id):null;
+    (row||panel).scrollIntoView({block:'start',behavior:'instant'});row?.querySelector('input')?.focus({preventScroll:true});
+  }
+  if(archiveSection){
+    archiveSection.querySelector('[data-archive-search]').addEventListener('input',()=>{archivePage=1;renderArchive()});
+    archiveSection.querySelector('[data-archive-filter]').addEventListener('change',()=>{archivePage=1;renderArchive()});
+    archiveSection.querySelector('[data-archive-more]').onclick=()=>{archivePage++;renderArchive()};
+    archiveSection.querySelector('[data-archive-manage]').onclick=()=>openArchiveEditor();
+    window.addEventListener('mws:workspace-tab-v1',event=>{
+      const tab=event.detail?.tab;
+      if(tab==='announcementArchive'){renderArchive()}
+      else{
+        const panel=document.getElementById('mwsAnnouncementManager');
+        if(panel&&archiveSection.contains(panel))(document.getElementById('mwsSettingsAdminV2')||document.getElementById('settings'))?.prepend(panel);
+      }
+    });
+    new MutationObserver(renderArchive).observe(document.body,{attributes:true,attributeFilter:['data-mws-mode']});
+  }
+
   // Admin-only editor. All published data comes from the server-rendered manifest.
   function mountAnnouncementManager(){
     const settings=document.querySelector('#settings');
@@ -151,7 +215,7 @@
     let draft=[],busy=false,dirty=false,decoding=0,dragId=null;
     const pending=new Map();
     const release=id=>{const p=pending.get(id);if(p){URL.revokeObjectURL(p.preview);pending.delete(id)}};
-    const reset=()=>{for(const id of [...pending.keys()])release(id);draft=siteState.items.map(x=>({...x}));dirty=false;render()};
+    const reset=()=>{for(const id of [...pending.keys()])release(id);draft=archiveItems().map(x=>({...x}));dirty=false;render()};
     const message=s=>status.textContent=s;
     function action(label,fn,disabled=false){
       const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.disabled=busy||disabled;b.addEventListener('click',fn);return b;
@@ -179,7 +243,7 @@
       list.replaceChildren();
       $('[data-count]').textContent=draft.filter(x=>x.enabled!==false).length+'개 표시 · 총 '+draft.length+'개';
       $('[data-dirty]').textContent=dirty?'게시 전 변경사항':'게시됨';
-      $('[data-add]').disabled=busy||draft.length>=12||siteState.version==='unavailable';
+      $('[data-add]').disabled=busy||draft.length>=300||siteState.version==='unavailable';
       $('[data-publish]').disabled=busy||decoding>0||!dirty||siteState.version==='unavailable';
       $('[data-reset]').disabled=busy||!dirty;
       if(!draft.length){const empty=document.createElement('p');empty.className='muted small';empty.textContent='등록된 공지가 없습니다.';list.append(empty)}
@@ -196,6 +260,7 @@
         const body=document.createElement('div');body.className='mws-notice-editor-fields';
         const title=document.createElement('input');title.value=item.title;title.maxLength=120;title.placeholder='공지 제목';title.setAttribute('aria-label',(i+1)+'번 공지 제목');title.disabled=busy;
         title.addEventListener('input',()=>{item.title=title.value;markDirty()});
+        const date=document.createElement('input');date.type='date';date.value=item.date||'';date.setAttribute('aria-label','공지 날짜');date.disabled=busy;date.addEventListener('change',()=>{item.date=date.value;markDirty()});
         const controls=document.createElement('div');controls.className='row';controls.style.flexWrap='wrap';
         const file=document.createElement('input');file.type='file';file.accept='image/png,image/jpeg,image/webp';file.hidden=true;
         file.addEventListener('change',async()=>{
@@ -208,25 +273,25 @@
         });
         const up=action('위로',()=>move(item.id,i-1),i===0);up.dataset.noticeMove='up';up.setAttribute('aria-label',(i+1)+'번 공지 위로 이동');
         const down=action('아래로',()=>move(item.id,i+1),i===draft.length-1);down.dataset.noticeMove='down';down.setAttribute('aria-label',(i+1)+'번 공지 아래로 이동');
-        const toggle=action(item.enabled===false?'표시하기':'숨기기',()=>{item.enabled=item.enabled===false;markDirty();render()});toggle.dataset.noticeToggle='1';
-        const remove=action('삭제',()=>{if(!confirm('이 공지를 목록에서 삭제할까요? 게시하기 전에는 변경 취소로 복원할 수 있습니다.'))return;release(item.id);draft.splice(i,1);markDirty();render()});
+        const toggle=action(item.enabled===false||item.archived?'팝업 표시':'팝업 숨기기',()=>{item.enabled=item.enabled===false||item.archived;item.archived=!item.enabled;markDirty();render()});toggle.dataset.noticeToggle='1';
+        const remove=action('보관',()=>{if(!archiveItems().some(x=>x.id===item.id)){release(item.id);draft.splice(i,1)}else{item.enabled=false;item.archived=true}markDirty();render()},item.archived===true);
         remove.className='danger';
         controls.append(action(item.src?'이미지 교체':'이미지 선택',()=>file.click()),file,action('미리보기',()=>preview(item),!item.src),up,down,toggle,remove);
-        body.append(title,controls);row.append(handle,img,body);list.append(row);
+        body.append(title,date,controls);row.append(handle,img,body);list.append(row);
       });
     }
-    $('[data-add]').addEventListener('click',()=>{draft.push({id:crypto.randomUUID(),title:'',src:'',width:0,height:0,enabled:true});markDirty();render();list.lastElementChild?.querySelector('input')?.focus()});
+    $('[data-add]').addEventListener('click',()=>{draft.push({id:crypto.randomUUID(),title:'',src:'',width:0,height:0,enabled:true,date:dayKST(),archived:false});markDirty();render();list.lastElementChild?.querySelector('input')?.focus()});
     $('[data-reset]').addEventListener('click',()=>{reset();message('게시하지 않은 변경사항을 취소했습니다.')});
     $('[data-publish]').addEventListener('click',async()=>{
       if(busy||decoding>0||!dirty||document.body.dataset.mwsMode!=='admin')return;
       if(draft.some(x=>!x.title.trim()||!x.src)){message('모든 공지에 제목과 이미지를 등록하세요.');return}
       const form=new FormData();
-      form.append('manifest',JSON.stringify({version:siteState.version,items:draft.map(({id,title,width,height,enabled})=>({id,title,width,height,enabled:enabled!==false}))}));
+      form.append('manifest',JSON.stringify({version:siteState.version,items:draft.map(({id,title,width,height,enabled,date,archived})=>({id,title,width,height,enabled:enabled!==false,date,archived:archived===true}))}));
       let size=0;for(const [id,p] of pending){size+=p.file.size;form.append('image-'+id,p.file)}
       if(size>32*1024*1024){message('한 번에 최대 32MB까지 업로드할 수 있습니다.');return}
       busy=true;render();message('게시 중…');
       try{const res=await fetch('/api/site-announcements',{method:'POST',credentials:'same-origin',body:form});const data=await res.json();if(!res.ok)throw Error(data.error||'게시 실패');
-        siteState=data;announcements=data.items.filter(item=>item.enabled!==false);document.body.dataset.siteAnnouncements=encodeURIComponent(JSON.stringify(data));reset();message('공지 게시 완료. 새 접속부터 저장된 순서와 표시 상태가 적용됩니다.');
+        siteState=data;announcements=data.items.filter(item=>item.enabled!==false);document.body.dataset.siteAnnouncements=encodeURIComponent(JSON.stringify(data));reset();renderArchive();message('공지 게시 완료. 새 접속부터 저장된 순서와 표시 상태가 적용됩니다.');
       }catch(error){message(error.message||'게시 실패. 다시 시도하세요.')}
       finally{busy=false;render()}
     });

@@ -22,7 +22,7 @@ test('default list preserves existing notices and injection escapes markup',asyn
  const initial=await readAnnouncements(env);
  assert.deepEqual(initial.items,DEFAULT_ANNOUNCEMENTS);
  const html=injectAnnouncements('<body class="app"><script src="assets/announcement-carousel-v1.js?v=11"></script>',{version:'test',items:[{title:"' <script> &"}]});
- assert(html.includes('v=13'));
+ assert(html.includes('v=14'));
  const encoded=html.match(/data-site-announcements='([^']+)'/)[1];
  assert.equal(JSON.parse(decodeURIComponent(encoded)).items[0].title,"' <script> &");
  assert(!encoded.includes('<'));
@@ -61,4 +61,17 @@ test('visibility and ordering persist together and omitted enabled retains store
  const state=await saved.json();assert.deepEqual(state.items.map(x=>x.id),items.map(x=>x.id));assert.equal(state.items[0].enabled,false);
  const next=await handleAnnouncements(request(state.version,state.items.map(({id,title})=>({id,title}))),env,admin);
  assert.equal(next.status,200);assert.equal((await next.json()).items[0].enabled,false);
+});
+
+test('historical archive survives omission, editing and republication without a new upload',async()=>{
+ const {env}=fixture();const initial=await readAnnouncements(env);
+ assert.deepEqual(initial.archive.map(x=>x.id),['mount','warrior']);
+ const cleared=await handleAnnouncements(request(initial.version,[]),env,admin);
+ assert.equal(cleared.status,200);const state=await cleared.json();
+ assert.equal(state.items.length,0);assert.equal(state.archive.length,5);
+ const mount=state.archive.find(x=>x.id==='mount');
+ const saved=await handleAnnouncements(request(state.version,[{id:mount.id,title:'천골마 수정',date:'2026-11-21',enabled:true,archived:false}]),env,admin);
+ assert.equal(saved.status,200);const next=await saved.json();
+ assert.equal(next.items[0].title,'천골마 수정');assert.equal(next.items[0].src,mount.src);
+ assert.equal(next.archive.length,4);assert.equal(next.archive.some(x=>x.id===mount.id),false);
 });
