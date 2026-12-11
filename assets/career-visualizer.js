@@ -123,7 +123,9 @@
       '와우 포에버':[['gold','전사 1위','당시 방송 제목 기준']],
       '와우 포에버 천골마':[['gold','첫 스트리머 천골마','공지 기준']],
       '와우 포에버 만렙 분노 전사':[['gold','길드 최초 만렙 분노 전사','같이와포하자']],
-      '와우 포에버 성검 원정대':[['gold','달렌드의 성검 획득','원정대 공동 성과']]
+      '와우 포에버 성검 원정대':[['gold','달렌드의 성검 획득','원정대 공동 성과']],
+      '40인 던전 오닉시아 클리어':[['gold','40인 던전 클리어','12월 11일']],
+      '10인 던전 지하 심굴 클리어':[['gold','10인 던전 클리어','12월 12일']]
     };
     // One verified game/platform image per recorded event; event-specific stills
     // take precedence over the platform cover. No guessed games for legacy rows.
@@ -149,6 +151,8 @@
       wowmount:['WoW Forever · 천골마','assets/announcements/20261121-mount.webp'],
       wowwarrior:['WoW Forever · 전사','assets/announcements/20261121-warrior.webp'],
       wowsword:['WoW Forever · 성검 원정대','assets/announcements/20261121-expedition.webp'],
+      wowonyxia:['WoW Forever · 오닉시아'],
+      wowdeep:['WoW Forever · 지하 심굴'],
       f1:['F1 25',steam(3059520)]
     };
     const recordArt={
@@ -391,6 +395,21 @@
       if(/제작|몸연기|주최|운영|개장|시작|창설|개설|공개/.test(s))return 'creative';
       return 'neutral';
     }
+    // Reuse the already-delivered announcement manifest; never fetch or guess image IDs.
+    const raidNoticeNames={wowonyxia:'오닉시아',wowdeep:'지하심굴'};
+    function raidNoticeImage(key){
+      const target=raidNoticeNames[key];
+      if(!target)return '';
+      try{
+        const items=JSON.parse(decodeURIComponent(document.body.dataset.siteAnnouncements||'')).items;
+        if(!Array.isArray(items))return '';
+        const matches=items.filter(item=>{
+          const title=typeof item?.title==='string'?norm(item.title):'';
+          return title.includes(target)&&!Object.values(raidNoticeNames).some(other=>other!==target&&title.includes(other))&&typeof item.src==='string'&&/^\/media\/site-announcement\/[a-f0-9-]{36}$/.test(item.src);
+        });
+        return matches.length===1?matches[0].src:'';
+      }catch{return ''}
+    }
     function makeCard(r){
       const entry=node('div','cv-entry'); entry.dataset.record=String(r.id);entry.dataset.tone=tone(r);
       const card=node('details','cv-card');
@@ -406,8 +425,8 @@
       const key=artFor(r),media=art[key],reference=recordReferences[r.name];
       if(media){
         const cover=node('span','cv-media');cover.dataset.art=key;
-        const image=node('img','cv-image');image.alt='';image.loading='lazy';image.decoding='async';image.src=media[1]?.startsWith('assets/announcements/')?media[1]:'assets/career-media/'+key+'.webp';
-        image.addEventListener('error',()=>{image.hidden=true;cover.classList.add('cv-media-unavailable')},{once:true});
+        const image=node('img','cv-image');image.alt='';image.loading='lazy';image.decoding='async';image.src=raidNoticeNames[key]?(raidNoticeImage(key)||'assets/career-media/wow.webp'):(media[1]?.startsWith('assets/announcements/')?media[1]:'assets/career-media/'+key+'.webp');
+        image.addEventListener('error',()=>{if(raidNoticeNames[key]&&!image.getAttribute('src').endsWith('/wow.webp')){image.src='assets/career-media/wow.webp';return}image.hidden=true;cover.classList.add('cv-media-unavailable')});
         cover.append(image,node('span','cv-media-label',media[0]));summary.classList.add('cv-with-media');summary.append(cover);
       }
       if(!media&&reference?.image){
