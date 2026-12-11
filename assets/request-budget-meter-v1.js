@@ -120,7 +120,7 @@ window.mwsRequestBudgetReportV1=()=>({...meter.report(),supported,scope:'current
 function bind(){
  const panel=document.getElementById('mwsRequestBudgetSettings'),details=document.getElementById('mwsRequestBudgetDetails'),out=document.getElementById('mwsRequestBudgetOutput');
  if(!panel||!details||!out)return;
- function syncMode(){panel.hidden=document.body.dataset.mwsMode!=='admin';if(panel.hidden)details.open=false}
+ function syncMode(){panel.hidden=document.body.dataset.mwsMode!=='admin'||new URL(location.href).searchParams.get('diagnostics')!=='1';if(panel.hidden)details.open=false}
  function render(){
   if(panel.hidden||!details.open)return;
   const r=window.mwsRequestBudgetReportV1();
