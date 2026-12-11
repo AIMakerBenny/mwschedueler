@@ -14,6 +14,9 @@ on:
       - 'scripts/qa-public-entry-v1-browser.mjs'
       - 'scripts/qa-login-ready-v2.test.mjs'
       - 'src/cf-v111-entry.js'
+      - 'src/cf-v111-auth.js'
+      - 'src/site-announcements-v1.js'
+      - 'scripts/qa-site-announcements-v1.test.mjs'
       - '.github/workflows/qa-announcement-carousel-v1.yml'
 permissions:
   contents: read
@@ -30,6 +33,7 @@ jobs:
           node-version: '24'
       - shell: bash scripts/mws-v3-network-only.sh bash -eo pipefail {0}
         run: node --check assets/announcement-carousel-v1.js
+      - run: node --test scripts/qa-site-announcements-v1.test.mjs
       - shell: bash scripts/mws-v3-network-only.sh bash -eo pipefail {0}
         run: node scripts/qa-announcement-carousel-v1-browser.mjs
       - shell: bash scripts/mws-v3-network-only.sh bash -eo pipefail {0}

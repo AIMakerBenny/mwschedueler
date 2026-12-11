@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DEFAULT_ANNOUNCEMENTS,readAnnouncements,injectAnnouncements,handleAnnouncements} from '../src/site-announcements-v1.js';
+function fixture(){
+ let row=null;const objects=new Map();
+ const env={DB:{prepare(sql){return {bind(...args){return {async first(){return row===null?null:{value:row}},async run(){
+  const insert=sql.startsWith('INSERT');const ok=insert?row===null:row===args[2];
+  if(ok)row=insert?args[1]:args[0];
+  return {meta:{changes:Number(ok)}};
+ }}}}}},IMAGES:{async put(key,bytes,options){objects.set(key,{body:bytes,httpMetadata:options.httpMetadata,httpEtag:'"test"'})},async get(key){return objects.get(key)},async delete(key){objects.delete(key)}}};
+ return {env,objects};
+}
+const origin='https://mws.example';
+const admin=async()=>({id:'test'});
+function request(version,items,{originHeader=origin,file}={}){
+ const data=new FormData();data.append('manifest',JSON.stringify({version,items}));
+ if(file)data.append('image-'+file.id,file.blob,'notice.png');
+ return new Request(origin+'/api/site-announcements',{method:'POST',headers:{origin:originHeader},body:data});
+}
+test('default list preserves existing notices and injection escapes markup',async()=>{
+ const {env}=fixture();
+ const initial=await readAnnouncements(env);
+ assert.deepEqual(initial.items,DEFAULT_ANNOUNCEMENTS);
+ const html=injectAnnouncements('<body class="app"><script src="assets/announcement-carousel-v1.js?v=11"></script>',{version:'test',items:[{title:"' <script> &"}]});
+ assert(html.includes('v=12'));
+ const encoded=html.match(/data-site-announcements='([^']+)'/)[1];
+ assert.equal(JSON.parse(decodeURIComponent(encoded)).items[0].title,"' <script> &");
+ assert(!encoded.includes('<'));
+});
+test('admin-only, same-origin, existing notices can be reordered and cleared with version guard',async()=>{
+ const {env}=fixture();const items=DEFAULT_ANNOUNCEMENTS.slice().reverse();
+ assert.equal((await handleAnnouncements(request('initial',items),env,async()=>null)).status,401);
+ assert.equal((await handleAnnouncements(request('initial',items,{originHeader:'https://other.example'}),env,admin)).status,403);
+ const saved=await handleAnnouncements(request('initial',items),env,admin);
+ assert.equal(saved.status,200);
+ const state=await saved.json();assert.equal(state.items[0].id,items[0].id);
+ assert.equal((await handleAnnouncements(request('initial',[]),env,admin)).status,409);
+ assert.equal((await handleAnnouncements(request(state.version,[]),env,admin)).status,200);
+ assert.deepEqual((await readAnnouncements(env)).items,[]);
+});
+test('reject forged URL, invalid image, and duplicate IDs; accept uploaded image bytes',async()=>{
+ const {env,objects}=fixture();
+ const item={id:'new',title:'오닉시아 토벌 성공',src:'https://untrusted.example/a.png',width:1,height:1};
+ assert.equal((await handleAnnouncements(request('initial',[item]),env,admin)).status,400);
+ const fake={id:'new',blob:new Blob(['<html>'],{type:'image/png'})};
+ assert.equal((await handleAnnouncements(request('initial',[item],{file:fake}),env,admin)).status,400);
+ assert.equal((await handleAnnouncements(request('initial',[DEFAULT_ANNOUNCEMENTS[0],DEFAULT_ANNOUNCEMENTS[0]]),env,admin)).status,400);
+ const bytes=Uint8Array.from([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82,0,0,0,1,0,0,0,1]);
+ const file={id:'new',blob:new Blob([bytes],{type:'image/png'})};
+ const published=await handleAnnouncements(request('initial',[item],{file}),env,admin);
+ assert.equal(published.status,200);const state=await published.json();
+ assert.equal(objects.size,1);assert.match(state.items[0].src,/^\/media\/site-announcement\/[a-f0-9-]+$/);
+ const media=await handleAnnouncements(new Request(origin+state.items[0].src),env,async()=>null);
+ assert.equal(media.status,200);assert.equal(media.headers.get('content-type'),'image/png');
+ assert.deepEqual(new Uint8Array(await media.arrayBuffer()),bytes);
+});
