@@ -927,6 +927,24 @@ window.updateEventBroadcastDurationPreviewV1=updateEventBroadcastDurationPreview
   document.getElementById(id)?.addEventListener('change',updateEventBroadcastDurationPreviewV1);
 });
 function category(id){return data.categories.find(c=>c.id===id)}
+// Legacy event colors are snapshots; use current category color unless a new explicit override applies.
+function resolveEventColorV1(event,groupColor=''){
+  if(event?.restDay)return '#e85d75';
+  const cat=category(event?.categoryId),base=cat?.color;
+  if(base){
+    const override=event?.categoryColorOverrideV1;
+    if(override?.categoryId===cat.id&&override.baseColor===base&&/^#[0-9a-f]{6}$/i.test(override.color||''))return override.color;
+    return base;
+  }
+  return groupColor||event?.color||'#64748b';
+}
+function clearCategoryColorOverridesV1(id){
+  for(const event of [...(data.events||[]),...(data.scheduleClipboard||[]).map(item=>item?.event)]){
+    if(event?.categoryId===id&&event.categoryColorOverrideV1)delete event.categoryColorOverrideV1;
+  }
+}
+window.mwsResolveEventColorV1=resolveEventColorV1;
+
 function contact(id){return data.contacts.find(c=>c.id===id)}
 function activeEvents(){return data.events}
 // A scheduled start is expressed in Korean local time, regardless of the device timezone.
@@ -1091,7 +1109,7 @@ let dashboardPinnedEventId=null;
 let dashboardHoverEventId=null;
 
 function dashboardUpcomingCardHTML(e){
-  const cat=category(e.categoryId),[d,t]=checklistProgress(e),color=e.restDay?'#e85d75':(e.color||cat?.color||'#64748b');
+  const cat=category(e.categoryId),[d,t]=checklistProgress(e),color=resolveEventColorV1(e);
   const pinClass=dashboardPinnedEventId===e.id?'pinned':'';
   if(e.restDay){
     return `<div class="event-card rest-event dashboard-upcoming-card ${pinClass}"
@@ -1147,7 +1165,7 @@ function dashboardDetailHTML(e){
     <div class="row" style="margin-top:15px"><button class="secondary" onclick="event.stopPropagation();openEvent('${e.id}')">수정</button></div>`;
   }
 
-  const cat=category(e.categoryId),[done,total,pct]=checklistProgress(e),people=eventParticipantRows(e),color=cat?.color||'#64748b';
+  const cat=category(e.categoryId),[done,total,pct]=checklistProgress(e),people=eventParticipantRows(e),color=resolveEventColorV1(e);
   const memos=e.checklist||[];
   const description=(e.description||'').trim();
   return `<div class="space" style="align-items:flex-start">
@@ -1264,7 +1282,7 @@ document.addEventListener('pointerdown',e=>{
 window.openEventUrl=id=>{const e=data.events.find(x=>x.id===id);if(e?.url)window.open(e.url,'_blank','noopener')}
 
 function reminderCardHTML(e){
-  const cat=category(e.categoryId),color=e.restDay?'#e85d75':(e.color||cat?.color||'#64748b');
+  const cat=category(e.categoryId),color=resolveEventColorV1(e);
   const people=eventParticipantRows(e);
   const checks=e.checklist||[];
   const [done,total,pct]=checklistProgress(e);
@@ -1415,7 +1433,7 @@ function calendarGamePreviewHTMLV3(event){
 function calendarPreviewHTML(e){
   const detail=arguments[1]?.detail===true;
   const cat=category(e.categoryId),linkedGroup=data.contentGroups?.find(g=>g.id===e.contentGroupId);
-  const color=e.restDay?'#e85d75':(linkedGroup?.color||e.color||cat?.color||'#64748b');
+  const color=resolveEventColorV1(e,linkedGroup?.color);
   if(e.restDay){
     return `${detail?'<div class="mws-detail-heading-v2"><span class="chip">휴방</span></div>':`<div class="space"><div class="calendar-preview-title">휴방</div><span class="chip" style="border-color:${color}">휴방</span></div>`}
     ${detail?`<div class="event-meta mws-detail-time-v1"><span class="mws-detail-date-v1">${formatDateWeekday(e.date)}</span><strong class="mws-detail-clock-v1">하루 종일</strong></div>`:`<div class="event-meta"><span>${formatDateWeekday(e.date)}</span><span>하루 종일</span></div>`}`;
@@ -1432,7 +1450,7 @@ function calendarPreviewHTML(e){
     <span class="mws-detail-date-v1">${formatDateWeekday(e.date)}</span>
     <strong class="mws-detail-clock-v1">${start?esc(start):'시간 미정'}${start&&end?` <span aria-hidden="true">–</span> ${esc(end)}`:''}</strong>
     <div class="mws-detail-time-foot-v1">${broadcastDuration?`<span class="calendar-preview-broadcast-duration-v1">${esc(broadcastDuration)}</span>`:start?`<span>${end?'시간 합계 미확정':'종료 시간 미정'}</span>`:''}${overnight?'<span class="mws-detail-nextday-v1">다음 날 종료</span>':''}</div>
-    ${linkedGroup?`<span class="calendar-preview-content-group-v2" style="border-color:${color}">${esc(linkedGroup.name)}</span>`:''}${groupRange}
+    ${linkedGroup?`<span class="calendar-preview-content-group-v2" style="border-color:${linkedGroup.color||color}">${esc(linkedGroup.name)}</span>`:''}${groupRange}
   </div>`:'';
   const chips=`${deviceChip(e)}${cat?`<span class="chip" style="border-color:${color}">${esc(cat.name)}</span>`:''}`;
   return `${detail?`<div class="mws-detail-heading-v2">${chips}</div>`:`<div class="space" style="align-items:flex-start"><div class="calendar-preview-title">${esc(e.title)}</div><div class="row">${chips}</div></div>`}
@@ -1440,7 +1458,7 @@ function calendarPreviewHTML(e){
     <span>${formatDateWeekday(e.date)}</span>
     ${e.start==='TBD'?'':`<span>${formatTimeKorean(e.start)}${e.end&&e.end!=='TBD'?` - ${formatTimeKorean(e.end)}`:''}</span>`}
     ${broadcastDuration?`<span class="calendar-preview-broadcast-duration-v1">${esc(broadcastDuration)}</span>`:''}
-    ${linkedGroup?`<span class="calendar-preview-content-group-v2" style="border-color:${color}">${esc(linkedGroup.name)}</span>`:''}${groupRange}
+    ${linkedGroup?`<span class="calendar-preview-content-group-v2" style="border-color:${linkedGroup.color||color}">${esc(linkedGroup.name)}</span>`:''}${groupRange}
   </div>`}
   ${gamePreview}
   <div class="reminder-section" style="margin-top:10px;padding-top:9px">
@@ -1629,7 +1647,7 @@ function calendarSearchParticipantNamesV172(event){
 }
 function calendarSearchResultCardV172(event,query){
   const cat=category(event.categoryId);
-  const color=event.color||cat?.color||'#64748b';
+  const color=resolveEventColorV1(event);
   const preview=calendarGamePreviewV3(event);
   const game=preview?.name||calendarSearchGameFieldsV173(event)[0]||'';
   const people=calendarSearchParticipantNamesV172(event);
@@ -1879,7 +1897,7 @@ function createEventFromClipboardItem(templateId,date){
 window.createEventFromClipboardItem=createEventFromClipboardItem;
 
 function clipboardChipColor(event){
-  return event.restDay?'#e85d75':(category(event.categoryId)?.color||'#64748b');
+  return resolveEventColorV1(event);
 }
 function renderCalendarClipboard(){
   const items=Array.isArray(data.scheduleClipboard)?data.scheduleClipboard:[];
@@ -2066,7 +2084,7 @@ function openCalendarEventDetailsV1(id){
   const checklist=Array.isArray(event.checklist)&&event.checklist.length?section('체크리스트',`<ul>${event.checklist.map(item=>`<li>${item.done?'완료 · ':''}${esc(item.text||'')}</li>`).join('')}</ul>`):'';
   const url=link?section('공지',`<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">공지 열기</a>`):'';
   window.mwsCalendarDetailsV1?.open({id:String(event.id),title:event.restDay?'휴방':event.title,anchor:anchor?.isConnected?anchor:undefined,
-    html:calendarPreviewHTML(event,{detail:true})+description+memo+checklist+url,
+    color:resolveEventColorV1(event),html:calendarPreviewHTML(event,{detail:true})+description+memo+checklist+url,
     onRefresh:()=>openCalendarEventDetailsV1(event.id),
     onEdit:()=>{openEvent(event.id);requestAnimationFrame(()=>document.getElementById('evTitle')?.focus())}});
 }
@@ -2267,7 +2285,7 @@ function renderCalendar(){
       <div class="daynum"><button type="button" class="calendar-date-number-v3" data-calendar-people-date="${ds}" aria-label="${ds} 오늘 함께한 사람 보기 및 수정">${d.getDate()}</button></div>
       <div class="calendar-day-events-v2" tabindex="0" aria-label="${ds} 일정 ${evs.length}개">${evs.map(e=>{
         const groupColor=groupColors.get(e.contentGroupId);
-        const color=e.restDay?'#e85d75':(groupColor||e.color||category(e.categoryId)?.color||'#64748b');
+        const color=resolveEventColorV1(e,groupColor);
         const startLabel=e.start&&e.start!=='TBD'?String(e.start).slice(0,5):e.historicalRecord?.basis==='publication'?'공개':e.historicalRecord?.basis==='announcement'?'공지':'미정';
         const label=e.restDay?'<span class="calendar-card-title-v2">휴방</span>':`<span class="calendar-card-title-v2">${esc(e.title)}</span><time class="calendar-start-v2" data-clock-state="${startLabel==='미정'?'unknown':startLabel==='공개'||startLabel==='공지'?'record':'known'}">${esc(startLabel)}</time>`;
         const isVR=!e.restDay&&e.device==='VR';
@@ -2486,7 +2504,7 @@ function selectCategoryPaletteColor(color){
   }else if(categoryPaletteTarget.mode==='settings'&&categoryPaletteTarget.categoryId){
     const c=category(categoryPaletteTarget.categoryId);
     if(c){
-      c.color=color;
+      if(c.color!==color){clearCategoryColorOverridesV1(c.id);c.color=color;}
       closeCategoryColorPalette();
       saveData('카테고리 색상 수정');
       return;
@@ -3536,7 +3554,7 @@ function openEvent(id=null,date=null){
   setEventFavoriteState(Boolean(e?.favorite));
   const evDate=e?.date||date||ymd(new Date());document.getElementById('evDate').value=evDate;document.querySelector('#evDateDisplay span').textContent=formatDate(evDate);
   document.getElementById('evCategory').value=e?.categoryId||'';syncCategoryColor();
-  if(e?.color){document.getElementById('evCategoryColor').value=e.color;document.getElementById('evCategoryColorSwatch').style.background=e.color;}
+  if(e){const color=resolveEventColorV1(e);document.getElementById('evCategoryColor').value=color;document.getElementById('evCategoryColorSwatch').style.background=color;}
   const start=e?(e.start||'TBD'):'TBD',end=e?(e.end||'TBD'):'TBD';document.getElementById('evStart').value=start;document.querySelector('#evStartDisplay span').textContent=start==='TBD'?'미지정':formatTimeKorean(start);
   document.getElementById('evEnd').value=end;document.querySelector('#evEndDisplay span').textContent=end==='TBD'?'미지정':formatTimeKorean(end);
   updateEventBroadcastDurationPreviewV1();
@@ -3609,7 +3627,7 @@ document.getElementById('saveEventBtn').onclick=()=>{
     favorite:eventFavoriteState,
     date,start:document.getElementById('evStart').value||'TBD',
     end:document.getElementById('evEnd').value||'TBD',
-    categoryId,color,contentGroupId:document.getElementById('evContentGroupV2')?.value||'',
+    categoryId,color,categoryColorOverrideV1:c?.color&&color!==c.color?{categoryId,baseColor:c.color,color}:null,contentGroupId:document.getElementById('evContentGroupV2')?.value||'',
     participants:payloadParticipants,participantStatuses:payloadStatuses,autoSelfParticipantId,
     url:document.getElementById('evUrl').value.trim(),
     description:document.getElementById('evDescription').value.trim(),
@@ -3797,7 +3815,7 @@ function renderFavoriteSchedules(){
     const end=e.end==='TBD'?'미확정':formatTimeKorean(e.end);
     return `<article class="favorite-schedule-card"
       data-event-id="${e.id}"
-      style="border-left-color:${e.color||cat?.color||'var(--accent)'}"
+      style="border-left-color:${resolveEventColorV1(e)}"
       onclick="openEvent('${e.id}')">
       <span class="favorite-schedule-star" title="북마크">★</span>
       <div class="favorite-schedule-title">${esc(e.title)}</div>
@@ -5986,6 +6004,7 @@ window.commitCategoryName=(id,val)=>{
 window.updateCategory=(id,key,val)=>{
   const c=category(id);
   if(!c)return;
+  if(key==='color'&&c.color!==val)clearCategoryColorOverridesV1(id);
   c[key]=val;
   saveData('카테고리 수정');
 };
@@ -8028,7 +8047,7 @@ function filteredFavoriteEvents(){
 function renderFavoriteSchedules(){
   const all=favoriteEvents(),arr=filteredFavoriteEvents(),list=document.getElementById('favoriteScheduleList'),countTab=document.getElementById('favoriteScheduleCountChip'),total=document.getElementById('favoriteTotalChip'),upcoming=document.getElementById('favoriteUpcomingChip'),completed=document.getElementById('favoriteCompletedChip'),today=todayKST();
   if(countTab)countTab.textContent=String(all.length);if(total)total.textContent=`즐겨찾기 ${all.length}개`;if(upcoming)upcoming.textContent=`예정 ${all.filter(e=>(e.date||'')>=today).length}개`;if(completed)completed.textContent=`지난 일정 ${all.filter(e=>(e.date||'')<today).length}개`;renderFavoriteFolderBar();if(!list)return;
-  list.innerHTML=arr.length?arr.map(e=>{const cat=category(e.categoryId),status=favoriteStatus(e),participantNames=(e.participants||[]).map(id=>contact(id)?.name).filter(Boolean),time=e.start==='TBD'?'미확정':formatTimeKorean(e.start),end=e.end==='TBD'?'미확정':formatTimeKorean(e.end),folder=favoriteFolderById(e.favoriteFolderId);return `<article class="favorite-schedule-card" draggable="true" data-event-id="${e.id}" style="border-left-color:${e.color||cat?.color||'var(--accent)'}" ondragstart="favoriteDragStart('${e.id}',event)" ondragend="favoriteDragEnd(event)" onclick="openEvent('${e.id}')"><span class="favorite-schedule-star" title="즐겨찾기">★</span><div class="favorite-schedule-title">${esc(e.title)}</div><div class="favorite-schedule-meta"><span>${formatDateWeekday(e.date)}</span><span>${time}${e.end?` - ${end}`:''}</span>${e.device?`<span class="chip device-chip">${esc(e.device)}</span>`:''}${cat?`<span class="chip" style="border-color:${cat.color}">${esc(cat.name)}</span>`:''}<span class="favorite-status ${status.key}">${status.label}</span></div>${folder?`<div class="favorite-schedule-folder-chip">▰ ${esc(folder.name)}</div>`:''}<div class="favorite-participants">${(e.participants||[]).length?(e.participants||[]).map(favoriteParticipantHTML).join(''):'<span class="muted small">참가자 없음</span>'}</div><div class="muted small" style="margin-top:11px">${participantNames.length?`참가자 ${participantNames.map(esc).join(', ')}`:'참가자 없음'}</div></article>`}).join(''):`<div class="favorite-empty">${all.length?'현재 폴더 또는 검색 조건에 맞는 즐겨찾기 컨텐츠가 없습니다.':'아직 즐겨찾기한 컨텐츠가 없습니다. 스케줄 수정창의 별을 눌러 추가해 보세요.'}</div>`
+  list.innerHTML=arr.length?arr.map(e=>{const cat=category(e.categoryId),status=favoriteStatus(e),participantNames=(e.participants||[]).map(id=>contact(id)?.name).filter(Boolean),time=e.start==='TBD'?'미확정':formatTimeKorean(e.start),end=e.end==='TBD'?'미확정':formatTimeKorean(e.end),folder=favoriteFolderById(e.favoriteFolderId);return `<article class="favorite-schedule-card" draggable="true" data-event-id="${e.id}" style="border-left-color:${resolveEventColorV1(e)}" ondragstart="favoriteDragStart('${e.id}',event)" ondragend="favoriteDragEnd(event)" onclick="openEvent('${e.id}')"><span class="favorite-schedule-star" title="즐겨찾기">★</span><div class="favorite-schedule-title">${esc(e.title)}</div><div class="favorite-schedule-meta"><span>${formatDateWeekday(e.date)}</span><span>${time}${e.end?` - ${end}`:''}</span>${e.device?`<span class="chip device-chip">${esc(e.device)}</span>`:''}${cat?`<span class="chip" style="border-color:${cat.color}">${esc(cat.name)}</span>`:''}<span class="favorite-status ${status.key}">${status.label}</span></div>${folder?`<div class="favorite-schedule-folder-chip">▰ ${esc(folder.name)}</div>`:''}<div class="favorite-participants">${(e.participants||[]).length?(e.participants||[]).map(favoriteParticipantHTML).join(''):'<span class="muted small">참가자 없음</span>'}</div><div class="muted small" style="margin-top:11px">${participantNames.length?`참가자 ${participantNames.map(esc).join(', ')}`:'참가자 없음'}</div></article>`}).join(''):`<div class="favorite-empty">${all.length?'현재 폴더 또는 검색 조건에 맞는 즐겨찾기 컨텐츠가 없습니다.':'아직 즐겨찾기한 컨텐츠가 없습니다. 스케줄 수정창의 별을 눌러 추가해 보세요.'}</div>`
 }
 window.renderFavoriteSchedules=renderFavoriteSchedules;
 

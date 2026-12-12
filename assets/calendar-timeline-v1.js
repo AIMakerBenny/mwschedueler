@@ -138,7 +138,7 @@
       const ids = [...new Set(Array.isArray(event.participants) ? event.participants : [])];
       const participants = ids.map(id => people.get(id)).filter(Boolean);
       const group = groupMap.get(event.contentGroupId);
-      const color = /^#[\da-f]{3}(?:[\da-f]{3})?$/i.test(group?.color || '') ? group.color : '';
+      const color = root.mwsResolveEventColorV1?.(event,group?.color) || (/^#[\da-f]{3}(?:[\da-f]{3})?$/i.test(group?.color || '') ? group.color : '');
       const time = /^\d{2}:\d{2}$/.test(event.start || '') ? event.start : '';
       const end = /^\d{2}:\d{2}$/.test(event.end || '') ? event.end : '';
       const entry = {title, game, time, end, participants, participantCount: ids.length,

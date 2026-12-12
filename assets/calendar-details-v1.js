@@ -305,7 +305,7 @@
     prev.disabled=selected===days[0];next.disabled=selected===days.at(-1);todayButton.disabled=!days.includes(today)||selected===today;
     const items=(typeof activeEvents==='function'?activeEvents():[]).filter(e=>e.date===selected).slice().sort((a,b)=>Number(!!b.restDay)-Number(!!a.restDay)||String(a.start||'99:99').replace('TBD','99:99').localeCompare(String(b.start||'99:99').replace('TBD','99:99')));
     const colors=new Map([...grid.querySelectorAll('.mini-event[data-evid]')].map(el=>[el.dataset.evid,el.style.getPropertyValue('--content-group-color')]));
-    const view=items.map(e=>({id:String(e.id),title:e.restDay?'휴방':String(e.title||'제목 없음'),time:timeLabel(e),device:e.restDay?'':String(e.device||''),people:Array.isArray(e.participants)?e.participants.length:0,color:colors.get(String(e.id))||'',rest:!!e.restDay}));
+    const view=items.map(e=>({id:String(e.id),title:e.restDay?'휴방':String(e.title||'제목 없음'),time:timeLabel(e),device:e.restDay?'':String(e.device||''),people:Array.isArray(e.participants)?e.participants.length:0,color:window.mwsResolveEventColorV1?.(e)||colors.get(String(e.id))||'',rest:!!e.restDay}));
     heading.textContent=new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',weekday:'long',timeZone:'UTC'}).format(new Date(selected+'T00:00:00Z'));
     count.textContent=items.length+'개 일정';
     mark();
