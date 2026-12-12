@@ -2,13 +2,15 @@
   const section = document.getElementById('careerTimeline');
   const source = section?.querySelector('.career-tree');
   if (!source) return;
-  let controller;
+  let controller, preparing=false, prepared=false;
   const activation = () => {
     if (section.classList.contains('active')) {
-      if (!controller) controller = mount();
-      else controller.resize();
+      if (controller) controller.resize();
+      else if (prepared||!window.mwsCareerEditor) controller=mount();
+      else if(!preparing){preparing=true;window.mwsCareerEditor.prepare().finally(()=>{prepared=true;preparing=false;activation()})}
     } else controller?.suspend();
   };
+  section.addEventListener('career-timeline-updated',()=>{controller?.destroy();controller=undefined;activation()});
   new MutationObserver(activation).observe(section,{attributes:true,attributeFilter:['class']});
   activation();
 
@@ -307,12 +309,16 @@
           const info = li.querySelector('p').textContent;
           const tags = [...li.querySelectorAll('.career-tags span')].map(el=>el.textContent);
           const date = month.querySelector('h3').textContent;
-          const [headline, context, caption, extra] = presentation[year+' '+name] || presentation[name] || [li.dataset.achievement || name,li.dataset.context||'',name,li.dataset.extra||''];
+          const edited=li.dataset.careerEdited==='1',oldName=li.dataset.originalName||name,oldYear=li.dataset.originalYear||year;
+          const [headline, context, caption, extra] = (!edited&&(presentation[year+' '+name] || presentation[name])) || [li.dataset.achievement || name,li.dataset.context||'',name,li.dataset.extra||''];
+          const displayInfo=edited?info:(descriptions[year+' '+name]||descriptions[name]||info);
+          const recordKey=li.dataset.careerKey,customImage=li.hasAttribute('data-career-image')?li.dataset.careerImage:null;
+          const displayDate=li.dataset.careerDate?.length===10?Number(li.dataset.careerDate.slice(5,7))+'월 '+Number(li.dataset.careerDate.slice(8,10))+'일':date;
           const synonyms = aliases.filter(([re])=>re.test(name)).map(([,alias])=>alias);
-          const artKey=li.dataset.art;
+          const artKey=li.dataset.art||recordArt[oldYear+' '+oldName]||recordArt[oldName];
           const media=art[artFor({year,name,artKey,tags})];
-          const results=outcomes[year+' '+name]||outcomes[name]||[];
-          rows.push({id:rows.length,year,date,month:parseInt(date),name,info,tags,headline,context,caption,extra,artKey,results,
+          const results=outcomes[oldYear+' '+oldName]||outcomes[oldName]||[];
+          rows.push({id:rows.length,year,date,month:parseInt(date),name,info,tags,headline,context,caption,extra,artKey,results,recordKey,customImage,oldName,displayInfo,displayDate,
             terms:norm([year,date,name,info,headline,context,extra||'',...tags,caption,media?.[0]||'',...results.flatMap(([,label,detail])=>[label,detail]),...synonyms].join(' '))});
         }
       }
@@ -423,14 +429,20 @@
       if(r.context)copy.append(node('span','cv-context',r.context));
       if(r.extra&&!r.results.length&&!/미확인/.test(r.extra)&&r.extra!==r.info)copy.append(node('span','cv-extra',r.extra));
       summary.append(copy);
-      const key=artFor(r),media=art[key],reference=recordReferences[r.name];
-      if(media){
+      const key=artFor(r),media=art[key],reference=recordReferences[r.oldName||r.name];
+      if(r.customImage){
+        const cover=node('span','cv-media');cover.dataset.art='custom';
+        const image=node('img','cv-image');image.alt=r.name;image.loading='lazy';image.decoding='async';image.src=r.customImage;
+        image.addEventListener('error',()=>{image.hidden=true;cover.classList.add('cv-media-unavailable')});
+        cover.append(image,node('span','cv-media-label',r.name));summary.classList.add('cv-with-media');summary.append(cover);
+      }
+      if(r.customImage===null&&media){
         const cover=node('span','cv-media');cover.dataset.art=key;
         const image=node('img','cv-image');image.alt='';image.loading='lazy';image.decoding='async';image.src=raidNoticeNames[key]?(raidNoticeImage(key)||'assets/career-media/wow.webp'):(media[1]?.startsWith('assets/announcements/')?media[1]:'assets/career-media/'+key+'.webp');
         image.addEventListener('error',()=>{if(raidNoticeNames[key]&&!image.getAttribute('src').endsWith('/wow.webp')){image.src='assets/career-media/wow.webp';return}image.hidden=true;cover.classList.add('cv-media-unavailable')});
         cover.append(image,node('span','cv-media-label',media[0]));summary.classList.add('cv-with-media');summary.append(cover);
       }
-      if(!media&&reference?.image){
+      if(r.customImage===null&&!media&&reference?.image){
         const cover=node('span','cv-media cv-reference-media');cover.dataset.reference=reference.style;
         const image=node('img','cv-image cv-reference-image');
         image.alt=reference.label;image.loading='lazy';image.decoding='async';image.referrerPolicy='no-referrer';
@@ -440,9 +452,9 @@
         summary.classList.add('cv-with-media');summary.append(cover);
       }
       const detail=node('div','cv-detail');
-      const meta=node('span','cv-detail-meta',[r.year==='레거시'?'':r.year+'년 '+r.date,media?media[0]:''].filter(Boolean).join(' · '));
+      const meta=node('span','cv-detail-meta',[r.year==='레거시'?'':r.year+'년 '+r.displayDate,media?media[0]:''].filter(Boolean).join(' · '));
       if(meta.textContent)detail.append(meta);
-      detail.append(node('p','',descriptions[r.year+' '+r.name]||descriptions[r.name]||r.info));
+      detail.append(node('p','',r.displayInfo));
       const detailsTags=r.tags.filter(t=>!t.includes('미확인'));
       if(detailsTags.length)detail.append(node('small','',detailsTags.join(' · ')));
       if(reference?.links?.length){
@@ -730,8 +742,10 @@
       document.removeEventListener('pointerdown',outside);window.removeEventListener('mws-motion-change',schedule);observer.disconnect();
       // Sticky layout has no scroll-linked inline geometry to reset.
     };
-    document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;lastFrame=0;if(restoreFrame)cancelAnimationFrame(restoreFrame);restoreFrame=0;for(const entry of anim)entry.querySelector('.cv-detail').getAnimations?.().forEach(animation=>animation.cancel());}else{snapNext=true;invalidateLayout();}});
+    const visibility=()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;lastFrame=0;if(restoreFrame)cancelAnimationFrame(restoreFrame);restoreFrame=0;for(const entry of anim)entry.querySelector('.cv-detail').getAnimations?.().forEach(animation=>animation.cancel());}else{snapNext=true;invalidateLayout();}};
+    document.addEventListener('visibilitychange',visibility);
+    window.mwsCareerEditor?.attach(panel,rows);
     resize();
-    return {resize,suspend};
+    return {resize,suspend,destroy(){suspend();document.removeEventListener('visibilitychange',visibility);panel.remove();source.hidden=false}};
   }
 })();

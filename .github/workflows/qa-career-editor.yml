@@ -1,0 +1,22 @@
+name: Career timeline admin editor QA
+on:
+  push:
+    branches: [cloudflare-production, qa/career-editor-20261212]
+    paths: ['src/career-timeline-edits-v1.js','src/cf-v111-auth.js','assets/career-editor-v1.*','assets/career-visualizer.js','index.html','scripts/qa-career-editor-*','.github/workflows/qa-career-editor.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --check src/career-timeline-edits-v1.js && node --check src/cf-v111-auth.js && node --check assets/career-editor-v1.js && node --check assets/career-visualizer.js
+      - run: node --test scripts/qa-career-editor-server.test.mjs
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/qa-career-editor-browser.mjs
