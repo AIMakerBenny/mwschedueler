@@ -153,6 +153,7 @@
       wowsword:['WoW Forever · 성검 원정대','assets/announcements/20261121-expedition.webp'],
       wowonyxia:['WoW Forever · 오닉시아'],
       wowdeep:['WoW Forever · 지하 심굴'],
+      wowfinale:['와우 포에버 -완-'],
       f1:['F1 25',steam(3059520)]
     };
     const recordArt={
