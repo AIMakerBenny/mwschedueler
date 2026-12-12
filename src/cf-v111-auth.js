@@ -66,6 +66,7 @@ async function ensureSchema(env){
   }
   await schemaPromise;
   await ensureHistoricalCalendarMigration(env);
+  await ensureBsandongCategoryMigration(env);
 }
 
 async function currentAdmin(request,env){
@@ -553,3 +554,41 @@ export default{
     }catch(error){console.error('Mawang Scheduler D1 auth wrapper error',error);return json({error:cleanError(error)},500)}
   }
 };
+
+// One-time, version-checked migration of the two existing calendar collections.
+const BSANDONG_KEY="bsandong-category-migration-20261212-v1";
+let bsandongComplete=false,bsandongInflight;
+function planBsandongCategory(core,events,clipboard){
+  if(!Array.isArray(core?.categories)||!Array.isArray(events)||!Array.isArray(clipboard?.scheduleClipboard))throw Error('Invalid workspace parts');
+  const find=name=>core.categories.filter(c=>c&&String(c.name||'').trim()===name);
+  const source=find('합방'),target=find('브산동');
+  if(source.length!==1||target.length!==1||!source[0].id||!target[0].id||source[0].id===target[0].id||typeof target[0].color!=='string'||!target[0].color.trim())throw Error('Missing or ambiguous category');
+  let eventCount=0,clipboardCount=0;
+  const change=e=>e&&e.categoryId===source[0].id&&typeof e.title==='string'&&e.title.includes('브산동');
+  const nextEvents=events.map(e=>{if(!change(e))return e;eventCount++;return {...e,categoryId:target[0].id,color:target[0].color}});
+  const nextClipboard={...clipboard,scheduleClipboard:clipboard.scheduleClipboard.map(item=>{if(!change(item?.event))return item;clipboardCount++;return {...item,event:{...item.event,categoryId:target[0].id,color:target[0].color}}})};
+  return {events:nextEvents,clipboard:nextClipboard,eventCount,clipboardCount};
+}
+async function applyBsandongCategory(env){
+  if(await env.DB.prepare('SELECT value FROM app_meta WHERE key=?').bind(BSANDONG_KEY).first())return true;
+  const {results=[]}=await env.DB.prepare("SELECT scope,part,version,data FROM workspace_parts WHERE scope IN ('public','admin') AND part IN ('core','events','clipboard')").all();
+  if(results.length!==6)return false;
+  const statements=[env.DB.prepare('INSERT INTO save_conflict_guard(id) SELECT 1 WHERE EXISTS(SELECT 1 FROM app_meta WHERE key=?)').bind(BSANDONG_KEY)];
+  const summary={};
+  for(const scope of ['public','admin']){
+    const rows=Object.fromEntries(results.filter(row=>row.scope===scope).map(row=>[row.part,row]));
+    if(!rows.core||!rows.events||!rows.clipboard)return false;
+    const plan=planBsandongCategory(JSON.parse(rows.core.data),JSON.parse(rows.events.data),JSON.parse(rows.clipboard.data));
+    for(const row of Object.values(rows))statements.push(env.DB.prepare('INSERT INTO save_conflict_guard(id) SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM workspace_parts WHERE scope=? AND part=? AND version=? AND data=?)').bind(scope,row.part,row.version,row.data));
+    for(const [part,count] of [['events',plan.eventCount],['clipboard',plan.clipboardCount]])if(count)statements.push(env.DB.prepare('UPDATE workspace_parts SET data=?,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE scope=? AND part=?').bind(JSON.stringify(plan[part]),scope,part));
+    summary[scope]={events:plan.eventCount,clipboard:plan.clipboardCount};
+  }
+  statements.push(env.DB.prepare('INSERT INTO app_meta(key,value,updated_at) VALUES(?,?,CURRENT_TIMESTAMP)').bind(BSANDONG_KEY,JSON.stringify(summary)));
+  try{await env.DB.batch(statements);console.log('Bsandong category migration',JSON.stringify(summary));return true}
+  catch(error){if(await env.DB.prepare('SELECT value FROM app_meta WHERE key=?').bind(BSANDONG_KEY).first())return true;throw error}
+}
+async function ensureBsandongCategoryMigration(env){
+  if(bsandongComplete||env.MWS_ENV!=='cloudflare-production')return;
+  if(!bsandongInflight)bsandongInflight=applyBsandongCategory(env).then(done=>{bsandongComplete=done}).finally(()=>{bsandongInflight=null});
+  try{await bsandongInflight}catch(error){console.error('Bsandong category migration retry',String(error?.message||error))}
+}
