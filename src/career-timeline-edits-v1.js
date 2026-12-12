@@ -55,6 +55,12 @@ export async function handleCareerTimeline(request,env,currentAdmin,ensureSchema
   if(!change||typeof change.id!=='string'||!ID.test(change.id)||seen.has(change.id))return json({error:'잘못된 기록 ID'},400);
   const id=change.id;seen.add(id);
   if(change.op==='delete'){edits[id]={deleted:true};continue}
+  if(change.op==='order'){
+   if(!Number.isSafeInteger(change.order)||Math.abs(change.order)>1000000||edits[id]?.deleted||(!edits[id]?.record&&id.startsWith('n-')))return json({error:'잘못된 순서 변경'},400);
+   if(edits[id]?.record)edits[id]={record:{...edits[id].record,order:change.order}};
+   else edits[id]={order:change.order};
+   continue;
+  }
   if(change.op!=='save')return json({error:'잘못된 작업'},400);
   const record=cleanRecord(change.record);if(!record)return json({error:'제목, 날짜, 설명, 분류를 확인하세요.'},400);
   const file=form.get('image-'+id);let image=state.edits[id]?.record?.image??null;
