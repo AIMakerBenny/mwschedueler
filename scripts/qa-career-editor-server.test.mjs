@@ -44,7 +44,7 @@ test('public reads, authenticated writes, version conflict, image and delete',as
  assert.equal((await save('initial',[{...change,record:{...row,date:'2026-02-30'}}])).status,400);
  response=await save('initial',[change]);assert.equal(response.status,200);let state=await response.json();assert.equal(state.edits[id].record.title,row.title);
  assert.equal((await save('initial',[change])).status,409);
- const invalid=new Blob(['fake'],{type:'image/png'});assert.equal((await save(state.version,[{...change,imageMode:'upload'}],{file:invalid})).status,400);
+ const invalid=new Blob(['fake'],{type:'image/png'});assert.equal((await save(state.version,[{...change,imageMode:'upload'}],{file:invalid})).status,415);
  const png=Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p1sAAAAASUVORK5CYII=','base64'));
  response=await save(state.version,[{...change,imageMode:'upload'}],{file:new Blob([png],{type:'image/png'})});assert.equal(response.status,200);state=await response.json();const image=state.edits[id].record.image;assert.match(image,/^\/media\/career-timeline\//);
  response=await run(image);assert.equal(response.status,200);assert.equal(response.headers.get('content-type'),'image/png');assert.deepEqual(new Uint8Array(await response.arrayBuffer()),png);

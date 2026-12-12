@@ -14,6 +14,7 @@ try{
    state.version='v'+writes;return route.fulfill({json:state});
   }
   if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><html><body data-mws-mode="public"><section id="careerTimeline" class="active"><div class="career-tree"><details class="career-year" open><summary>2026년</summary><div class="career-month"><h3>12월</h3><ul><li data-context="12월 12일"><div><strong>와우 포에버 -완-</strong><p>오그리마</p></div><div class="career-tags"><span>게임</span><span>비VR</span></div></li></ul></div></details></div></section></body></html>'});
+  if(url.pathname.startsWith('/media/career-timeline/'))return route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p1sAAAAASUVORK5CYII=','base64')});
   return route.fulfill({status:404,body:''})
  });
  await page.goto('https://timeline.test/');await page.addStyleTag({path:'assets/career-timeline.css'});await page.addStyleTag({path:'assets/career-editor-v1.css'});await page.addScriptTag({path:'assets/career-editor-v1.js'});await page.addScriptTag({path:'assets/career-visualizer.js'});

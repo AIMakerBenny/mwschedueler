@@ -63,7 +63,7 @@
  }
  function openEditor(){
   if(!isAdmin())return;if(dialog?.open)return;
-  dialog?.remove();dialog=el('dialog','cte-dialog');dialog.setAttribute('aria-label','타임라인 관리');document.body.append(dialog);
+  dialog?.remove();dialog=el('dialog','cte-dialog');const activeDialog=dialog;dialog.setAttribute('aria-label','타임라인 관리');document.body.append(dialog);
   const header=el('header','cte-header'),title=el('h2','','타임라인 관리'),close=btn('닫기',()=>{if(!busy&&(!dirty||confirm('저장하지 않은 변경사항을 취소할까요?')))dialog.close()});
   header.append(title,close);
   const main=el('div','cte-main'),sidebar=el('aside','cte-list'),filter=el('input');filter.type='search';filter.placeholder='제목, 날짜, 설명 검색';filter.setAttribute('aria-label','기록 검색');
@@ -108,7 +108,7 @@
   form.addEventListener('submit',e=>{e.preventDefault();if(!selected)return;const id=selected.id==='new'?'n-'+crypto.randomUUID():selected.id;void persist([{id,op:'save',record:recordFromFields(),imageMode}],imageMode==='upload'?id:null)});
   function erase(){if(!selected||selected.id==='new'||!confirm('이 타임라인 기록을 삭제할까요?'))return;void persist([{id:selected.id,op:'delete'}])}
   function move(direction){if(dirty){message('먼저 변경사항을 저장해 주세요.');return}const same=sorted().filter(x=>x.date===selected.date),i=same.findIndex(x=>x.id===selected.id),other=same[i+direction];if(!other){message('같은 날짜의 이동할 기록이 없습니다.');return}const a=current(selected.id),b=current(other.id);const order=a.order;a.order=b.order;b.order=order;void persist([{id:a.id,op:'save',record:a,imageMode:'keep'},{id:b.id,op:'save',record:b,imageMode:'keep'}])}
-  dialog.addEventListener('cancel',e=>{if(busy||dirty&&!confirm('저장하지 않은 변경사항을 취소할까요?'))e.preventDefault()});dialog.addEventListener('close',()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl='';dialog.remove();dialog=null},{once:true});
+  dialog.addEventListener('cancel',e=>{if(busy||dirty&&!confirm('저장하지 않은 변경사항을 취소할까요?'))e.preventDefault()});dialog.addEventListener('close',()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl='';activeDialog.remove();if(dialog===activeDialog)dialog=null},{once:true});
   select(sorted().at(-1)?.id||'new');dialog.showModal();
  }
  window.mwsCareerEditor={prepare,attach};
