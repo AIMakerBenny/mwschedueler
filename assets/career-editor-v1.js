@@ -32,14 +32,17 @@
   return a.order-b.order||a.id.localeCompare(b.id);
  };
  const sorted=(direction=1)=>records().sort((a,b)=>compareRecords(a,b,direction));
+ // The public timeline preserves authored placement within each month. Admin date sorting is view-only.
+ const timelineRecords=()=>records().sort((a,b)=>{const month=r=>r.date==='기타'?'9999':r.date.slice(0,7);return month(a).localeCompare(month(b))||a.order-b.order||a.id.localeCompare(b.id)});
  function apply(){
+  if(!Object.keys(state.edits).length)return;
   const groups=new Map(),months=new Map(),fragment=document.createDocumentFragment();
-  for(const r of sorted()){
+  for(const r of timelineRecords()){
    const year=r.date==='기타'?'레거시':r.date.slice(0,4),m=r.date==='기타'?'기타':Number(r.date.slice(5,7))+'월';
    let group=groups.get(year);if(!group){group=el('details','career-year');group.open=year!=='레거시';if(year==='레거시')group.dataset.year=year;group.append(el('summary','',year==='레거시'?'기타':year+'년'));groups.set(year,group);fragment.append(group)}
    let ul=months.get(year+'|'+m);if(!ul){const div=el('div','career-month');ul=el('ul');div.append(el('h3','',m),ul);group.append(div);months.set(year+'|'+m,ul)}
    const old=original.get(r.id),patch=state.edits[r.id];
-   if(!patch?.record&&old){const clone=old.cloneNode(true);clone.dataset.careerDate=r.date;ul.append(clone);continue}
+   if(!patch?.record&&old){ul.append(old.cloneNode(true));continue}
    const li=old?old.cloneNode(true):el('li');li.dataset.careerKey=r.id;li.dataset.careerEdited='1';li.dataset.careerDate=r.date;li.dataset.originalName=base.get(r.id)?.title||r.title;li.dataset.originalYear=base.get(r.id)?.date.slice(0,4)||year;
    li.dataset.achievement=r.headline||r.title;li.dataset.context=r.context;
    if(r.image!==null&&r.image!==undefined)li.dataset.careerImage=r.image;else delete li.dataset.careerImage;
