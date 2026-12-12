@@ -20,7 +20,7 @@ try{
  await page.locator('.cv-headline').waitFor();assert.equal(reads,1);assert.equal(await page.locator('.cte-open').isVisible(),false);
  await page.evaluate(()=>document.body.dataset.mwsMode='admin');await page.locator('.cte-open').click();await page.locator('.cte-dialog[open]').waitFor();
  await page.locator('.cte-form input[name=title]').fill('와우 포에버 -완- 편집');await page.locator('.cte-form textarea[name=description]').fill('새 설명');
- await page.locator('.cte-save').click();await page.locator('.cv-headline').getByText('와우 포에버 -완- 편집',{exact:true}).waitFor({timeout:10000}).catch(async()=>{await page.getByText('와우 포에버 -완- 편집',{exact:true}).first().waitFor()});
+ await page.locator('.cte-save').click();await page.locator('.cv-headline').filter({hasText:'와우 포에버 -완- 편집'}).waitFor();
  assert.equal(writes,1);assert.equal(reads,1);assert.equal(await page.locator('.cv-detail p').first().textContent(),'새 설명');
  await page.locator('.cte-open').click();await page.getByRole('button',{name:'새 기록 추가'}).click();await page.locator('.cte-form input[name=title]').fill('새 기록');await page.locator('.cte-form input[name=date]').fill('2026-12-13');
  await page.locator('.cte-form input[type=file]').setInputFiles({name:'test.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p1sAAAAASUVORK5CYII=','base64')});

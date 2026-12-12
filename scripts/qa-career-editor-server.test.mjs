@@ -5,7 +5,31 @@ const origin='https://timeline.test',id='b-01234567-0';
 const row={date:'2026-12-12',title:'와우 포에버 -완-',description:'오그리마',headline:'',context:'12월 12일',tags:['게임','비VR'],order:1};
 function setup(){
  let raw=null;const objects=new Map();
- const env={DB:{prepare(sql){return {bind(...args){return {async first(){return raw===null?null:{value:raw}},async run(){if(sql.startsWith('INSERT')){if(raw!==null)return {meta:{changes:0}};raw=args[1]}else {if(raw!==args[2])return {meta:{changes:0}};raw=args[0]}return {meta:{changes:1}}}}}}},IMAGES:{async put(key,body,meta){objects.set(key,{body,httpMetadata:meta.httpMetadata,httpEtag:'"test"'})},async get(key){return objects.get(key)},async delete(key){objects.delete(key)}}};
+ const DB={
+  prepare(sql){
+   return {bind(...args){
+    return {
+     async first(){return raw===null?null:{value:raw}},
+     async run(){
+      if(sql.startsWith('INSERT')){
+       if(raw!==null)return {meta:{changes:0}};
+       raw=args[1];
+      }else{
+       if(raw!==args[2])return {meta:{changes:0}};
+       raw=args[0];
+      }
+      return {meta:{changes:1}};
+     }
+    };
+   }};
+  }
+ };
+ const IMAGES={
+  async put(key,body,meta){objects.set(key,{body,httpMetadata:meta.httpMetadata,httpEtag:'"test"'})},
+  async get(key){return objects.get(key)},
+  async delete(key){objects.delete(key)}
+ };
+ const env={DB,IMAGES};
  const auth=async req=>req.headers.get('x-test-admin')==='1',schema=async()=>{};
  const run=(path,opts)=>handleCareerTimeline(new Request(origin+path,opts),env,auth,schema);
  const save=(version,changes,{admin=true,from=origin,file}={})=>{const form=new FormData();form.append('manifest',JSON.stringify({version,changes}));if(file)form.append('image-'+id,file,'test.png');return run('/api/career-timeline',{method:'POST',headers:{origin:from,'x-test-admin':admin?'1':'0'},body:form})};
