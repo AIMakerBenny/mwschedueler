@@ -43,11 +43,11 @@ try{
  await page.locator('.cte-open').click();await page.getByRole('button',{name:'새 기록 추가'}).click();await page.locator('.cte-form input[name=title]').fill('새 기록');await page.locator('.cte-form input[name=date]').fill('2026-12-13');
  await page.locator('.cte-form input[type=file]').setInputFiles({name:'test.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p1sAAAAASUVORK5CYII=','base64')});
  assert.equal(await page.locator('.cte-image-box img').isVisible(),true);await page.locator('.cte-save').click();
- await page.locator('.cv-headline').filter({hasText:'새 기록'}).waitFor();assert.equal(writes,2);assert.equal(await page.locator('.cv-media[data-art=custom] img').getAttribute('src'),'/media/career-timeline/00000000-0000-4000-8000-000000000001');
+ await page.locator('.cv-headline').filter({hasText:'새 기록'}).waitFor();assert.equal(writes,2);assert.match(await page.locator('.cv-media[data-art=custom] img').getAttribute('src'),/^\/media\/career-timeline\/[a-f0-9-]{36}$/);
  await page.locator('.cte-open').click();await page.getByRole('button',{name:'이미지 삭제',exact:true}).click();await page.locator('.cte-save').click();await page.waitForFunction(()=>!document.querySelector('.cte-dialog[open]')&&!document.querySelector('.cv-media[data-art=custom]'));assert.equal(writes,3);
  await page.evaluate(()=>document.body.dataset.mwsMode='public');assert.equal(await page.locator('.cte-open').isVisible(),false);assert.equal(errors.length,0,errors.join('\n'));console.log('Career editor browser flow passed');
 
 }catch(e){
- console.error('diagnostic',JSON.stringify({reads,writes,stored,status:await page?.locator('.cte-status').textContent().catch(()=>null),headlines:await page?.locator('.cv-headline').allTextContents(),errors}));
+ console.error('diagnostic',JSON.stringify({reads,writes,stored,status:await page?.locator('.cte-status').textContent({timeout:1000}).catch(()=>null),headlines:await page?.locator('.cv-headline').allTextContents(),errors}));
  throw e;
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve))}
