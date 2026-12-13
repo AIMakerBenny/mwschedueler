@@ -2,17 +2,17 @@ name: Downloads library QA
 on:
   pull_request:
     branches: [cloudflare-production]
-    paths: ['index.html','src/download-library-v1.js','src/cf-v112-authfix.js','assets/download-library-v1.js','assets/download-library-v1.css','assets/mawang-archive-v1.js','assets/mawang-archive-header-v1.css','assets/announcement-carousel-v1.js','scripts/qa-download-library-v1.test.mjs','.github/workflows/qa-download-library-v1.yml']
+    paths: ['index.html','src/download-library-v1.js','src/cf-v112-authfix.js','assets/download-library-v1.js','assets/download-library-v1.css','assets/mawang-archive-v1.js','assets/mawang-archive-header-v1.css','assets/announcement-carousel-v1.js','scripts/qa-download-library-v1.test.mjs','scripts/qa-download-bulk-v2-browser.mjs','.github/workflows/qa-download-library-v1.yml']
   push:
     branches: [cloudflare-production]
-    paths: ['src/download-library-v1.js','assets/download-library-v1.js','scripts/qa-download-library-v1.test.mjs']
+    paths: ['src/download-library-v1.js','assets/download-library-v1.js','scripts/qa-download-library-v1.test.mjs','scripts/qa-download-bulk-v2-browser.mjs']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,3 +21,4 @@ jobs:
       - run: node --check src/download-library-v1.js
       - run: node --check assets/download-library-v1.js
       - run: node --test scripts/qa-download-library-v1.test.mjs
+      - run: node scripts/qa-download-bulk-v2-browser.mjs
