@@ -110,11 +110,6 @@
   background:#111820de;color:#fff;border:1px solid #ffffff84;
   box-shadow:0 3px 10px #0007;
 }
-#mawangArchive .ma-new-badge{
-  background:#252934e6;border:1px solid #ffffff3d;
-  color:#f9f8ff;border-radius:6px;
-  box-shadow:0 3px 8px #0005;
-}
 
 /* Navigation is an understated physical control, not a saturated vertical stripe. */
 #mawangArchive .ma-page-arrow{
