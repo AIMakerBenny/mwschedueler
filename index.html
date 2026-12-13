@@ -65,8 +65,11 @@ window.addEventListener('error',event=>{
 })();
 </script>
 <style id="mws-calendar-startup-v2-style">
-body[data-calendar-startup="pending"] #calendarGrid{position:relative;min-height:clamp(240px,60vh,650px)}
-body[data-calendar-startup="pending"] #calendarGrid:empty::before{content:'일정을 불러오는 중입니다';grid-column:1/-1;align-self:center;justify-self:center;color:var(--muted,#9ca3af);font-size:13px}
+/* The startup grid uses the same month layout as the hydrated grid. */
+body[data-calendar-startup="pending"] #calendarGrid{position:relative}
+body[data-calendar-startup="pending"] #calendarGrid::after{content:'일정 불러오는 중';position:absolute;z-index:2;inset:7px auto auto 50%;transform:translateX(-50%);pointer-events:none;padding:4px 9px;border-radius:5px;background:var(--panel);border:1px solid var(--border);color:var(--muted);font-size:11px;white-space:nowrap}
+body[data-calendar-startup="pending"] #calendarGrid[data-mws-startup-error="true"]::after{content:'일정 로딩 실패 · 새로고침해 주세요'}
+
 </style>
 <link rel="stylesheet" href="assets/mawang-cursor-v1.css?v=7">
 <script defer src="assets/mawang-cursor-v1.js?v=7"></script>
@@ -851,10 +854,46 @@ body.mws-premium #mwsAccessGate .mws-login-title{font-size:22px!important;margin
 <link rel="stylesheet" href="assets/mawang-archive-finish-v1.css?v=1&stage19readability=1&stage20=2&noNewBadge=1">
 <link rel="stylesheet" id="mwsDesktopFinishV1" href="assets/desktop-finish-v1.css?v=3&navy20261203=4&primaryActions20261203=1&steamToolbar20261212=1">
 <link rel="stylesheet" href="assets/quick-display-v1.css?v=3">
+<style id="mws-stable-first-paint-v1">
+/* Keep the fixed dock's height independent of session restoration. Never
+   expose admin actions until the existing server authentication succeeds. */
+html body #mwsAccessTools:not([hidden]){min-height:34px}
+html body #mwsAccessTools #mwsBootAuthStatus{display:none}
+html body.mws-app-loading[data-calendar-startup=pending][data-sidebar-boot-mode=admin][data-mws-mode=public] #mwsBootAuthStatus{display:inline-flex!important;align-items:center;justify-content:center;min-height:30px;box-sizing:border-box}
+html body.mws-app-loading[data-calendar-startup=pending][data-sidebar-boot-mode=admin][data-mws-mode=public] #mwsModeBadge{display:none!important}
+html body.mws-app-loading[data-calendar-startup=pending][data-sidebar-boot-mode=admin][data-mws-mode=public] #mwsAccessTools :is(#mwsSidebarSaveBtn,#mwsAdminManageBtn,#mwsChangeModeBtn){display:inline-flex!important;visibility:hidden!important;pointer-events:none!important}
+@media(min-width:901px){
+ html body #mwsAccessTools :is(#mwsModeBadge,#mwsBootAuthStatus){min-width:58px;text-align:center;box-sizing:border-box}
+ html body #mwsAccessTools #mwsChangeModeBtn{min-width:80px;white-space:nowrap}
+}
+</style>
 </head>
 <body data-theme="site-default" class="mws-premium mws-public-mode mws-app-loading" data-mws-mode="public" data-build-version="MWS V 1.4.0" data-calendar-startup="pending">
 <script id="mws-sidebar-bootstrap-v1">
 (()=>{let prefs={};try{prefs=JSON.parse(localStorage.getItem('mws_device_preferences_v1')||'{}')||{};if(localStorage.getItem('mws_access_remember_v1')==='1'&&localStorage.getItem('mws_access_mode_v1')==='admin')document.body.dataset.sidebarBootMode='admin'}catch(_){}document.body.classList.toggle('sidebar-pinned',prefs.sidebarPinned!==false);if(['fhd','2k','4k','wide','mobile'].includes(prefs.resolutionMode))document.body.dataset.resolution=prefs.resolutionMode;if(typeof prefs.uiFrame==='string')document.body.dataset.uiFrame=prefs.uiFrame;if(prefs.themeDefaultRevision!==2&&(prefs.theme==='black-white'||(prefs.theme==='custom'&&Object.entries({"bg":"#1c1c1c","panel":"#000000","card":"#000000","accent":"#000000","edge":"#1c1c1c","ink":"#e3e3e3","muted":"#cfcfcf"}).every(([k,c])=>String(prefs.customTheme?.[k]).toLowerCase()===c))))prefs.theme='steam-dark';if(typeof prefs.theme==='string')document.body.dataset.theme=prefs.theme;let site={};try{site=JSON.parse(document.body.dataset.siteThemeColors||'{}')}catch(_){}if(document.body.dataset.theme==='custom'||document.body.dataset.theme==='site-default')for(const k of ['bg','panel','card','accent','edge','ink','muted']){const v=document.body.dataset.theme==='site-default'?site?.[k]:prefs.customTheme?.[k];if(typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v))document.body.style.setProperty('--mws-custom-'+k,v)}})();
+</script>
+<script id="mws-stable-device-first-paint-v1">
+(()=>{
+ const body=document.body;let prefs={},device={};
+ try{prefs=JSON.parse(localStorage.getItem('mws_device_preferences_v1')||'{}')||{}}catch(_){}
+ try{device=JSON.parse(localStorage.getItem('mws-device-ui-v1')||'null')}catch(_){device=null}
+ const clamp=(n,min,max,fallback)=>Math.max(min,Math.min(max,Number.isFinite(Number(n))?Number(n):fallback));
+ const modes=['fhd','2k','4k','wide'];
+ const mode=device?device.mode==='mobile'?'mobile':'pc':body.dataset.resolution==='mobile'||matchMedia('(max-width:760px)').matches?'mobile':'pc';
+ body.dataset.deviceMode=mode;
+ body.dataset.resolution=mode==='mobile'?'mobile':device?(modes.includes(device.pc)?device.pc:'fhd'):(modes.includes(body.dataset.resolution)?body.dataset.resolution:'fhd');
+ const aliases={neo:'agenda',fluent:'agenda',floating:'agenda',spatial:'glass',flat:'linear',minimal:'linear',soft:'notion',clay:'notion',sharp:'brutal',neobrutal:'brutal',compact:'studio',terminal:'studio',spacious:'notion',bento:'notion',outline:'linear',solid:'material',pill:'agenda',executive:'workshop',metro:'workshop',gaming:'studio',retro:'classic'};
+ const frame=aliases[prefs.uiFrame]||prefs.uiFrame;
+ body.dataset.uiFrame=['classic','workshop','agenda','messenger','material','linear','notion','glass','studio','brutal'].includes(frame)?frame:'classic';
+ const text=clamp(Number(prefs.textScale)||100,80,200,100),spacing=clamp(Number(prefs.uiSpacing)||100,70,130,100);
+ const wallpaper=typeof prefs.backgroundImage==='string'&&Boolean(prefs.backgroundImage);
+ const transparency=wallpaper&&!prefs.wallpaperDisplayInitialized&&Number(prefs.neoTransparency??10)<=10?35:clamp(prefs.neoTransparency??10,0,100,10);
+ const opacity=100-transparency,inputOpacity=Math.min(100,opacity+4);
+ body.dataset.backgroundCustom=String(wallpaper);body.dataset.mwsSpacing=String(spacing);
+ body.style.setProperty('--ui-text-scale',String(text/100));body.style.setProperty('--mws-display-spacing',String(spacing/100));
+ for(const key of ['--mws-quick-surface-opacity','--neo-surface-opacity'])body.style.setProperty(key,opacity+'%');
+ for(const key of ['--mws-quick-input-opacity','--neo-input-opacity'])body.style.setProperty(key,inputOpacity+'%');
+})();
 </script>
 <div id="mwsAccessGate" class="hidden" aria-modal="true" role="dialog" aria-labelledby="mwsLoginTitle">
   <div class="mws-login-shell">
@@ -881,6 +920,7 @@ body.mws-premium #mwsAccessGate .mws-login-title{font-size:22px!important;margin
   </div>
 </div>
 <div class="mws-access-tools" id="mwsAccessTools">
+  <span class="mws-access-pill" id="mwsBootAuthStatus" role="status">확인 중</span>
   <span class="mws-access-pill" id="mwsModeBadge">PUBLIC</span>
   <button type="button" id="mwsSidebarSaveBtn" class="sidebar-save-v572" title="현재 Admin 데이터를 즉시 온라인 저장" aria-label="온라인 저장" hidden>
     <span class="sidebar-save-icon-v572" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h12l2 2v16H5z"/><path d="M8 3v6h8V3M8 17h8"/></svg></span>
@@ -986,8 +1026,10 @@ body.mws-premium #mwsAccessGate .mws-login-title{font-size:22px!important;margin
       <button type="button" class="ghost" onclick="adjustPageTextScaleV54(5)" title="글자 크게" aria-label="글자 크게">A＋</button>
       <button type="button" class="ghost page-text-reset-v54" onclick="resetPageTextScaleV54()" title="기본 크기로 복원" aria-label="기본 크기로 복원">↺</button>
     </div>
+    <div class="mws-quick-display-footer">
     <button type="button" id="mwsQuickDisplayToggle" aria-label="화면 조절" title="화면 조절" aria-expanded="false" aria-controls="mwsQuickDisplayPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h5m4 0h7M4 12h10m4 0h2M4 18h2m4 0h10"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button>
-    <div id="mwsBuildVersion" class="sidebar-build-version-v53" aria-label="현재 버전 Mawang Scheduler v 1.6.21">Mawang Scheduler v 1.6.21</div>
+    <div id="mwsBuildVersion" class="sidebar-build-version-v53" title="Mawang Scheduler v 1.6.21" aria-label="현재 버전 Mawang Scheduler v 1.6.21">Mawang Scheduler v 1.6.21</div>
+    </div>
     <nav class="mws-creator-links" aria-label="마왕 공식 채널 및 공지">
       <a data-site="soop" href="https://www.sooplive.com/station/mawang0216" target="_blank" rel="noopener noreferrer" title="SOOP 방송국" aria-label="SOOP 방송국 열기">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/><path d="M7 2v3m10-3v3"/></svg>
@@ -1243,6 +1285,46 @@ body.mws-premium #mwsAccessGate .mws-login-title{font-size:22px!important;margin
         <div class="calendar-responsive-scroll-v1" role="region" tabindex="0" aria-label="월별 캘린더 - 날짜가 좁을 경우 가로 스크롤 가능">
           <div class="calendar-head"><div style="color:#ef8b9c">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div style="color:#7da8f7">토</div></div>
           <div id="calendarGrid" class="calendar"></div>
+          <script id="mws-calendar-grid-first-paint-v1">
+(()=>{
+ const grid=document.getElementById('calendarGrid'),section=document.getElementById('calendar');
+ if(!grid||!section||grid.childElementCount)return;
+ grid.classList.add("calendar-redesign-v1");grid.setAttribute("aria-busy","true");
+ // Structural date cells only. Never render cached or unverified event data here.
+ // The existing authenticated hydration still owns all real events and actions.
+ const now=new Date(),year=now.getFullYear(),month=now.getMonth(),offset=new Date(year,month,1).getDay();
+ const count=Math.ceil((offset+new Date(year,month+1,0).getDate())/7)*7;
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+ try{const scales=JSON.parse(localStorage.getItem('mws_page_text_scales_v54')||'{}')||{};
+ const scale=Math.max(70,Math.min(180,Math.round((Number(scales.calendar)||100)/5)*5));
+ section.style.zoom=String(scale/100)}catch(_){}
+ const label=document.getElementById('monthLabel');if(label)label.textContent=new Intl.DateTimeFormat('ko-KR',{month:'long',year:'numeric'}).format(now);
+ grid.style.setProperty('--calendar-week-count-v2',String(count/7));
+ const fragment=document.createDocumentFragment();
+ for(let i=0;i<count;i++){
+  const d=new Date(year,month,1-offset+i),date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const cell=document.createElement('div');cell.className=['day',d.getMonth()!==month?'out':'',date===today?'today':'',d.getDay()===0?'sun':'',d.getDay()===6?'sat':''].filter(Boolean).join(' ');
+  cell.dataset.date=date;cell.dataset.calendarDensity='empty';cell.setAttribute('aria-hidden','true');
+  const num=document.createElement('div');num.className='daynum';
+  const button=document.createElement('button');button.type='button';button.className='calendar-date-number-v3';button.tabIndex=-1;button.textContent=String(d.getDate());num.append(button);
+  const events=document.createElement('div');events.className='calendar-day-events-v2';cell.append(num,events);fragment.append(cell);
+ }
+ grid.append(fragment);
+ // Match the viewport fitter's initial desktop calculation, without waiting
+ // for the deferred module or a server response. Its ResizeObserver remains owner.
+ if(innerWidth>=901&&grid.getClientRects().length){
+  const px=v=>Number.parseFloat(v)||0;
+  let bottomSpace=px(getComputedStyle(grid).marginBottom)+2;
+  for(let node=grid.parentElement;node&&node!==document.documentElement;node=node.parentElement){
+   const style=getComputedStyle(node);bottomSpace+=px(style.paddingBottom)+px(style.borderBottomWidth)+px(style.marginBottom);
+  }
+  const box=grid.getBoundingClientRect(),dock=document.getElementById('mwsAccessTools')?.getBoundingClientRect();
+  const reserve=dock&&dock.height>0&&dock.left<box.right&&dock.right>box.left?Math.max(0,innerHeight-dock.top+5):0;
+  grid.style.setProperty('--calendar-month-height-v2',Math.max(240,innerHeight-box.top-scrollY-Math.max(24,bottomSpace,reserve))+'px');
+ }
+ window.addEventListener('mws:app-data-error',()=>{if(document.body.dataset.calendarStartup==='pending')grid.dataset.mwsStartupError='true'});
+})();
+</script>
         </div>
 
         <aside id="calendarAgendaV1" aria-label="날짜별 일정 목록" hidden inert aria-hidden="true">
@@ -5488,6 +5570,6 @@ body.mws-premium #mwsAccessGate .mws-login-title{font-size:22px!important;margin
 
 <script defer src="assets/topbar-context-v1.js?v=1&stage20=2"></script>
 <script type="module" src="assets/operation-m-v1.js?v=18.8&premium=437e0288e87c&stage20raster=2"></script>
-<script defer src="assets/quick-display-v1.js?v=3"></script>
+<script defer src="assets/quick-display-v1.js?v=4&stable-first-paint=1"></script>
 </body>
 </html>
