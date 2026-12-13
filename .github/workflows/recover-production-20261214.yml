@@ -1,0 +1,63 @@
+name: Recover exact production build
+on:
+  push:
+    branches: [deployment-recovery-20261214]
+    paths: ['.github/workflows/recover-production-20261214.yml']
+permissions:
+  contents: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      EXPECTED_SHA: 29c887a0245f4acf022e4398e0b1d40cc987b959
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cloudflare-production
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Inspect build history and retry only exact intended production commit
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          node --input-type=module <<'JS'
+          const token=process.env.CLOUDFLARE_API_TOKEN, account=process.env.CLOUDFLARE_ACCOUNT_ID, expected=process.env.EXPECTED_SHA;
+          if(!token||!account)throw Error('Cloudflare credentials unavailable');
+          const base='https://api.cloudflare.com/client/v4/accounts/'+account;
+          async function call(path,method='GET',body){
+            const res=await fetch(base+path,{method,headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(20000)});
+            const data=await res.json();
+            console.log('CF_API',method,path.replace(/[a-f0-9-]{32,36}/g,'[id]'),res.status,(data.errors||[]).map(e=>e.code));
+            if(!res.ok||!data.success)throw Error('Cloudflare API failed: '+res.status);
+            return data.result;
+          }
+          const rows=await call('/workers/scripts');
+          const worker=rows.find(x=>x.id==='mawang-scheduler');
+          if(!worker?.tag)throw Error('Worker tag missing');
+          const prefix='/builds/workers/'+worker.tag;
+          const builds=await call(prefix+'/builds');
+          const recent=builds.filter(x=>x.build_trigger_metadata?.branch==='cloudflare-production').slice(0,12);
+          console.log('PRODUCTION_BUILDS',JSON.stringify(recent.map(x=>({id:x.build_uuid,commit:x.build_trigger_metadata?.commit_hash,status:x.status,outcome:x.build_outcome,created:x.created_on}))));
+          const target=recent.find(x=>x.build_trigger_metadata?.commit_hash===expected);
+          if(target?.build_outcome==='success'){console.log('Exact build already succeeded; verify active version');}
+          else if(target&&target.status!=='stopped'){console.log('Exact build still running; do not duplicate');}
+          else{
+            const settings=await call(prefix);
+            if(settings.git_repository?.branch!=='cloudflare-production'||settings.git_repository?.repo_name!=='mwschedueler')throw Error('Unexpected build configuration');
+            const result=await call(prefix+'/builds','POST',{commit_hash:expected});
+            console.log('RECOVERY_BUILD_STARTED',JSON.stringify({id:result.build_uuid,status:result.status,commit:result.build_trigger_metadata?.commit_hash}));
+          }
+          JS
+      - name: Verify active exact revision
+        env:
+          MWS_EXPECTED_SHA: ${{ env.EXPECTED_SHA }}
+        run: |
+          for attempt in $(seq 1 16); do
+            if node scripts/verify-cloudflare-deployment-v3.mjs; then exit 0; fi
+            sleep 15
+          done
+          exit 1
