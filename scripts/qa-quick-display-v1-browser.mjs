@@ -21,7 +21,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const E=s=>browser.evaluate(s);
 try{
  browser=await launchCalendarBrowser(dir);const url='http://127.0.0.1:'+server.address().port+'/';
- await browser.navigate(url,1366,900);
+ await browser.navigate(url,1366,900);await sleep(350);
  assert.equal(await E("document.querySelector('#neoTransparency').value"),'35');
  const check=await E("(()=>{const css=s=>getComputedStyle(document.querySelector(s));return {old:css('#pageTextScaleControlV54').display,main:css('.main').backgroundColor,card:css('#testCard').backgroundColor,sidebar:css('.sidebar').backgroundColor,layer:css('#mwsQuickWallpaperLayer').display,image:css('#testImage').opacity}})()");
  console.log('QUICK_INITIAL_SURFACES',JSON.stringify(check));
