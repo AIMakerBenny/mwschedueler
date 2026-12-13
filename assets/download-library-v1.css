@@ -77,3 +77,23 @@
 .dl-picture.dl-animation-failed::after,.dl-modal-art.dl-animation-failed::after{content:'재생 실패';position:absolute;right:8px;bottom:8px;z-index:2;padding:5px 8px;border-radius:5px;color:#fff;background:#653333df;font-size:11px;pointer-events:none}
 
 #downloads .dl-picture.dl-animation-playing>img:not(.dl-animation-layer),.dl-modal-art.dl-animation-playing>img:not(.dl-animation-layer){visibility:hidden}
+
+/* Personal wallpaper controls and direct reorder handles. */
+:is(#mwsDownloadLibrary,.dl-modal) .dl-wallpaper{width:100%;flex:1 1 100%;min-height:34px}
+.dl-wallpaper-reset{display:none}
+:is(#mwsDownloadLibrary,.dl-modal) .dl-wallpaper.is-applied{background:#193e32;border-color:#518c70;color:#c3ebd7}
+:is(#mwsDownloadLibrary,.dl-modal) .dl-wallpaper.is-applied:is(:hover,:focus-visible){background:#4c3032;border-color:#a46161;color:#ffd1d1}
+.dl-wallpaper.is-applied:is(:hover,:focus-visible) .dl-wallpaper-label{display:none}
+.dl-wallpaper.is-applied:is(:hover,:focus-visible) .dl-wallpaper-reset{display:inline}
+.dl-wallpaper-error:empty{display:none}
+#mwsDownloadAdmin .dl-admin-item{position:relative;grid-template-columns:28px 96px minmax(0,1fr) auto;gap:9px}
+#mwsDownloadAdmin button.dl-grip{cursor:grab;touch-action:none;width:28px;min-width:28px;height:52px;padding:3px;border-color:transparent;background:transparent;color:var(--muted);user-select:none}
+.dl-grip svg{width:16px;height:20px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;pointer-events:none}
+#mwsDownloadAdmin .dl-grip:active{cursor:grabbing}
+.dl-admin-item.dl-dragging{opacity:.55}
+.dl-admin-item.dl-drop-before::before,.dl-admin-item.dl-drop-after::after{content:'';position:absolute;left:0;right:0;height:3px;background:var(--accent);border-radius:3px;z-index:2;pointer-events:none}
+.dl-drop-before::before{top:-5px}.dl-drop-after::after{bottom:-5px}
+.dl-order-hint{font-size:11px;color:var(--muted);margin-top:10px}
+.dl-order-controls{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:flex-end;gap:7px;background:var(--panel);padding:7px;border:1px solid var(--border);border-radius:7px}
+.dl-order-controls span{margin-right:auto;font-size:12px;color:var(--text)}
+@media(max-width:700px){#mwsDownloadAdmin .dl-admin-item{grid-template-columns:28px 72px minmax(0,1fr)}#mwsDownloadAdmin .dl-admin-item>.dl-actions{grid-column:2/-1}}
