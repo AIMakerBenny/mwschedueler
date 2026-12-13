@@ -33,9 +33,6 @@
 #posts.section .posts-main-panel{container:mws-post-applicants / inline-size;min-width:0;min-height:0;overflow:visible;padding:13px!important;background:transparent;border:0;box-shadow:none}
 #posts.section .post-detail-head{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;padding:0 0 8px;margin:0;border-bottom:0;position:relative;z-index:3}
 #posts.section .post-detail-head>div:first-child{flex:1 1 220px;min-width:0}
-#posts.section .post-title-textarea{padding:2px 0!important;font-size:calc(22px * var(--ui-text-scale,1))!important;line-height:1.35;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:4px!important;min-height:30px!important}
-#posts.section .post-title-textarea:hover,#posts.section .post-title-textarea:focus{background:color-mix(in srgb,var(--accent) 5%,transparent)!important;outline:1px solid var(--border)}
-#posts.section .post-detail-actions-v415{display:block!important;width:auto!important;flex:0 0 auto;min-width:0}
 #posts.section .post-schedule-create-btn-v415{width:100%!important;min-width:0;max-width:100%;align-self:auto}
 #posts.section .post-detail-tabs:has(>button:only-child){display:none!important}
 #posts.section .post-applicant-summary{display:flex;align-items:center;gap:5px 12px;flex-wrap:wrap;margin:0 0 11px;min-width:0}
@@ -60,7 +57,7 @@
 #posts.section .post-minigame-entry-v57{width:auto;flex:0 0 auto;padding:0;margin:0;border:0}
 #posts.section .post-mini-game-btn-v57{width:auto;min-height:36px;padding:7px 11px;font-size:12px;box-shadow:none;white-space:nowrap}
 
-/* 96px profile portraits and only one visible management control per applicant. */
+/* 96px profile portraits and direct contact/status controls. */
 #posts.section .post-applicant-grid.view-card{display:grid;gap:12px;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(284px,calc((100% - (var(--post-card-columns,4) - 1) * 12px) / var(--post-card-columns,4)))),1fr))}
 #posts.section .post-applicant-grid.view-card .post-applicant-card{display:flex;flex-direction:column;gap:12px;min-height:0;padding:14px;min-width:0}
 #posts.section .post-applicant-grid .post-applicant-card{position:relative;overflow:visible;box-shadow:none}
@@ -109,7 +106,6 @@
   #posts.section .post-workspace-actions{gap:5px}
   #posts.section .posts-main-panel{padding:0!important}
   #posts.section .post-menu-trigger{padding:7px 9px;font-size:11px}
-  #posts.section .post-title-textarea{font-size:calc(18px * var(--ui-text-scale,1))!important}
   #posts.section .post-detail-head>div:first-child{flex:1 1 120px}
   #posts.section .post-menu-panel{max-width:calc(100vw - 36px)}
   #posts.section .post-saved-menu>.post-menu-panel{left:0;right:auto}
@@ -163,7 +159,7 @@ body #posts.section #postApplicantGrid .post-applicant-card.new-applicant:hover{
 #posts.section .post-header-meta-v4{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-width:0}
 #posts.section .post-header-meta-v4 #postAutoSyncStatusV1{margin:0;min-height:0}
 #posts.section .post-header-meta-v4 #postDetailMeta{min-width:0}
-#posts.section .post-detail-head>.post-header-actions-v4{display:flex!important;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:7px;flex:0 1 auto;width:auto!important;max-width:100%}
+#posts.section .post-detail-head>.post-header-actions-v4{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:7px;min-width:0;width:auto!important;max-width:100%}
 #posts.section .post-header-actions-v4 .post-header-btn-v4{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px!important;min-width:0!important;width:auto!important;max-width:100%;padding:8px 11px!important;font-size:12px!important;line-height:1.35;white-space:nowrap;border-radius:8px!important;font-weight:700;cursor:pointer;box-shadow:none!important;transition:background .14s,border-color .14s,color .14s;transform:none!important}
 #posts.section .post-header-actions-v4 svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #posts.section .post-header-actions-v4 summary svg circle{fill:var(--input)}
@@ -181,9 +177,37 @@ body #posts.section #postApplicantGrid .post-applicant-card.new-applicant:hover{
 #posts.section .post-management-panel-v4 #postDeleteBtn:hover{background:#603039!important;border-color:#e999a3!important}
 #posts.section .post-management-panel-v4 #postDeleteBtn small{color:#dba5aa}
 #posts.section .post-management-divider-v4{height:1px;background:var(--border);margin:3px 0}
-#posts.section .post-applicant-overview-v4{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;margin:0 0 11px;padding:7px 0;border-bottom:1px solid var(--border)}
+#posts.section .post-applicant-overview-v4{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:5px 16px;margin:0 0 9px;padding:5px 0 7px;border-bottom:1px solid var(--border)}
 #posts.section .post-applicant-overview-v4 .post-applicant-summary{margin:0}
 #posts.section .post-applicant-overview-v4 .post-extra-stats{font-size:11px;line-height:1.45}
 @container mws-post-applicants (max-width:660px){#posts.section .post-detail-head>div:first-child{flex:1 1 100%}#posts.section .post-detail-head>.post-header-actions-v4{flex:1 1 100%;justify-content:flex-start}#posts.section .post-header-actions-v4 .post-header-btn-v4{min-height:40px!important}}
 @container mws-post-applicants (max-width:390px){#posts.section .post-detail-head>.post-header-actions-v4{gap:5px}#posts.section .post-header-actions-v4 .post-header-btn-v4{font-size:11px!important;padding:7px 8px!important;gap:4px}#posts.section .post-header-actions-v4 svg{width:14px;height:14px;flex-basis:14px}}
 @media(prefers-reduced-motion:reduce){#posts.section :is(.post-header-btn-v4,.post-management-action-v4){transition:none}}
+
+/* Post workspace v5. Explicit grid tracks eliminate the legacy column cascade. */
+#posts.section .posts-head{box-sizing:border-box;width:100%;max-width:none;min-width:0;padding:0 13px;margin:0 0 7px;align-items:center;justify-content:space-between}
+#posts.section .posts-head>.post-workspace-actions{margin-left:auto;justify-content:flex-end;flex-direction:row!important}
+#posts.section .posts-main-panel{padding-top:7px!important}
+#posts.section #postDetailView>.post-detail-head{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center!important;justify-content:normal;flex-direction:row!important;gap:8px 16px;margin:0;padding:0 0 6px;min-width:0}
+#posts.section .post-heading-v5{min-width:0;max-width:100%;display:grid;justify-items:start;gap:3px}
+#posts.section #postDisplayName,#posts.section .post-heading-v5>[hidden]{display:none!important}
+#posts.section .post-title-read-v5{display:flex;align-items:center;gap:7px;width:fit-content;max-width:100%;min-width:0}
+#posts.section #postTitleTextV5{width:fit-content;min-width:0;margin:0;font-size:calc(20px * var(--ui-text-scale,1));font-weight:750;line-height:1.3;overflow-wrap:anywhere;color:var(--text);background:none!important;border:0!important;outline:none!important;box-shadow:none!important;transition:none!important;animation:none!important}
+#posts.section #postTitleEditV5{display:inline-grid;place-items:center;flex:0 0 30px;width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;padding:5px!important;border-radius:6px!important;background:transparent!important;border:1px solid transparent!important;color:var(--muted)!important;box-shadow:none!important;transform:none!important;filter:none!important;transition:color .15s,background-color .15s,border-color .15s!important;cursor:pointer}
+#posts.section #postTitleEditV5 svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#posts.section #postTitleEditV5:hover{color:var(--text)!important;border-color:var(--border)!important;background:var(--input)!important;box-shadow:none!important;filter:none!important}
+#posts.section .post-title-editor-v5{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0;max-width:100%}
+#posts.section #postTitleDraftV5{box-sizing:border-box;width:clamp(160px,28vw,440px)!important;max-width:100%;min-width:0!important;height:34px!important;min-height:34px!important;border:1px solid var(--border)!important;border-radius:6px!important;background:var(--input)!important;color:var(--text)!important;padding:6px 9px!important;font-size:calc(14px * var(--ui-text-scale,1))!important;box-shadow:none!important;transition:none!important;animation:none!important}
+#posts.section #postTitleDraftV5:focus{outline:1px solid var(--accent)!important;outline-offset:1px;box-shadow:none!important}
+#posts.section .post-title-editor-v5>button{height:34px!important;min-height:34px!important;min-width:0!important;width:auto!important;padding:6px 10px!important;border-radius:6px!important;border:1px solid var(--border)!important;background:var(--input)!important;color:var(--text)!important;box-shadow:none!important;font-size:12px!important;font-weight:700;transform:none!important;filter:none!important}
+#posts.section .post-title-editor-v5>#postTitleSaveV5{color:#b4f0d0!important;background:#194334!important;border-color:#4a9c76!important}
+#posts.section #postDetailView .post-header-actions-v4{flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-end;gap:6px;align-self:center;min-width:0}
+#posts.section .post-header-actions-v4>.post-menu{flex:0 0 auto;align-self:center}
+#posts.section .post-header-actions-v4 .post-header-btn-v4{box-sizing:border-box;height:36px!important;min-height:36px!important;max-height:36px!important;align-self:center!important;flex:0 0 auto;line-height:1.2;white-space:nowrap}
+#posts.section .post-header-meta-v4{gap:3px 9px}
+#posts.section .post-applicant-overview-v4 .post-extra-stats{padding-left:12px;border-left:1px solid var(--border)}
+body #posts.section #postApplicantGrid .post-applicant-card.selected:not(.new-applicant){border:1px solid #49846c!important;box-shadow:0 2px 6px #0002!important}
+body #posts.section #postApplicantGrid .post-applicant-card.selected:not(.new-applicant):hover{border-color:#70ba95!important;box-shadow:0 3px 9px #0003!important}
+@container mws-post-applicants (max-width:700px){#posts.section #postDetailView>.post-detail-head{grid-template-columns:minmax(0,1fr);gap:8px}#posts.section #postDetailView .post-header-actions-v4{justify-content:flex-start;flex-wrap:wrap!important}#posts.section .post-header-actions-v4 .post-header-btn-v4{height:38px!important;min-height:38px!important;max-height:none!important}#posts.section #postTitleTextV5{font-size:calc(18px * var(--ui-text-scale,1))}}
+@container mws-posts (max-width:480px){#posts.section .posts-head{padding:0;margin-bottom:6px}#posts.section .post-applicant-overview-v4 .post-extra-stats{border:0;padding-left:0}#posts.section #postTitleDraftV5{width:min(100%,230px)!important}}
+@media(prefers-reduced-motion:reduce){#posts.section #postTitleEditV5{transition:none!important}}
