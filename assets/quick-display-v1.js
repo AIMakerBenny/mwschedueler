@@ -5,7 +5,8 @@ document.body.dataset.mwsQuickDisplay='true';
 const version=document.getElementById('mwsBuildVersion');
 if(version&&version.parentNode===toggle.parentNode){
  const footer=document.createElement('div');footer.className='mws-quick-display-footer';
- toggle.before(footer);footer.append(version,toggle);
+ toggle.before(footer);footer.append(toggle,version);
+ version.title=version.textContent.trim();
 }
 const syncOpaque=()=>{document.body.dataset.mwsQuickOpaque=String(Number(prefs().neoTransparency??10)===0)};
 const layer=document.createElement('div');layer.id='mwsQuickWallpaperLayer';layer.setAttribute('aria-hidden','true');document.body.prepend(layer);
@@ -45,8 +46,20 @@ for(const [i,s] of specs.entries()){
 function sync(){syncOpaque();for(const s of specs){const input=panel.querySelector('#qd-'+s[0]),v=clamp(s[6](),s[2],s[3],defaultValue(s));input.value=String(v);input.closest('.qd-control').querySelector('output').textContent=v+s[5]}}
 function position(){
  const a=toggle.getBoundingClientRect();if(!a.width||!a.height)return;
- const width=panel.offsetWidth,left=Math.max(8,Math.min(innerWidth-width-8,a.right-width));
- panel.style.left=left+'px';panel.style.bottom=Math.max(8,innerHeight-a.top+8)+'px';panel.style.maxHeight=Math.max(100,a.top-16)+'px';
+ const viewport=window.visualViewport;
+ const vx=viewport?.offsetLeft??0,vy=viewport?.offsetTop??0;
+ const vw=viewport?.width??document.documentElement.clientWidth,vh=viewport?.height??document.documentElement.clientHeight;
+ const margin=8;
+ const scale=panel.getBoundingClientRect().width/Math.max(1,panel.offsetWidth)||1;
+ panel.style.maxWidth=Math.max(1,(vw-2*margin)/scale)+'px';
+ const above=a.top-vy-margin*2,below=vy+vh-a.bottom-margin*2;
+ const available=Math.max(above,below);
+ panel.style.maxHeight=Math.max(1,Math.min(vh-2*margin,available>100?available:vh-2*margin)/scale)+'px';
+ const rect=panel.getBoundingClientRect(),width=rect.width,height=rect.height;
+ const left=Math.max(vx+margin,Math.min(vx+vw-width-margin,a.left));
+ const ideal=above>=height||above>=below?a.top-height-margin:a.bottom+margin;
+ const top=Math.max(vy+margin,Math.min(vy+vh-height-margin,ideal));
+ panel.style.left=left/scale+'px';panel.style.top=top/scale+'px';panel.style.bottom='auto';
 }
 function show(v,focus=false){
  if(opened===v)return;opened=v;toggle.setAttribute('aria-expanded',String(v));document.body.dataset.mwsQuickDisplayOpen=String(v);panel.inert=!v;panel.classList.toggle('is-open',v);
@@ -58,6 +71,8 @@ panel.querySelector('[data-qd-reset-all]').addEventListener('click',()=>{for(con
 document.addEventListener('pointerdown',e=>{if(opened&&!panel.contains(e.target)&&!toggle.contains(e.target))show(false)},true);
 document.addEventListener('keydown',e=>{if(opened&&e.key==='Escape'){e.preventDefault();e.stopPropagation();show(false,true)}},true);
 window.addEventListener('resize',()=>{if(opened)position()},{passive:true});
+window.visualViewport?.addEventListener('resize',()=>{if(opened)position()},{passive:true});
+window.visualViewport?.addEventListener('scroll',()=>{if(opened)position()},{passive:true});
 window.addEventListener('scroll',()=>{if(opened)position()},{passive:true,capture:true});
 new ResizeObserver(()=>{if(opened)position()}).observe(toggle);
 window.addEventListener('mws:workspace-tab-v1',()=>{if(opened)show(false);sync()});
