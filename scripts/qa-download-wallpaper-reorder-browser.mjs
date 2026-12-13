@@ -36,7 +36,8 @@ try{
  assert.equal(await browser.evaluate("JSON.parse(localStorage.getItem('mws_device_preferences_v1')).backgroundLibraryId"),'a');
  const pt=await browser.evaluate("(()=>{const b=document.querySelector('[data-dl-wallpaper=a]').getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2}})()");
  await browser.movePoint(pt.x,pt.y);
- assert.equal(await browser.evaluate("getComputedStyle(document.querySelector('[data-dl-wallpaper=a] .dl-wallpaper-reset')).display"),'inline');
+ assert.notEqual(await browser.evaluate("getComputedStyle(document.querySelector('[data-dl-wallpaper=a] .dl-wallpaper-reset')).display"),'none');
+ assert.equal(await browser.evaluate("getComputedStyle(document.querySelector('[data-dl-wallpaper=a] .dl-wallpaper-label')).display"),'none');
  await browser.navigate(url,390,900,true);
  await until("document.querySelector('[data-dl-wallpaper=a]')?.getAttribute('aria-pressed')==='true'");
  assert.equal(requests,1);assert.equal(await browser.evaluate("document.documentElement.scrollWidth>innerWidth+2"),false);
