@@ -120,17 +120,18 @@
     const tabs=document.createElement('div');tabs.className='mws-settings-tabs-v3';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','설정 분류');root.append(tabs);
     const panels=new Map(),buttons=new Map();let current='environment';
     function select(key,focus=false){
-      if(!panels.has(key)||(key==='notices'&&document.body.dataset.mwsMode!=='admin'))key='environment';
+      if(!panels.has(key)||(['notices','downloads'].includes(key)&&document.body.dataset.mwsMode!=='admin'))key='environment';
       current=key;
       for(const [id,panel] of panels){const selected=id===key;panel.hidden=!selected;const b=buttons.get(id);b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;}
       if(key==='notices'){const manager=document.getElementById('mwsAnnouncementManager');if(manager)manager.open=true;}
+      if(key==='downloads')window.mwsDownloadLibraryV1?.openAdmin();
       if(focus)buttons.get(key)?.focus();
     }
     function register(key,title,panel){
       panel.id=panel.id||'mws-settings-panel-'+key;panel.setAttribute('role','tabpanel');panel.dataset.settingsPanel=key;
       const button=document.createElement('button');button.type='button';button.id='mws-settings-tab-'+key;button.textContent=title;button.setAttribute('role','tab');button.setAttribute('aria-controls',panel.id);panel.setAttribute('aria-labelledby',button.id);
-      if(key==='notices')button.dataset.adminTab='1';
-      button.onclick=()=>select(key);button.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const keys=[...buttons.keys()].filter(k=>k!=='notices'||document.body.dataset.mwsMode==='admin');const i=keys.indexOf(current);select(e.key==='Home'?keys[0]:e.key==='End'?keys.at(-1):keys[(i+(e.key==='ArrowRight'?1:-1)+keys.length)%keys.length],true)};
+      if(['notices','downloads'].includes(key))button.dataset.adminTab='1';
+      button.onclick=()=>select(key);button.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const keys=[...buttons.keys()].filter(k=>!['notices','downloads'].includes(k)||document.body.dataset.mwsMode==='admin');const i=keys.indexOf(current);select(e.key==='Home'?keys[0]:e.key==='End'?keys.at(-1):keys[(i+(e.key==='ArrowRight'?1:-1)+keys.length)%keys.length],true)};
       panels.set(key,panel);buttons.set(key,button);tabs.append(button);root.append(panel);
     }
     const admin=document.createElement('section');admin.className='mws-settings-admin-v2';admin.id='mwsSettingsAdminV2';
@@ -152,11 +153,12 @@
     const dataAdmin=document.createElement('div');dataAdmin.className='mws-settings-admin-v2';if(diagnostic)dataAdmin.append(diagnostic);
     group('data','데이터 관리',[by('#resetDataBtn')],diagnostic?[dataAdmin]:[]);
     register('notices','공지 관리',admin);
+    const downloads=document.createElement('section');downloads.id='mwsDownloadAdmin';register('downloads','다운로드 관리',downloads);
     // Preserve any future controls rather than silently dropping them.
     const remaining=[...old.children];if(remaining.length)group('other','기타 설정',remaining,[]);
     settings.insertBefore(root,old);old.remove();settings.dataset.settingsLayout='v3';
     select('environment');
-    new MutationObserver(()=>{if(current==='notices'&&document.body.dataset.mwsMode!=='admin')select('environment')}).observe(document.body,{attributes:true,attributeFilter:['data-mws-mode']});
+    new MutationObserver(()=>{if(['notices','downloads'].includes(current)&&document.body.dataset.mwsMode!=='admin')select('environment')}).observe(document.body,{attributes:true,attributeFilter:['data-mws-mode']});
   }
   organizeSettings();
 
