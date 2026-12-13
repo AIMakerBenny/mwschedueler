@@ -81,6 +81,11 @@ export async function handleDownloadLibrary(request,env,currentAdmin){
   let committed=false;
   try{
    if(meta.action==='delete'){if(!old)return json({error:'파일을 찾을 수 없습니다.'},404);items.splice(idx,1);obsolete.push(old.original,old.preview)}
+   else if(meta.action==='reorder'){
+    const order=meta.order;if(!Array.isArray(order)||order.length!==items.length||new Set(order).size!==items.length)return json({error:'Invalid order'},400);
+    const byId=new Map(items.map(x=>[x.id,x]));if(order.some(id=>!byId.has(id)))return json({error:'Invalid order'},400);
+    items.splice(0,items.length,...order.map(id=>byId.get(id)));
+   }
    else if(meta.action==='move'){const to=idx+Number(meta.direction);if(!old||![1,-1].includes(Number(meta.direction))||to<0||to>=items.length)return json({error:'Invalid order'},400);[items[idx],items[to]]=[items[to],items[idx]]}
    else{
     if(meta.action!=='save'||(meta.id&&!old)||!categories.has(meta.category))return json({error:'분류를 확인해 주세요.'},400);
