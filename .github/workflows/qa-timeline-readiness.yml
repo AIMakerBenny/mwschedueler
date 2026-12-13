@@ -1,0 +1,36 @@
+name: Timeline readiness and route rendering audit
+on:
+  pull_request:
+    branches: [cloudflare-production]
+    paths:
+      - 'index.html'
+      - 'assets/career-*.js'
+      - 'assets/career-timeline.css'
+      - 'scripts/qa-request-budget-full-app-v2-browser.mjs'
+      - '.github/workflows/qa-timeline-readiness.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  timeline-readiness:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: ['1366,768', '1920,1080']
+    env:
+      MWS_QA_TIMELINE_READINESS: '1'
+      MWS_QA_VIEWPORT: ${{ matrix.viewport }}
+      MWS_QA_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check syntax
+        run: |
+          node --check assets/career-visualizer.js
+          node --check assets/career-editor-v1.js
+          node --check scripts/qa-request-budget-full-app-v2-browser.mjs
+      - name: Actual Worker failure, recovery, navigation and frame audit
+        run: bash scripts/mws-v3-network-only.sh node scripts/qa-request-budget-full-app-v2-browser.mjs

@@ -57,6 +57,8 @@ const cdnServer=createServer((req,res)=>{
 });
 const featureOnly=process.env.MWS_QA_FEATURES_ONLY==='1';
 const firstPaintQA=process.env.MWS_QA_FIRST_PAINT==='1';
+const timelineReadinessQA=process.env.MWS_QA_TIMELINE_READINESS==='1';
+let timelineFixtureReads=0;
 const frameObserver=String.raw`
   window.qaPaintFrames=[];
   const take=()=>{
@@ -133,6 +135,10 @@ const server=createServer(async(req,res)=>{
   if(firstPaintQA&&u.pathname==='/assets/app-core.js')await new Promise(r=>setTimeout(r,1200));
   if(firstPaintQA&&u.pathname==='/assets/calendar-details-v1.css')await new Promise(r=>setTimeout(r,400));
   if(firstPaintQA&&u.pathname==='/api/calendar-startup')await new Promise(r=>setTimeout(r,350));
+  if(timelineReadinessQA&&u.pathname==='/api/career-timeline'&&method==='GET'){
+   timelineFixtureReads++;await new Promise(r=>setTimeout(r,700));
+   if(timelineFixtureReads===1){calls.push({path:u.pathname,method,status:503});res.writeHead(503,{'content-type':'application/json','cache-control':'no-store'}).end(JSON.stringify({error:'QA transient failure'}));return;}
+  }
   const request=new Request(u,{method,headers:req.headers,...(!['GET','HEAD'].includes(method)?{body:Buffer.concat(body)}:{})});
   if(/\.css$/.test(u.pathname)&&method==='GET')assetReads.push(u.pathname);
   const counted=workerFirst(u.pathname);if(counted)arrivals.push({path:u.pathname,method,at:Date.now(),...(u.pathname==='/api/calendar-startup'?{known:u.searchParams.get('known')}: {})});
@@ -164,8 +170,8 @@ try{
 
  const compareMode=process.env.MWS_QA_CSS_COMPARE==='1';
  if(compareMode)await browser.setReducedMotion(true);
- const viewport=(compareMode||calendarVisualQA)?String(process.env.MWS_QA_VIEWPORT||'1366,768').split(',').map(Number):firstPaintQA&&process.env.MWS_QA_FIRST_PAINT_WIDE==='1'?[1920,1080]:[1366,768];
- await browser.navigate(base+':'+server.address().port+'/',...viewport,(compareMode||calendarVisualQA)&&viewport[0]<761);
+ const viewport=(compareMode||calendarVisualQA||timelineReadinessQA)?String(process.env.MWS_QA_VIEWPORT||'1366,768').split(',').map(Number):firstPaintQA&&process.env.MWS_QA_FIRST_PAINT_WIDE==='1'?[1920,1080]:[1366,768];
+ await browser.navigate(base+':'+server.address().port+'/',...viewport,(compareMode||calendarVisualQA||timelineReadinessQA)&&viewport[0]<761);
  await until(()=>browser.evaluate("(()=>{document.querySelector('#mwsAnnouncementDialog[open] .mws-notice-close')?.click();if(document.body.classList.contains('mws-gated')){document.querySelector('#mwsModePublic')?.click();document.querySelector('#mwsLoginSubmit')?.click()}return !!window.__mwsAppReadyV130&&document.body.dataset.mwsMode==='public'&&!document.body.classList.contains('mws-gated')&&!document.body.classList.contains('mws-app-loading')})()"),'Full app public readiness');
  await until(()=>browser.evaluate('!!window.__mwsMediaPreloadPromiseV1'),'Media preloader scheduled');
  await browser.evaluate('window.__mwsMediaPreloadPromiseV1.then(()=>true)');
@@ -774,6 +780,46 @@ try{
   const result={viewport,snapshots,startup:summary(startup),styles:[...new Set(assetReads)],styleRequests:assetReads.length,api:summary(calls.filter(r=>r.path.startsWith('/api/'))),errors};
   assert.equal(errors.length,0,JSON.stringify(errors));
   const output=process.env.MWS_QA_COMPARE_OUTPUT;assert(output);writeFileSync(output,JSON.stringify(result,null,2));console.log('CSS_COMPARE_CAPTURE '+JSON.stringify({viewport,states:snapshots.length,styles:result.styles.length,api:result.api}));
+
+ }else if(timelineReadinessQA){
+  await until(()=>browser.evaluate("!!window.mwsCareerEditor&&!!document.getElementById('careerBootstrapV1')"),'Timeline scripts available');
+  const sample=()=>browser.evaluate("(()=>{const s=document.getElementById('careerTimeline'),raw=s.querySelector('.career-tree'),boot=s.querySelector('.cv-bootstrap'),p=s.querySelector('.cv-panel'),visible=n=>!!n&&n.getClientRects().length>0&&getComputedStyle(n).visibility==='visible'&&getComputedStyle(n).display!=='none';return {active:s.classList.contains('active'),raw:visible(raw),boot:visible(boot),panel:visible(p),cards:p?.querySelectorAll('.cv-card').length||0,notice:p?.querySelector('.cv-sync-status')?.hidden===false,noticeText:p?.querySelector('.cv-sync-status')?.textContent||'',query:p?.querySelector('.cv-search')?.value||'',panels:s.querySelectorAll('.cv-panel').length,sourceHidden:raw.hidden}})()");
+  await browser.evaluate("window.qaTimelineFrames=[];window.qaTimelineWatch=true;requestAnimationFrame(function tick(){const s=document.getElementById('careerTimeline'),raw=s.querySelector('.career-tree'),boot=s.querySelector('.cv-bootstrap'),p=s.querySelector('.cv-panel'),visible=n=>!!n&&n.getClientRects().length>0&&getComputedStyle(n).visibility==='visible';if(s.classList.contains('active'))window.qaTimelineFrames.push({raw:visible(raw),boot:visible(boot),panel:visible(p),cards:p?.querySelectorAll('.cv-card').length||0});if(window.qaTimelineWatch)requestAnimationFrame(tick)})");
+  const start=calls.length;
+  await browser.evaluate("window.setTab('careerTimeline')");await pause(100);
+  let pending=await sample();assert(pending.active&&pending.boot&&!pending.raw&&!pending.panel,JSON.stringify(pending));
+  await browser.evaluate("window.setTab('calendar')");await pause(100);await browser.evaluate("window.setTab('careerTimeline')");
+  await until(async()=>{const r=await sample();return r.panel&&r.notice&&r.cards>0},'Styled fallback after transient error');
+  let failed=await sample();assert(!failed.raw&&!failed.boot&&failed.panels===1&&failed.noticeText.includes('최신 기록'),JSON.stringify(failed));
+  assert.equal(timelineFixtureReads,1,'Navigation duplicated a pending timeline request');
+  await browser.evaluate("document.querySelector('#careerTimeline .cv-sync-status button').click()");
+  await pause(120);let retrying=await sample();assert(retrying.panel&&!retrying.raw&&retrying.notice&&retrying.cards>0,JSON.stringify(retrying));
+  await until(async()=>{const r=await sample();return r.panel&&!r.notice&&r.cards>0},'Timeline retry recovered');
+  let recovered=await sample();assert.equal(timelineFixtureReads,2);
+  await browser.evaluate("(()=>{const q=document.querySelector('#careerTimeline .cv-search');q.value='VR';q.dispatchEvent(new Event('input',{bubbles:true}));return true})()");
+  await pause(350);
+  const snapshot=await sample();assert.equal(snapshot.query,'VR');
+  await browser.evaluate("window.qaPreviousCareerPanel=document.querySelector('#careerTimeline .cv-panel');document.getElementById('careerTimeline').dispatchEvent(new CustomEvent('career-timeline-updated'))");
+  const updated=await sample();assert(updated.panel&&!updated.raw&&updated.query==='VR'&&updated.panels===1,JSON.stringify(updated));
+  assert.equal(await browser.evaluate("window.qaPreviousCareerPanel.isConnected"),false);
+  await nav(['calendar','careerTimeline','calendar','careerTimeline']);
+  assert.equal(timelineFixtureReads,2,'Successful warm timeline entry refetched');
+  const frames=await browser.evaluate("window.qaTimelineWatch=false;window.qaTimelineFrames");
+  assert(frames.length>5);assert(frames.every(f=>!f.raw&&(f.boot||f.panel)&&(!f.panel||f.cards>0)),'Invalid timeline frame '+JSON.stringify(frames.filter(f=>f.raw||!f.boot&&!f.panel||f.panel&&!f.cards).slice(0,5)));
+  assert.equal(calls.slice(start).filter(common).length,0,'Timeline requested unrelated workspace data');
+  console.log('TIMELINE_READINESS_OK '+JSON.stringify({viewport,pending,failed,retrying,recovered,updated,frames:frames.length,reads:timelineFixtureReads}));
+  // Audit each real sidebar route. Geometry differences are reported, not
+  // conflated with a failure: some routes intentionally change their layout.
+  const routeList=await browser.evaluate("[...new Set([...document.querySelectorAll('.nav button[data-tab]')].map(n=>n.dataset.tab))]");
+  const reports=[];
+  for(const id of routeList){
+   const offset=calls.length;
+   const result=await browser.evaluate("(async()=>{const id="+JSON.stringify(id)+",frames=[],rect=n=>{const r=n?.getBoundingClientRect();return r?[r.x,r.y,r.width,r.height].map(v=>Math.round(v*10)/10):null};let error='';try{window.setTab(id)}catch(e){error=String(e)}const t=performance.now();await new Promise(resolve=>requestAnimationFrame(function take(){const active=[...document.querySelectorAll('.section.active')],s=document.getElementById(id),raw=document.querySelector('#careerTimeline .career-tree');frames.push({active:active.map(n=>n.id),visible:!!s&&s.getClientRects().length>0,section:rect(s),children:s?.children.length||0,rawVisible:!!raw?.getClientRects().length,rootScroll:document.documentElement.scrollHeight>document.documentElement.clientHeight+1,main:rect(document.querySelector('.app>.main')),sidebar:rect(document.querySelector('.app>.sidebar'))});if(performance.now()-t<650)requestAnimationFrame(take);else resolve()}));return {id,error,frames:frames.length,first:frames[0],last:frames.at(-1),invisibleFrames:frames.filter(f=>!f.visible).length,rawFrames:frames.filter(f=>f.rawVisible).length,shellChanges:frames.filter(f=>JSON.stringify(f.main)!==JSON.stringify(frames.at(-1).main)||JSON.stringify(f.sidebar)!==JSON.stringify(frames.at(-1).sidebar)).length}})()");
+   reports.push({...result,requests:summary(calls.slice(offset))});
+  }
+  console.log('ROUTE_RENDER_AUDIT '+JSON.stringify(reports));
+  assert(!reports.some(r=>r.rawFrames),'Raw timeline visible during route audit');
+  assert.equal(errors.length,0,JSON.stringify(errors));
  }else if(process.env.MWS_QA_ADMIN_BATCH==='1'){
   const offset=calls.length;
   await browser.evaluate("document.querySelector('#mwsChangeModeBtn').click()");
