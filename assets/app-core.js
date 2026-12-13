@@ -285,7 +285,7 @@ function mwsRenderThemeEditorV1(){
 }
 
 const MWS_DEVICE_PREFS_KEY='mws_device_preferences_v1';
-const MWS_DEVICE_PREF_KEYS=['theme','themeDefaultRevision','customTheme','customThemes','backgroundImage','backgroundDim','uiFrame','neoTransparency','textScale','resolutionMode','sidebarPinned','postViewMode','postCardColumns','dashboardUpcomingHidden'];
+const MWS_DEVICE_PREF_KEYS=['theme','themeDefaultRevision','customTheme','customThemes','backgroundImage','backgroundLibraryId','backgroundDim','uiFrame','neoTransparency','textScale','resolutionMode','sidebarPinned','postViewMode','postCardColumns','dashboardUpcomingHidden'];
 function mwsExtractDevicePrefs(src=data){
   const x=src&&typeof src==='object'?src:{};
   return {
@@ -293,6 +293,7 @@ function mwsExtractDevicePrefs(src=data){
     themeDefaultRevision:2,
     customTheme:mwsThemeColorsV1(x.customTheme),customThemes:mwsThemeLibraryV1(x.customThemes),
     backgroundImage:typeof x.backgroundImage==='string'?x.backgroundImage:'',
+    backgroundLibraryId:typeof x.backgroundLibraryId==='string'?x.backgroundLibraryId:'',
     backgroundDim:Math.max(0,Math.min(85,Number(x.backgroundDim??45))),
     uiFrame:normalizeUiFrameId(x.uiFrame),
     neoTransparency:Math.max(0,Math.min(60,Number(x.neoTransparency??10))),
@@ -5882,7 +5883,16 @@ function applyBackground(){
   const value=document.getElementById('backgroundDimValue');
   if(slider)slider.value=dim;
   if(value)value.textContent=dim+'%';
+  window.dispatchEvent(new CustomEvent('mws:background-changed',{detail:{id:img?data.backgroundLibraryId||'':''}}));
 }
+window.mwsGetLibraryBackground=()=>data.backgroundImage?data.backgroundLibraryId||'':'';
+window.mwsSetLibraryBackground=(id,image)=>{
+  if(id&&(!/^data:image\/(?:jpeg|webp);base64,/.test(image)||image.length>1800000))throw Error('배경 이미지 형식을 확인해 주세요.');
+  const before={backgroundImage:data.backgroundImage,backgroundLibraryId:data.backgroundLibraryId};
+  data.backgroundImage=id?image:'';data.backgroundLibraryId=id||'';
+  if(!mwsSaveDevicePrefs(data)){Object.assign(data,before);throw Error('개인 설정 저장 공간이 부족합니다.');}
+  applyBackground();
+};
 async function compressBackgroundImage(dataUrl,maxWidth=1920,quality=.82){
   if(!dataUrl||!dataUrl.startsWith('data:image/'))return dataUrl||'';
   return new Promise(resolve=>{
@@ -5932,6 +5942,7 @@ document.getElementById('backgroundImageInput').onchange=async e=>{
   try{
     const raw=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});
     data.backgroundImage=await compressBackgroundImage(raw);
+    data.backgroundLibraryId='';
     mwsSaveDevicePrefs(data);
     applyBackground();
     toast('배경 이미지','새 배경을 적용했습니다');
@@ -5939,7 +5950,7 @@ document.getElementById('backgroundImageInput').onchange=async e=>{
   e.target.value='';
 };
 document.getElementById('removeBackgroundBtn').onclick=()=>{
-  data.backgroundImage='';mwsSaveDevicePrefs(data);applyBackground();toast('배경 이미지','배경 이미지를 제거했습니다');
+  data.backgroundImage='';data.backgroundLibraryId='';mwsSaveDevicePrefs(data);applyBackground();toast('배경 이미지','배경 이미지를 제거했습니다');
 };
 document.getElementById('backgroundDim').oninput=e=>{
   data.backgroundDim=Number(e.target.value);
