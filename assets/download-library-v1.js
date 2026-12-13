@@ -14,7 +14,7 @@ async function get(admin=false){const r=await fetch('/api/download-library'+(adm
 root.innerHTML='<div class="dl-toolbar"><div class="dl-tabs" role="group" aria-label="다운로드 분류">'+tabs(category,'data-dl-cat')+'</div><div class="dl-filters"><input type="search" aria-label="자료 검색" placeholder="원작자 또는 설명 검색"><select aria-label="정렬"><option value="order">등록 순서</option><option value="recent">최신순</option><option value="size">용량순</option></select>'+button('새로고침','data-dl-refresh','1')+'</div></div><div class="dl-status" role="status"></div><div class="dl-grid"></div>';
 const status=root.querySelector('.dl-status'),grid=root.querySelector('.dl-grid');
 
-let wallpaperPending='',wallpaperEpoch=0;
+let wallpaperPending='',wallpaperEpoch=0,wallpaperBaseline='';
 function wallpaperButton(x){return x.category==='wallpaper'?'<button type="button" class="dl-wallpaper" data-dl-wallpaper="'+esc(x.id)+'"><span class="dl-wallpaper-label">배경 적용</span><span class="dl-wallpaper-reset">되돌리기</span></button>':''}
 function syncWallpaperButtons(){
  const applied=window.mwsGetLibraryBackground?.()||'';
@@ -47,12 +47,12 @@ async function toggleWallpaper(id){
  const x=publicState?.items.find(item=>item.id===id&&item.category==='wallpaper');
  if(!x||!window.mwsSetLibraryBackground)return;
  if(window.mwsGetLibraryBackground?.()===id){try{window.mwsSetLibraryBackground('','');syncWallpaperButtons()}catch(e){status.textContent=e.message}return}
- const token=++wallpaperEpoch;wallpaperPending=id;syncWallpaperButtons();
+ const token=++wallpaperEpoch;wallpaperBaseline=window.mwsGetLibraryBackground?.()||'';wallpaperPending=id;syncWallpaperButtons();
  try{const image=await wallpaperImage(x);if(token!==wallpaperEpoch)return;window.mwsSetLibraryBackground(id,image)}
  catch(e){if(token===wallpaperEpoch){status.textContent=e.message;const msg=dialog.querySelector('.dl-wallpaper-error');if(msg)msg.textContent=e.message}}
  finally{if(token===wallpaperEpoch){wallpaperPending='';syncWallpaperButtons()}}
 }
-window.addEventListener('mws:background-changed',()=>{if(wallpaperPending&&window.mwsGetLibraryBackground?.()!==wallpaperPending){wallpaperEpoch++;wallpaperPending=''}syncWallpaperButtons()});
+window.addEventListener('mws:background-changed',()=>{if(wallpaperPending&&(window.mwsGetLibraryBackground?.()||'')!==wallpaperBaseline&&window.mwsGetLibraryBackground?.()!==wallpaperPending){wallpaperEpoch++;wallpaperPending=''}syncWallpaperButtons()});
 
 function renderPublic(){
  stopHover();
