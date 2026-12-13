@@ -34,3 +34,19 @@ jobs:
           node --check scripts/qa-request-budget-full-app-v2-browser.mjs
       - name: Actual Worker failure, recovery, navigation and frame audit
         run: bash scripts/mws-v3-network-only.sh node scripts/qa-request-budget-full-app-v2-browser.mjs
+  editor-and-scroll:
+    runs-on: ubuntu-latest
+    env:
+      MWS_QA_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test scripts/qa-career-editor-server.test.mjs
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Verify actual editor save, image changes, groups, public reload
+        run: node scripts/qa-career-editor-browser.mjs
+      - name: Verify real timeline scroll at desktop and mobile widths
+        run: bash scripts/mws-v3-network-only.sh node scripts/qa-career-sticky-no-jump.mjs

@@ -473,6 +473,10 @@
         return matches.length===1?matches[0].src:'';
       }catch{return ''}
     }
+    function markImageUnavailable(image,cover){
+      // Reserve exactly the same media slot if decoding or fetching fails.
+      image.setAttribute('aria-hidden','true');cover.classList.add('cv-media-unavailable');
+    }
     function makeCard(r,child=false){
       const entry=node('div',child?'cv-child-entry':'cv-entry'); entry.dataset.record=String(r.id);entry.dataset.tone=tone(r);entry.dataset.careerViewKey=r.recordKey||'group:'+r.id;
       const card=node('details','cv-card');
@@ -489,20 +493,20 @@
       if(r.customImage){
         const cover=node('span','cv-media');cover.dataset.art='custom';
         const image=node('img','cv-image');image.alt=r.name;image.loading='lazy';image.decoding='async';image.src=r.customImage;
-        image.addEventListener('error',()=>{image.hidden=true;cover.classList.add('cv-media-unavailable')});
+        image.addEventListener('error',()=>markImageUnavailable(image,cover),{once:true});
         cover.append(image,node('span','cv-media-label',r.name));summary.classList.add('cv-with-media');summary.append(cover);
       }
       if(r.customImage===null&&media){
         const cover=node('span','cv-media');cover.dataset.art=key;
         const image=node('img','cv-image');image.alt='';image.loading='lazy';image.decoding='async';image.src=raidNoticeNames[key]?(raidNoticeImage(key)||'assets/career-media/wow.webp'):(media[1]?.startsWith('assets/announcements/')?media[1]:'assets/career-media/'+key+'.webp');
-        image.addEventListener('error',()=>{if(raidNoticeNames[key]&&!image.getAttribute('src').endsWith('/wow.webp')){image.src='assets/career-media/wow.webp';return}image.hidden=true;cover.classList.add('cv-media-unavailable')});
+        image.addEventListener('error',()=>{if(raidNoticeNames[key]&&!image.getAttribute('src').endsWith('/wow.webp')){image.src='assets/career-media/wow.webp';return}markImageUnavailable(image,cover)});
         cover.append(image,node('span','cv-media-label',media[0]));summary.classList.add('cv-with-media');summary.append(cover);
       }
       if(r.customImage===null&&!media&&reference?.image){
         const cover=node('span','cv-media cv-reference-media');cover.dataset.reference=reference.style;
         const image=node('img','cv-image cv-reference-image');
         image.alt=reference.label;image.loading='lazy';image.decoding='async';image.referrerPolicy='no-referrer';
-        image.addEventListener('error',()=>{cover.remove();summary.classList.remove('cv-with-media');invalidateLayout()},{once:true});
+        image.addEventListener('error',()=>markImageUnavailable(image,cover),{once:true});
         image.src=reference.image;
         cover.append(image,node('span','cv-media-label',reference.label));
         summary.classList.add('cv-with-media');summary.append(cover);
