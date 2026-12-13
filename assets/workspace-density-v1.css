@@ -251,16 +251,14 @@ body.mws-premium .main:not(:has(#mawangArchive.active)) > .topbar .ma-header-fil
   body.mws-premium #contentApplications.section.active{
     position:static!important;
   }
-  /* Rightmost header space is reserved for the always-available add button
-     and sync controls. The posts menus remain usable to their left. */
+  /* Keep post registration in the same normal-flow workspace as the detail
+     actions. No fixed reservation for unrelated global topbar controls. */
   body.mws-premium #posts.section.active>.posts-head{
-    position:absolute!important;
-    top:18px!important;
-    right:228px!important;
-    bottom:auto!important;left:auto!important;
-    width:auto!important;
-    min-height:36px!important;height:36px!important;
-    margin:0!important;padding:0!important;
+    position:relative!important;
+    inset:auto!important;
+    width:100%!important;
+    min-height:36px!important;height:auto!important;
+    margin:0 0 6px!important;padding:0 13px!important;
     transform:none!important;
     z-index:18!important;
     pointer-events:auto!important;
