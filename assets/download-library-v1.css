@@ -67,3 +67,13 @@
 [data-dl-bulk-result]{font-size:12px;overflow-wrap:anywhere;color:var(--muted)}[data-dl-bulk-result]:empty{display:none}[data-dl-bulk-result] ul{margin:6px 0;padding-left:20px}
 .dl-description{font-size:12px;line-height:1.45;color:var(--muted);margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:600px){.dl-bulk-extra>div{grid-template-columns:minmax(0,1fr)}}
+
+/* The static thumbnail stays mounted; animated layer is only present during playback. */
+#downloads .dl-picture,.dl-modal-art{position:relative}
+#downloads .dl-picture .dl-animation-layer,.dl-modal-art .dl-animation-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;pointer-events:none}
+#downloads .dl-picture.dl-animation-playing .dl-animation-layer,.dl-modal-art.dl-animation-playing .dl-animation-layer{opacity:1}
+.dl-animation-playing .dl-play-mark{opacity:0}
+.dl-picture.dl-animation-loading::after,.dl-modal-art.dl-animation-loading::after{content:'GIF 불러오는 중';position:absolute;right:8px;bottom:8px;z-index:2;padding:5px 8px;border-radius:5px;color:#fff;background:#131820df;font-size:11px;pointer-events:none}
+.dl-picture.dl-animation-failed::after,.dl-modal-art.dl-animation-failed::after{content:'재생 실패';position:absolute;right:8px;bottom:8px;z-index:2;padding:5px 8px;border-radius:5px;color:#fff;background:#653333df;font-size:11px;pointer-events:none}
+
+#downloads .dl-picture.dl-animation-playing>img:not(.dl-animation-layer),.dl-modal-art.dl-animation-playing>img:not(.dl-animation-layer){visibility:hidden}
