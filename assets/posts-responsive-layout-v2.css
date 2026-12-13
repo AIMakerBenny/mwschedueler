@@ -128,3 +128,5 @@
   grid-row-end:span var(--post-masonry-span,1);align-self:start;height:auto;
   min-height:0;margin:0;
 }
+
+#posts #postAutoSyncStatusV1{font-size:11px;line-height:1.4;color:var(--muted);margin:2px 0 0;min-height:15px;overflow-wrap:anywhere}#posts #postAutoSyncStatusV1[data-state=syncing]{color:var(--accent)}#posts #postAutoSyncStatusV1[data-state=ok]{color:#56c990}#posts #postAutoSyncStatusV1[data-state=error]{color:#ed9d8d}

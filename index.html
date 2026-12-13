@@ -803,7 +803,7 @@ body:not(.sidebar-pinned) .sidebar:not(.mws-sidebar-expanded-v2) .sidebar-save-v
 <link rel="stylesheet" href="assets/contact-card-readable-layout-v1.css?v=1">
 <link rel="stylesheet" href="assets/workspace-clean-v1.css?v=10&passI=7bb22ae9dd33&scene=2&passK=5f1e519ca6c7&passL=71a994b6a048&passO=0874b415f552&passQ=f94699309f0e&passR=9e8ec0e62274&passS=10e5fb1c9106&passT=566bf927839f&passU=f1bc84fbe307&passW=388f8155435d&passX=6e287572bdc6&passY=88dfd6a543e0&passZ=114c342e6549&passAA=f8ce75a42376&passAB=aec07387179f&passAC=9d51033bd156&passAD=4acbf531300e&sceneV2=06a7e5292180&passAF=302abf227108&passAG=90a6b875123d&stage39=1&calendar-redesign=11&minimal-shell=1&dashboard-matte=11&cascade-clean=13&stage19memo=1&stage19wide=1&stage19railcost=2&stage20viz=1&navy20261203=4">
 <link rel="stylesheet" href="assets/calendar-details-v1.css?v=22&editor-layout=7&passI=b5c85e77ffc2&passK=80d0c7f3e3cb&passL=b72b172962aa&passN=8b2445d176ca&passP=317e5e9dbae5&passU=001c09ddc80c&passV=c6d878d43ee9&passW=218883e7c404&passX=7d1dc0fd09e2&passZ=ac3cffbf6431&passAA=92e47bd7e9be&passAB=1528972cb6d0&passAC=c38370e9deae&calendar-redesign=11&matte-controls=2&card-material=3&adaptive-title=4&series-clarity=5&detail-document=6&editor-document=7&adaptive-layout=9&cascade-clean=13&stage19widecards=1&stage19motion=1&stage20cards=1&layout20261202=1&calendarVisual20261202=3&density20261202=4&navy20261203=4&customTheme20261203=1&bwShell20261203=1">
-<link rel="stylesheet" href="assets/posts-responsive-layout-v2.css?v=2&layout20261202=1">
+<link rel="stylesheet" href="assets/posts-responsive-layout-v2.css?v=2&layout20261202=1&postAutoRefresh20261214=1">
 <link rel="stylesheet" data-mws-post-login-style="mobile-calendar-v130" href="assets/mobile-calendar-v130.css?v=1.3.0-mobile-calendar-viewport-p29-layout-v2&passI=4a3a0bf99bb7&passAB=4a47b831ca93&wallpaper43=1&calendar-redesign=3">
 <link rel="stylesheet" href="assets/achievement-exhibition-v1.css?v=5&clean=a11ce1a04765&stage19hall=2&stage19peek=1">
 <link rel="stylesheet" href="assets/calendar-search-v173.css?v=2&matte-controls=2&state-feedback=10">
@@ -1439,6 +1439,7 @@ body.mws-premium #mwsAccessGate .mws-login-title{font-size:22px!important;margin
         <div class="post-detail-head">
           <div style="min-width:0">
             <textarea id="postDisplayName" class="post-title-input post-title-textarea" rows="1" aria-label="게시글 표시 이름" title="클릭해서 게시글 제목을 수정할 수 있습니다">게시글</textarea>
+            <div id="postAutoSyncStatusV1" role="status" aria-live="polite"></div>
           </div>
           <div class="post-detail-actions-v415">
             <details class="post-menu post-detail-menu">
@@ -4584,52 +4585,89 @@ body.mws-premium #mwsAccessGate .mws-login-title{font-size:22px!important;margin
   }
   window.stripLegacyPostSourceV510=stripLegacyPostSourceV510;
 
-  async function syncSoopPostV510(id,{quiet=false}={}){
-    const post=postById(id);if(!post)return;
-    setPostGlobalStatus('게시글 · 댓글 동기화 중','syncing');
-    post.lastError='';stripLegacyPostSourceV510(post);renderPosts();
-    try{
-      const firstBatch=await fetchSoopLegacyPageGroupV1(post,[1],{title:true}),first=firstBatch.rows[0];
-      const sourceTitle=titleFromSoopJson(first)||cleanSoopPostTitle(firstBatch.title)||String(post.sourceTitle||'').trim()||await fetchSoopPostTitle(post,first);
-      if(sourceTitle){
-        post.sourceTitle=sourceTitle;
-        const placeholder=/^게시글\s+\d+$/u.test(String(post.name||'').trim());
-        if(!post.nameManual||placeholder){post.name=sourceTitle;if(placeholder)post.nameManual=false}
+  // Demand-only refresh: never poll or refresh hidden registered posts.
+  const postJobs=new Map(),postView=new Map();
+  let online=false,session=0,entry=0;
+  const mode=()=>document.body.dataset.mwsMode||'';
+  const active=()=>!!document.getElementById('posts')?.classList.contains('active');
+  const status=(id,text,state)=>{
+    postView.set(id,{text,state});
+    if(activePostId!==id)return;
+    setPostGlobalStatus(text,state);
+    const el=document.getElementById('postAutoSyncStatusV1');if(el){el.textContent=text;el.dataset.state=state}
+  };
+  function showStatus(){
+    const p=postById(activePostId),el=document.getElementById('postAutoSyncStatusV1');if(!el||!p)return;
+    const v=postView.get(p.id);
+    el.textContent=v?.text||(p.lastSyncAt?'최근 동기화 '+new Date(p.lastSyncAt).toLocaleString('ko-KR'):'아직 동기화하지 않음');
+    el.dataset.state=v?.state||'';
+  }
+  const renderBase=window.renderPosts;
+  window.renderPosts=function(){const result=renderBase.apply(this,arguments);showStatus();return result};
+  try{renderPosts=window.renderPosts}catch(_){}
+  function plain(value){
+    const source=String(value||'').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<[^>]+>/g,'');
+    const t=document.createElement('textarea');t.innerHTML=source;return t.value;
+  }
+  function refreshVisible(){
+    const token=++entry,generation=session;
+    if(!online||!active()||document.hidden)return;
+    Promise.resolve().then(async()=>{
+      if(typeof window.mwsV55EnsureParts==='function'&&!(await window.mwsV55EnsureParts('posts')))return;
+      if(token!==entry||generation!==session||!online||!active()||document.hidden)return;
+      if(!activePostId&&data.posts?.length){activePostId=data.posts[0].id;renderPosts()}
+      if(activePostId&&postById(activePostId))void syncSoopPostV510(activePostId,{quiet:true,automatic:true});
+    }).catch(()=>{});
+  }
+  window.addEventListener('mws:workspace-tab-v1',e=>{if(e.detail?.tab==='posts')refreshVisible();else ++entry});
+  window.addEventListener('mws:app-ready',e=>{++session;postJobs.clear();postView.clear();online=e.detail?.online===true;if(active())refreshVisible()});
+  const selectBase=window.selectPost;
+  window.selectPost=function(){const result=selectBase.apply(this,arguments);refreshVisible();return result};
+  function syncSoopPostV510(id,{quiet=false,automatic=false}={}){
+    const post=postById(id);if(!post)return Promise.resolve(false);
+    if(postJobs.has(id))return postJobs.get(id);
+    const generation=session,scope=mode(),signature=post.bjId+'|'+post.postNo;
+    const live=()=>{const p=postById(id);return generation===session&&scope===mode()&&p&&p.bjId+'|'+p.postNo===signature?p:null};
+    const job=(async()=>{
+      status(id,'댓글 동기화 중','syncing');
+      try{
+        const firstBatch=await fetchSoopLegacyPageGroupV1(post,[1],{title:!automatic||!post.sourceTitle}),first=firstBatch.rows[0];
+        if(!Array.isArray(first?.data))throw Error('SOOP 댓글 응답 오류');
+        const totalPages=Math.max(1,Number(first.meta?.last_page)||1);if(!Number.isInteger(totalPages)||totalPages>100)throw Error('댓글 페이지 범위 초과');
+        let raw=[...first.data];
+        for(let start=2;start<=totalPages;start+=9){
+          if(!live())return false;
+          const pages=Array.from({length:Math.min(9,totalPages-start+1)},(_,i)=>start+i);
+          status(id,'댓글 동기화 '+pages.at(-1)+' / '+totalPages,'syncing');
+          const batch=await fetchSoopLegacyPageGroupV1(post,pages);
+          for(const row of batch.rows){if(!Array.isArray(row?.data))throw Error('SOOP 댓글 페이지 응답 오류');raw.push(...row.data)}
+        }
+        let title=cleanSoopPostTitle(firstBatch.title||titleFromSoopJson(first));
+        if(!title&&!automatic&&!post.sourceTitle)title=await fetchSoopPostTitle(post,first);
+        const current=live();if(!current)return false;
+        const ignored=new Set(current.ignoredCommentKeys||[]),prev=new Map((current.comments||[]).map(c=>[postCommentIdentity(c),c])),seen=new Set();
+        const comments=raw.filter(c=>{const key=String(c.p_comment_no||c.comment_no||postCommentIdentity(c));if(!key||ignored.has(key)||seen.has(key))return false;seen.add(key);return true}).map(c=>{
+          const key=String(c.p_comment_no||c.comment_no||postCommentIdentity(c)),old=prev.get(key),userId=String(c.user_id||'');
+          const oldStatus=old?.status==='excluded'?'nextchance':(['pending','selected','nextchance','gacha'].includes(old?.status)?old.status:'pending');
+          return{id:old?.id||crypto.randomUUID(),commentNo:String(c.p_comment_no||c.comment_no||''),userId,name:String(c.user_nick||c.user_id||'신청자'),profileImage:normalizeSoopUrl(c.profile_image||''),stationUrl:soopUserStationUrl(userId),comment:plain(c.comment),regDate:String(c.reg_date||''),photoUrl:soopPhotoUrl(c.photo),upCount:extractSoopUpCount(c),status:oldStatus};
+        });
+        const oldTitle=current.name,oldSource=current.sourceTitle,oldError=current.lastError;
+        if(title){current.sourceTitle=title;const placeholder=/^게시글\s+\d+$/u.test(String(current.name||'').trim());if(!current.nameManual||placeholder){current.name=title;if(placeholder)current.nameManual=false}}
+        const changed=JSON.stringify(current.comments||[])!==JSON.stringify(comments)||oldTitle!==current.name||oldSource!==current.sourceTitle||Boolean(oldError)||!current.lastSyncAt;
+        current.comments=comments;current.lastError='';stripLegacyPostSourceV510(current);
+        const checked=new Date();
+        if(changed){current.lastSyncAt=checked.toISOString();if(scope==='admin'){syncPostContactApplicationHistories(current);saveData('SOOP 게시글 · 댓글 동기화')}}
+        status(id,'최근 확인 '+checked.toLocaleTimeString('ko-KR')+' · '+comments.length+'개 댓글','ok');
+        if(activePostId===id&&active())renderPosts();
+        if(!quiet)toast('게시글',current.name+' · '+comments.length+'개의 댓글을 불러왔습니다');
+        return true;
+      }catch(err){
+        if(!live())return false;
+        status(id,'동기화 실패 · 기존 기록 유지','error');
+        if(!quiet)toast('게시글',String(err?.message||err));return false;
       }
-      stripLegacyPostSourceV510(post);
-
-      const totalPages=Math.max(1,Math.min(100,Number(first?.meta?.last_page)||1));
-      let raw=[...(Array.isArray(first?.data)?first.data:[])];
-      for(let page=2;page<=totalPages;page+=9){
-        const pages=Array.from({length:Math.min(9,totalPages-page+1)},(_,i)=>page+i);
-        setPostGlobalStatus(`댓글 동기화 ${pages.at(-1)} / ${totalPages}`,'syncing');
-        const batch=await fetchSoopLegacyPageGroupV1(post,pages);
-        for(const j of batch.rows)if(Array.isArray(j?.data))raw.push(...j.data);
-      }
-      const ignored=new Set(post.ignoredCommentKeys||[]);
-      const prev=new Map((post.comments||[]).map(c=>[postCommentIdentity(c),c]));
-      raw=raw.filter(c=>!ignored.has(String(c.p_comment_no||`${c.user_id||''}|${c.reg_date||''}`)));
-      post.comments=raw.map(c=>{
-        const key=String(c.p_comment_no||`${c.user_id||''}|${c.reg_date||''}`),old=prev.get(key),userId=String(c.user_id||'');
-        const oldStatus=old?.status==='excluded'?'nextchance':(['pending','selected','nextchance','gacha'].includes(old?.status)?old.status:'pending');
-        return {
-          id:old?.id||crypto.randomUUID(),commentNo:String(c.p_comment_no||''),userId,
-          name:String(c.user_nick||c.user_id||'신청자'),profileImage:normalizeSoopUrl(c.profile_image||''),
-          stationUrl:soopUserStationUrl(userId),comment:String(c.comment||'').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<[^>]+>/g,''),
-          regDate:String(c.reg_date||''),photoUrl:soopPhotoUrl(c.photo),upCount:extractSoopUpCount(c),status:oldStatus
-        };
-      });
-      post.lastSyncAt=new Date().toISOString();post.lastError='';stripLegacyPostSourceV510(post);
-      syncPostContactApplicationHistories(post);data.version=Math.max(51,Number(data.version)||0);
-      saveData('SOOP 게시글 · 댓글 동기화');
-      setPostGlobalStatus(`${post.comments.length}개 댓글 동기화 완료`,'ok');
-      if(!quiet)toast('게시글',`${post.name} · ${post.comments.length}개의 댓글을 불러왔습니다`);
-    }catch(err){
-      post.lastError=String(err?.message||err);stripLegacyPostSourceV510(post);
-      saveData('SOOP 댓글 동기화 오류');setPostGlobalStatus('댓글 동기화 실패','error');
-      if(!quiet)toast('게시글',post.lastError);
-    }
-    renderPosts();
+    })().finally(()=>{if(postJobs.get(id)===job)postJobs.delete(id)});
+    postJobs.set(id,job);return job;
   }
   window.syncSoopPost=syncSoopPostV510;
   try{syncSoopPost=window.syncSoopPost}catch(_){}
