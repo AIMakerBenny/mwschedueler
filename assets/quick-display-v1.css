@@ -33,3 +33,6 @@ body[data-device-mode=mobile] .app>.sidebar #mwsQuickDisplayToggle{position:rela
 
 /* Preserve the selected theme and game artwork; only the background paint is blended. */
 html body[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) .app>.main :is(.event-card,.contact-card,.post-applicant-card){background-color:color-mix(in srgb,var(--panel) var(--mws-quick-surface-opacity,65%),transparent)!important}
+
+/* Sidebar finish presets use high-specificity selectors. Override only while a wallpaper is present. */
+html body.mws-premium[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) .app>.sidebar{background:color-mix(in srgb,var(--sidebar) var(--mws-quick-surface-opacity,65%),transparent)!important;background-image:none!important;backdrop-filter:none!important}
