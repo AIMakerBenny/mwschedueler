@@ -61,7 +61,7 @@ export async function handleDownloadLibrary(request,env,currentAdmin){
   if(!await currentAdmin(request,env))return json({error:'관리자 로그인이 필요합니다.'},401);
   if(!request.headers.get('content-type')?.startsWith('multipart/form-data'))return json({error:'Multipart required'},415);
   if(Number(request.headers.get('content-length')||0)>MAX+PREVIEW_MAX+65536)return json({error:'파일이 너무 큽니다.'},413);
-  const form=await request.formData(),meta=JSON.parse(String(form.get('meta')||'{}'));
+  const form=await request.formData(),rawMeta=form.get('meta');if(typeof rawMeta!=='string'||rawMeta.length>10000)return json({error:'Invalid metadata'},400);const meta=JSON.parse(rawMeta);
   const {raw,state}=await read(env);
   if(meta.version!==state.version)return json({error:'다른 변경사항이 있습니다. 새로고침해 주세요.'},409);
   const items=[...state.items],idx=items.findIndex(x=>x.id===meta.id),old=items[idx],uploaded=[],obsolete=[];
