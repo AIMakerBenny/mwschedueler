@@ -1,0 +1,52 @@
+/* Downloads are an independent, theme-aware workspace. */
+:is(#mwsDownloadLibrary,#mwsDownloadAdmin,.dl-modal){color:var(--text);min-width:0}
+:is(#mwsDownloadLibrary,#mwsDownloadAdmin,.dl-modal) [hidden]{display:none!important}
+.dl-toolbar,.dl-admin-head,.dl-editor-head,.dl-modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.dl-tabs,.dl-filters,.dl-actions,.dl-save-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+:is(#mwsDownloadLibrary,#mwsDownloadAdmin,.dl-modal) :is(button:not(.dl-picture),.dl-download){box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;min-height:34px;padding:7px 11px;border-radius:7px;border:1px solid var(--border);background:var(--input);color:var(--text);font:inherit;font-size:12px;font-weight:650;text-decoration:none;cursor:pointer;transition:background-color .14s,border-color .14s,color .14s;box-shadow:none;transform:none}
+:is(#mwsDownloadLibrary,#mwsDownloadAdmin,.dl-modal) :is(button:not(.dl-picture),.dl-download):hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--input))}
+:is(#mwsDownloadLibrary,#mwsDownloadAdmin,.dl-modal) button:disabled{opacity:.45;cursor:default}
+:is(#mwsDownloadLibrary,#mwsDownloadAdmin) .dl-tabs button[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,var(--input));color:var(--text)}
+:is(#mwsDownloadLibrary,#mwsDownloadAdmin,.dl-modal) .dl-download{background:color-mix(in srgb,var(--accent) 22%,var(--panel));border-color:color-mix(in srgb,var(--accent) 65%,var(--border))}
+:is(#mwsDownloadLibrary,#mwsDownloadAdmin,.dl-modal) .dl-danger{color:#ed9e9e;border-color:#935050}
+.dl-filters input{width:min(240px,100%);min-width:0}.dl-filters select{width:auto;min-width:90px}
+.dl-status,.dl-admin-summary,.dl-meta{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 8px}
+.dl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px;align-items:start}
+.dl-grid[data-category=gif]{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.dl-grid[data-category=emote]{grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr))}
+.dl-card{min-width:0;overflow:hidden;border:1px solid var(--border);border-radius:10px;background:var(--panel);transition:border-color .15s}
+.dl-card:hover{border-color:color-mix(in srgb,var(--accent) 65%,var(--border))}
+#downloads .dl-picture{display:block;position:relative;width:100%;padding:0;border:0;border-radius:0;aspect-ratio:16/9;background:var(--input);overflow:hidden;cursor:pointer;box-shadow:none;transform:none}
+#downloads .dl-grid[data-category=gif] .dl-picture{aspect-ratio:4/3}
+#downloads .dl-grid[data-category=emote] .dl-picture{aspect-ratio:1}
+.dl-picture img,.dl-editor-preview img,.dl-modal-art img{width:100%;height:100%;object-fit:contain;display:block}
+.dl-grid[data-category=emote] .dl-picture,.dl-editor-preview{background-color:#20242a;background-image:conic-gradient(#ffffff0b 25%,transparent 0 50%,#ffffff0b 0 75%,transparent 0);background-size:20px 20px}
+.dl-play-mark{position:absolute;right:8px;bottom:8px;border-radius:5px;padding:5px 7px;font-size:11px;color:white;background:#131820dc}
+.dl-card-copy{padding:12px;min-width:0}
+.dl-card h3,.dl-admin-item h3,.dl-editor h3{font-size:14px;margin:0 0 5px;overflow-wrap:anywhere}
+.dl-author{font-size:12px;color:var(--text);margin:0 0 6px;overflow-wrap:anywhere}
+.dl-card .dl-actions{border-top:1px solid var(--border);padding-top:9px}
+.dl-card .dl-actions>*{flex:1 1 auto}
+.dl-empty{grid-column:1/-1;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:9px;padding:38px 15px}
+.dl-admin-head h2{margin:0;font-size:18px}
+.dl-admin-list{display:grid;gap:7px;margin-top:12px}
+.dl-admin-item{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;gap:12px;border:1px solid var(--border);border-radius:9px;padding:10px;background:var(--panel)}
+.dl-admin-item>img{width:96px;height:64px;object-fit:contain;border-radius:6px;background:var(--input)}
+.dl-visibility{font-size:11px;color:var(--muted)}
+.dl-editor{border:1px solid var(--border);border-radius:10px;background:var(--panel);padding:14px;margin:12px 0}
+.dl-editor-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:16px}
+.dl-editor label{display:grid;gap:5px;font-size:12px;color:var(--muted);margin:0 0 10px;min-width:0}
+.dl-editor :is(input:not([type=checkbox]),textarea,select){width:100%;min-width:0;box-sizing:border-box}
+.dl-editor .dl-check{display:flex;align-items:center;gap:6px}
+.dl-drop{padding:16px 8px;text-align:center;border:1px dashed var(--border);border-radius:8px;background:var(--input);font-size:12px;color:var(--muted);cursor:pointer;margin:6px 0}
+.dl-drop.is-over{border-color:var(--accent);color:var(--text)}
+.dl-editor-preview{aspect-ratio:16/10;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:10px}
+.dl-fileinfo,.dl-editor-status{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.dl-save-row{justify-content:flex-end;margin-top:10px}.dl-save-row progress{max-width:100%;accent-color:var(--accent)}
+.dl-modal{box-sizing:border-box;width:min(960px,94vw);max-height:90dvh;overflow:auto;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text)}
+.dl-modal::backdrop{background:#000a}.dl-modal h2{font-size:18px;margin:0;overflow-wrap:anywhere}
+.dl-modal-art{height:min(65dvh,680px);background:var(--input);border-radius:8px;overflow:hidden}
+.dl-modal-copy p{font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
+@media(max-width:700px){.dl-toolbar,.dl-filters{width:100%}.dl-tabs{flex-wrap:nowrap}.dl-filters input{flex:1 1 140px}.dl-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}.dl-card-copy{padding:8px}.dl-card .dl-meta{font-size:10px}.dl-editor-grid{grid-template-columns:minmax(0,1fr)}.dl-admin-item{grid-template-columns:72px minmax(0,1fr)}.dl-admin-item>img{width:72px;height:56px}.dl-admin-item>.dl-actions{grid-column:1/-1}.dl-modal-art{height:min(56dvh,540px)}}
+@media(max-width:370px){.dl-grid:not([data-category=emote]){grid-template-columns:1fr!important}}
+@media(prefers-reduced-motion:reduce){.dl-card,:is(#mwsDownloadLibrary,#mwsDownloadAdmin,.dl-modal) :is(button,.dl-download){transition:none}}
