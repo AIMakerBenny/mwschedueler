@@ -308,6 +308,8 @@
           const name = li.querySelector('strong').textContent;
           const info = li.querySelector('p').textContent;
           const tags = [...li.querySelectorAll('.career-tags span')].map(el=>el.textContent);
+          const originalServerNames=["러스트 스트리머 서버","악어의 놀이터 2","금마의 놀이터 시즌 1","금마의 놀이터 시즌 2","마인크래프트 지독서버","테라리아 마왕의 놀이터","워독스 한국 서버","와우 포에버","포켓꾸 마인크래프트 서버","킴성태 Rust 시즌 3","마인크래프트 틈새서버","GTA 요양타운","GTA The Dead Zone","마인크래프트 오두막 서버","아봉 서버","천코이드 좀보이드 서버","퍼켓몬 - 퍼드 서버","아봉 서버 시즌 2","러스트 힐링 서버","좀보이드 금창서버","마인크래프트 레오펠 서버","GTA 여우도시","진보이드","감스트 돌발서버","맹든링","천벌 서버","밍챵 좀보이드 서버","GTA 고래시티","하이퍼드 네트워크"];
+          if(originalServerNames.includes(li.dataset.originalName||name)){for(const tag of ['서버','대규모 서버'])if(!tags.includes(tag))tags.push(tag);}
           const date = month.querySelector('h3').textContent;
           const edited=li.dataset.careerEdited==='1',oldName=li.dataset.originalName||name,oldYear=li.dataset.originalYear||year;
           const [headline, context, caption, extra] = (!edited&&(presentation[year+' '+name] || presentation[name])) || [li.dataset.achievement || name,li.dataset.context||'',name,li.dataset.extra||''];
@@ -347,7 +349,7 @@
     const count=node('strong','',rows.length+'개 기록');info.append(count);
     const searchBox=node('div','cv-searchbox');
     const query=node('input','cv-search');
-    query.type='search'; query.placeholder='전체 기록 검색'; query.setAttribute('aria-label','전체 타임라인 검색');
+    query.type='search'; query.placeholder='전체 기록 검색 · 서버, 우승, VR'; query.setAttribute('aria-label','전체 타임라인 검색');
     const toggle=button('cv-result-toggle','검색 결과',()=>{results.hidden=!results.hidden;toggle.setAttribute('aria-expanded',String(!results.hidden));});
     toggle.hidden=true; toggle.setAttribute('aria-expanded','false');
     const clear=button('cv-clear','검색 지우기',()=>clearSearch(true)); clear.hidden=true;
@@ -394,6 +396,7 @@
     const scrollTop=()=>scrollRoot?.scrollTop||0;
     const setScroll=(top)=>{if(scrollRoot)scrollRoot.scrollTo({top,behavior:'instant'});};
     function tone(r){
+      if(r.tags.includes('대규모 서버')||r.tags.includes('서버'))return 'server';
       const s=r.headline+' '+(r.extra||'');
       if(/준우승|2위|은메달/.test(s)&&!/우승팀|종합 우승|팀 우승|공동 1위/.test(s))return 'silver';
       if(/우승|1위|금메달|대상|MVP|올해의|수상|최초|달성|돌파|획득 성공|승리/.test(s))return 'gold';
@@ -422,7 +425,7 @@
       const card=node('details','cv-card');
       const summary=node('summary','cv-record');
       const copy=node('span','cv-copy');
-      const kind={gold:'수상 · 성과',silver:'입상',bronze:'입상',role:'지도 · 연출',creative:'제작 · 운영',neutral:'활동 · 기록'}[entry.dataset.tone];
+      const kind={gold:'수상 · 성과',silver:'입상',bronze:'입상',role:'지도 · 연출',creative:'제작 · 운영',neutral:'활동 · 기록',server:r.tags.includes('대규모 서버')?'대규모 서버':'서버 · 기록'}[entry.dataset.tone];
       copy.append(node('span','cv-kind',kind));
       copy.append(node('span','cv-headline',r.name));
       if(r.headline!==r.name)copy.append(node('span','cv-achievement',r.headline));
@@ -633,8 +636,9 @@
     function matches(){
       const tokens=query.value.trim().normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean);
       return rows.filter(r=>tokens.every(token=>{
-        const t=norm(token), index={vr:1,'비vr':1,'게임':0,'비게임':0}[t];
+        const t=norm(token.replace(/^[（(]+|[）)]+$/g,'')), index={vr:1,'비vr':1,'게임':0,'비게임':0}[t];
         if(typeof index==='number')return norm(r.tags[index])===t;
+        if(t==='서버')return r.tags.includes('서버')||r.tags.includes('대규모 서버');
         if(t==='우승')return r.terms.replaceAll('준우승','').includes(t);
         if(t==='코치')return /코치|코칭|교관|조교|교육|지도/.test(r.terms);
         return r.terms.includes(t);

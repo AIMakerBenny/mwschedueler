@@ -291,3 +291,10 @@ html[data-mws-motion=reduced] .cv-step,html[data-mws-motion=reduced] .cv-junctio
 /* Fit original thumbnail artwork completely, without cutting logos or portrait posters. */
 #careerTimeline .cv-image{object-fit:contain;object-position:center;background:#101218}
 #careerTimeline .cv-card:hover .cv-image{transform:none}
+
+/* Dedicated emerald server lane: card, branch, overview and junction share one tone. */
+.cv-entry[data-tone=server],.cv-map-dots [data-tone=server]{--cv-tone:#56c990}
+#careerTimeline .cv-pair[data-tone=server]{--cv-junction-tone:#56c990}
+#careerTimeline .cv-entry[data-tone=server] .cv-card{border-color:color-mix(in srgb,var(--cv-tone) 38%,var(--border))}
+#careerTimeline .cv-entry[data-tone=server] .cv-card:hover,#careerTimeline .cv-entry[data-tone=server] .cv-card[open]{border-color:var(--cv-tone)}
+#careerTimeline .cv-entry[data-tone=server] .cv-card::before{width:3px;opacity:.9}
