@@ -200,3 +200,5 @@ html body[data-background-custom=true][data-mws-quick-display=true] #bsandong.se
 html body[data-background-custom=true][data-mws-quick-display=true] #achievements.section.active .achievement-card-open{
  background:linear-gradient(145deg,color-mix(in srgb,#332a24 var(--mws-quick-surface-opacity,65%),transparent),color-mix(in srgb,#1e2025 var(--mws-quick-surface-opacity,65%),transparent) 24%,color-mix(in srgb,#13151b var(--mws-quick-surface-opacity,65%),transparent) 72%,color-mix(in srgb,#211b18 var(--mws-quick-surface-opacity,65%),transparent))!important;
 }
+
+@media(min-width:761px){html body .app>.sidebar[style*="--qd-rail-max-height"]{max-height:var(--qd-rail-max-height)!important}}
