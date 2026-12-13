@@ -69,9 +69,8 @@ html body.mws-premium[data-background-custom=true][data-mws-quick-display=true] 
  background:radial-gradient(ellipse at 85% 0%,color-mix(in srgb,var(--ca-pink) 12%,transparent),transparent 70%),color-mix(in srgb,var(--panel) var(--mws-quick-surface-opacity,65%),transparent)!important;
 }
 html body[data-background-custom=true][data-mws-quick-display=true] #contentApplications.section.active .ca-campaign.is-closed{
- filter:none!important;background:color-mix(in srgb,color-mix(in srgb,var(--panel) 92%,var(--muted)) var(--mws-quick-surface-opacity,65%),transparent)!important;
+ background:color-mix(in srgb,color-mix(in srgb,var(--panel) 92%,var(--muted)) var(--mws-quick-surface-opacity,65%),transparent)!important;
 }
-html body[data-background-custom=true][data-mws-quick-display=true] #contentApplications.section.active .ca-campaign.is-closed :is(.ca-avatar,.ca-state){filter:grayscale(1)}
 html body[data-background-custom=true][data-mws-quick-display=true] #contentApplications.section.active :is(.ca-card-person,.ca-stats>div){
  background:color-mix(in srgb,var(--input) calc(var(--mws-quick-input-opacity,69%) * .7),transparent)!important;
 }
@@ -80,7 +79,7 @@ html body[data-background-custom=true][data-mws-quick-display=true] :is(.modalbo
 }
 /* Actual layout properties, preserving the original layout exactly at 100%.
    Calendar columns stay joined; only internal event spacing changes. */
-html body[data-mws-spacing]:not([data-mws-spacing="100"]) .app>.main>.section.active :is(.grid,.dl-grid,.contact-grid,.mws-legacy-grid-v1,.dl-admin-list,#postApplicantGrid,.list){
+html body[data-mws-spacing]:not([data-mws-spacing="100"]) .app>.main>.section.active :is(.grid,.dl-grid,.contact-grid,.mws-legacy-grid-v1,.dl-admin-list,#postApplicantGrid){
  gap:calc(14px * var(--mws-display-spacing,1))!important;
 }
 html body[data-mws-spacing]:not([data-mws-spacing="100"]) #dashboard.section.active #dashboardOverviewMode :is(.dashboard-kpi-grid-local,.dashboard-upcoming-list,.dashboard-stats-totals-v1,.today-people-cards-local){
@@ -120,4 +119,15 @@ html body[data-mws-spacing]:not([data-mws-spacing="100"]) #calendar.section.acti
  body:not(.sidebar-pinned):not([data-resolution=mobile]) .sidebar:not(.mws-sidebar-expanded-v2) .mws-quick-display-footer #mwsBuildVersion{display:none!important}
  body:not(.sidebar-pinned):not([data-resolution=mobile]) .sidebar:not(.mws-sidebar-expanded-v2) .mws-quick-display-footer{justify-content:center;padding-inline:0}
  body:not(.sidebar-pinned):not([data-resolution=mobile]) .sidebar:not(.mws-sidebar-expanded-v2) .mws-quick-display-footer #mwsQuickDisplayToggle{margin-inline:auto!important}
+}
+
+/* The dashboard shell has its own two-ID important rule; match it explicitly. */
+html body.mws-premium[data-background-custom=true][data-mws-quick-display=true]:has(#dashboard.section.active #dashboardOverviewMode.active) .app>.main{
+ background:transparent!important;
+}
+html body.mws-premium[data-background-custom=true][data-mws-quick-display=true][data-mws-quick-opaque=true]:has(#dashboard.section.active #dashboardOverviewMode.active) .app>.main{
+ background:var(--bg)!important;
+}
+html body[data-mws-spacing]:not([data-mws-spacing="100"]) .app>.main>.section.active .list{
+ gap:calc(10px * var(--mws-display-spacing,1))!important;
 }
