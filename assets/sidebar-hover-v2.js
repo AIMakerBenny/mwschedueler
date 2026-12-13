@@ -10,6 +10,7 @@
   if(e.pointerType&&e.pointerType!=='mouse'&&e.pointerType!=='pen')return;
   last={x:e.clientX,y:e.clientY};
   if(!enabled()){inside=false;set(false);return}
+  if(document.body.dataset.mwsQuickDisplayOpen==='true'){inside=true;set(true);return}
   const expanded=side.classList.contains(cls);
   // Animated width is never the entry boundary. Cache measurements between
   // environment changes instead of forcing layout on every pointer move.
@@ -26,7 +27,7 @@
  document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')reset()});
  side.addEventListener('focusin',()=>{if(enabled()&&!side.classList.contains(cls)){set(true);inside=true}});
- side.addEventListener('focusout',e=>{if(!enabled()||side.contains(e.relatedTarget))return;if(last)track({clientX:last.x,clientY:last.y});else reset()});
+ side.addEventListener('focusout',e=>{if(!enabled()||side.contains(e.relatedTarget)||document.body.dataset.mwsQuickDisplayOpen==='true')return;if(last)track({clientX:last.x,clientY:last.y});else reset()});
  const invalidate=()=>{geometry=null;};
  window.addEventListener('resize',invalidate,{passive:true});
  media.addEventListener('change',()=>{invalidate();reset()});
