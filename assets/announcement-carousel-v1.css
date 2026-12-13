@@ -226,3 +226,17 @@ html:has(dialog.mws-archive-preview[open]){overflow:hidden}
 .app>.sidebar .mws-creator-links{gap:7px!important}
 .app>.sidebar .mws-creator-links>a{box-sizing:border-box!important;flex:0 1 35px!important;min-width:0!important;width:35px!important;height:35px!important}
 .app>.sidebar .mws-creator-links>a[data-site="announcements"][aria-current="page"]{color:var(--text);border-color:color-mix(in srgb,var(--accent) 70%,var(--border));background:color-mix(in srgb,var(--accent) 20%,var(--panel));box-shadow:inset 0 1px 0 #ffffff0a}
+
+/* Settings and notice status tabs, use theme tokens and preserve existing controls. */
+#settings .mws-settings-layout-v2>[data-settings-panel][hidden]{display:none!important}
+#settings .mws-settings-tabs-v3,:is(#settings,#announcementArchive) .mws-notice-filter-v3{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px;background:var(--panel);border:1px solid var(--border);border-radius:10px;min-width:0}
+#settings .mws-settings-tabs-v3>button,:is(#settings,#announcementArchive) .mws-notice-filter-v3>button{flex:1 1 auto;min-width:0;padding:10px 14px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--muted);font:inherit;font-weight:600;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+#settings .mws-settings-tabs-v3>button:hover,:is(#settings,#announcementArchive) .mws-notice-filter-v3>button:hover{background:var(--input);color:var(--text)}
+#settings .mws-settings-tabs-v3>button[aria-selected=true],:is(#settings,#announcementArchive) .mws-notice-filter-v3>button[aria-pressed=true]{color:var(--text);background:var(--input);border-color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+body:not([data-mws-mode=admin]) #settings .mws-settings-tabs-v3>[data-admin-tab]{display:none!important}
+#settings .mws-settings-tabs-v3>button:focus-visible,:is(#settings,#announcementArchive) .mws-notice-filter-v3>button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#settings .mws-settings-group-v2[role=tabpanel]>h2{display:none}
+:is(#settings,#announcementArchive) .mws-notice-editor-row[data-enabled=false] .mws-notice-editor-thumb{opacity:1}
+:is(#settings,#announcementArchive) .mws-notice-empty-v3{padding:24px;text-align:center;border:1px dashed var(--border);border-radius:8px}
+@media(max-width:520px){#settings .mws-settings-tabs-v3>button{flex:1 1 30%;padding:9px 6px;font-size:12px}:is(#settings,#announcementArchive) .mws-notice-filter-v3>button{padding:9px 6px}}
+@media(prefers-reduced-motion:reduce){#settings .mws-settings-tabs-v3>button,:is(#settings,#announcementArchive) .mws-notice-filter-v3>button{transition:none}}
