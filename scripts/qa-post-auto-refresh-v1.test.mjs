@@ -29,3 +29,15 @@ test('refresh preserves decisions changed during request, ignores deleted commen
  const s=setup();s.ready();s.enter();await settle();const old=s.get('a').comments[0];s.hold();const promise=s.sync('a');old.status='selected';s.setRows([{p_comment_no:1,user_id:'u',user_nick:'U',comment:"I&#39;m",reg_date:'date',like_cnt:8},{p_comment_no:2,user_id:'x',comment:'ignored'}]);s.get('a').ignoredCommentKeys.push('2');s.release();await promise;assert.equal(s.get('a').comments.length,1);assert.equal(s.get('a').comments[0].id,old.id);assert.equal(s.get('a').comments[0].status,'selected');assert.equal(s.get('a').comments[0].upCount,8);assert.equal(s.get('a').comments[0].comment,"I'm");const before=JSON.stringify(s.get('a').comments);s.fail();assert.equal(await s.sync('a'),false);assert.equal(JSON.stringify(s.get('a').comments),before);assert.equal(s.status.dataset.state,'error');
 });
 test('public refresh never writes workspace',async()=>{const s=setup();s.public();s.enter();await settle();assert.equal(s.get('a').comments.length,1);assert.equal(s.saves(),0)});
+
+
+test('post header separates direct actions, management, and applicant statistics',()=>{
+ const header=html.slice(html.indexOf('<div class="post-detail-head">'),html.indexOf('<div class="post-detail-tabs"'));
+ const menu=header.slice(header.indexOf('<details class="post-menu post-detail-menu">'),header.indexOf('</details>'));
+ for(const id of ['postOpenBtn','postScheduleCreateBtn']){assert(header.includes('id="'+id+'"'));assert(!menu.includes('id="'+id+'"'));}
+ for(const id of ['postSyncBtn','postDeleteBtn'])assert(menu.includes('id="'+id+'"'));
+ assert(!menu.includes('postDetailMeta'));assert(!menu.includes('postApplicantExtraStats'));assert(!menu.includes('postRandomGameBtn'));
+ assert.equal((html.match(/id="postRandomGameBtn"/g)||[]).length,1);
+ assert.match(html,/<div id="postMiniGameEntryV57"[^>]*><button[^>]*id="postRandomGameBtn"/);
+ assert.match(html,/<div class="post-applicant-overview-v4">[^\n]*id="postApplicantExtraStats"/);
+});
