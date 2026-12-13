@@ -714,17 +714,17 @@ body:not(:has(#calendar.section.active)) :is(#calendarEventPreview,#calendarEven
    Other views, group editing, agenda and small viewports retain their
    existing content-driven layout. */
 @media(min-width:1050px) and (min-height:600px){
- html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]):has(#calendar.section.active #calendarMonthPanelV172.active:not(.mws-agenda-open-v1):not(:has(#calendarGroupPanelV2:not([hidden]),#calendarGroupManagerPanelV4:not([hidden])))) .app{
+ html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]):has(#calendar.section.active #calendarMonthPanelV172.active:not(.mws-agenda-open-v1)):not(:has(#calendarGroupPanelV2:not([hidden]),#calendarGroupManagerPanelV4:not([hidden]))) .app{
   box-sizing:border-box!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;
   grid-template-rows:minmax(0,1fr)!important;align-items:stretch!important;
  }
- html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]):has(#calendar.section.active #calendarMonthPanelV172.active:not(.mws-agenda-open-v1):not(:has(#calendarGroupPanelV2:not([hidden]),#calendarGroupManagerPanelV4:not([hidden])))) .app>.main{
+ html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]):has(#calendar.section.active #calendarMonthPanelV172.active:not(.mws-agenda-open-v1)):not(:has(#calendarGroupPanelV2:not([hidden]),#calendarGroupManagerPanelV4:not([hidden]))) .app>.main{
   box-sizing:border-box!important;min-height:0!important;height:100%!important;
   padding-block:10px 46px!important;
   grid-template-rows:max-content minmax(0,1fr)!important;align-content:start!important;
   overflow:visible!important;
  }
- html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) .main>#calendar.section.active:has(#calendarMonthPanelV172.active:not(.mws-agenda-open-v1):not(:has(#calendarGroupPanelV2:not([hidden]),#calendarGroupManagerPanelV4:not([hidden])))){
+ html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) .main>#calendar.section.active:has(#calendarMonthPanelV172.active:not(.mws-agenda-open-v1)):not(:has(#calendarGroupPanelV2:not([hidden]),#calendarGroupManagerPanelV4:not([hidden]))){
   min-height:0!important;align-content:stretch!important;
  }
  html body.mws-premium:not([data-device-mode=mobile]):not([data-resolution=mobile]) #calendar.section.active #calendarMonthPanelV172.active:not(.mws-agenda-open-v1):not(:has(#calendarGroupPanelV2:not([hidden]),#calendarGroupManagerPanelV4:not([hidden]))){
