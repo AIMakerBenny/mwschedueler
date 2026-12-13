@@ -57,3 +57,24 @@ test('archive header has no category chips; downloads are standalone and admin g
  assert.match(js,/원작자: /);
  new Function(js);new Function(archive);
 });
+
+test('titleless upload and idempotent retry preserve existing files and optional metadata',async()=>{
+ const env=fakeEnv(),uploadId='12345678-1234-4234-8234-123456789abc';
+ const meta={version:'initial',action:'save',category:'wallpaper',visible:true,uploadId};
+ const first=await post(env,meta,png,png);assert.equal(first.status,200);
+ let state=await first.json();assert.equal(state.items.length,1);assert.equal(state.items[0].id,uploadId);assert.equal(state.items[0].author,'');assert.equal(state.items[0].description,'');assert.equal('title' in state.items[0],false);
+ const retry=await post(env,meta,png,png);assert.equal(retry.status,200);assert.equal((await retry.json()).items.length,1);assert.equal(env.objects.size,2);
+ const second=await post(env,{...meta,uploadId:'23456789-2345-4345-8345-23456789abcd',version:state.version,author:'작가',description:'설명'},png,png);assert.equal(second.status,200);state=await second.json();assert.equal(state.items.length,2);assert.equal(state.items[0].author,'작가');assert.equal(state.items[0].description,'설명');assert.equal(env.objects.size,4);
+ const update=await post(env,{action:'save',id:uploadId,version:state.version,category:'wallpaper',visible:true,author:'새 작가',description:'새 설명'});assert.equal(update.status,200);state=await update.json();assert.equal(state.items.find(x=>x.id===uploadId).author,'새 작가');assert.equal(env.objects.size,4);
+});
+test('batch selection registers immediately and titles never appear in UI',()=>{
+ const js=fs.readFileSync('assets/download-library-v1.js','utf8');
+ assert.doesNotMatch(js,/elements\.title|esc\(x\.title\)|name="title"|meta\.title/);
+ assert.match(js,/data-dl-bulk-input multiple/);
+ assert.match(js,/if\(files.length\)void startBulk\(files\)/);
+ assert.match(js,/void startBulk\(\[\.\.\.e.dataTransfer.files\]\)/);
+ assert.match(js,/uploadId:crypto.randomUUID\(\)/);
+ assert.match(js,/retryBatch=fail/);
+ assert.match(js,/data-dl-bulk-author/);
+ assert.match(js,/data-dl-bulk-description/);
+});

@@ -32,7 +32,7 @@ export function inspectImage(b){
  return {type,width,height,frames,durationMs};
 }
 async function read(env){const row=await env.DB.prepare('SELECT value FROM app_meta WHERE key=?').bind(KEY).first();return {raw:row?.value??null,state:row?JSON.parse(row.value):{version:'initial',items:[]}}}
-const publicItem=x=>{const {original,preview,...rest}=x;return {...rest,previewUrl:'/media/download-library/'+x.id+'/'+preview+'/preview',originalUrl:'/media/download-library/'+x.id+'/'+original+'/original'}};
+const publicItem=x=>{const {original,preview,title,...rest}=x;return {...rest,previewUrl:'/media/download-library/'+x.id+'/'+preview+'/preview',originalUrl:'/media/download-library/'+x.id+'/'+original+'/original'}};
 const listing=(state,admin)=>({version:state.version,items:state.items.filter(x=>admin||x.visible).map(publicItem)});
 async function commit(env,raw,state){
  const value=JSON.stringify(state),q=raw===null?env.DB.prepare('INSERT OR IGNORE INTO app_meta(key,value,updated_at) VALUES(?,?,CURRENT_TIMESTAMP)').bind(KEY,value):env.DB.prepare('UPDATE app_meta SET value=?,updated_at=CURRENT_TIMESTAMP WHERE key=? AND value=?').bind(value,KEY,raw);
@@ -63,6 +63,7 @@ export async function handleDownloadLibrary(request,env,currentAdmin){
   if(Number(request.headers.get('content-length')||0)>MAX+PREVIEW_MAX+65536)return json({error:'파일이 너무 큽니다.'},413);
   const form=await request.formData(),rawMeta=form.get('meta');if(typeof rawMeta!=='string'||rawMeta.length>10000)return json({error:'Invalid metadata'},400);const meta=JSON.parse(rawMeta);
   const {raw,state}=await read(env);
+  if(meta.action==='save'&&!meta.id&&idPattern.test(meta.uploadId||'')&&state.items.some(x=>x.id===meta.uploadId))return json(listing(state,true));
   if(meta.version!==state.version)return json({error:'다른 변경사항이 있습니다. 새로고침해 주세요.'},409);
   const items=[...state.items],idx=items.findIndex(x=>x.id===meta.id),old=items[idx],uploaded=[],obsolete=[];
   let committed=false;
@@ -70,11 +71,11 @@ export async function handleDownloadLibrary(request,env,currentAdmin){
    if(meta.action==='delete'){if(!old)return json({error:'파일을 찾을 수 없습니다.'},404);items.splice(idx,1);obsolete.push(old.original,old.preview)}
    else if(meta.action==='move'){const to=idx+Number(meta.direction);if(!old||![1,-1].includes(Number(meta.direction))||to<0||to>=items.length)return json({error:'Invalid order'},400);[items[idx],items[to]]=[items[to],items[idx]]}
    else{
-    if(meta.action!=='save'||(meta.id&&!old)||!categories.has(meta.category)||!clean(meta.title,120))return json({error:'제목과 분류를 확인해 주세요.'},400);
+    if(meta.action!=='save'||(meta.id&&!old)||!categories.has(meta.category))return json({error:'분류를 확인해 주세요.'},400);
     if(!old&&items.length>=MAX_ITEMS)return json({error:'등록 한도 500개에 도달했습니다.'},400);
     const original=form.get('original'),preview=form.get('preview');
     if(!old&&(!original||!preview))return json({error:'원본 및 미리보기가 필요합니다.'},400);
-    const item={...old,id:old?.id||crypto.randomUUID(),category:meta.category,title:clean(meta.title,120),author:clean(meta.author,100),description:clean(meta.description,500),visible:meta.visible===true,createdAt:old?.createdAt||new Date().toISOString()};
+    const item={...old,id:old?.id||(idPattern.test(meta.uploadId||'')?meta.uploadId:crypto.randomUUID()),category:meta.category,author:clean(meta.author,100),description:clean(meta.description,500),visible:meta.visible===true,createdAt:old?.createdAt||new Date().toISOString()};
     if(original!==null){if(typeof original==='string'||original.size<1||original.size>MAX)throw Error('원본 이미지는 32MiB 이하로 등록해 주세요.');const bytes=new Uint8Array(await original.arrayBuffer()),info=inspectImage(bytes);if(meta.category==='gif'&&info.type!=='image/gif')throw Error('GIF 카테고리는 GIF 파일을 등록해 주세요.');const key=crypto.randomUUID();await env.IMAGES.put(objectKey(key),bytes,{httpMetadata:{contentType:info.type}});uploaded.push(key);if(old)obsolete.push(old.original);Object.assign(item,info,{original:key,filename:fileName(original.name,info.type),size:original.size})}
     if(item.category==='gif'&&item.type!=='image/gif')throw Error('GIF 파일이 필요합니다.');
     if(preview!==null){if(typeof preview==='string'||preview.size<1||preview.size>PREVIEW_MAX)throw Error('미리보기는 1MiB 이하로 등록해 주세요.');const bytes=new Uint8Array(await preview.arrayBuffer()),info=inspectImage(bytes);if(info.type==='image/gif')throw Error('미리보기는 정지 이미지여야 합니다.');const key=crypto.randomUUID();await env.IMAGES.put(objectKey(key),bytes,{httpMetadata:{contentType:info.type}});uploaded.push(key);if(old)obsolete.push(old.preview);item.preview=key;item.previewSize=preview.size}
