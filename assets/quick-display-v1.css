@@ -3,8 +3,8 @@ html body .app>.sidebar #pageTextScaleControlV54[hidden]{display:none!important}
 html body .app>.sidebar #mwsQuickDisplayToggle{display:grid!important;place-items:center;align-self:center;flex:0 0 34px;width:36px!important;min-width:36px!important;height:34px!important;min-height:34px!important;padding:6px!important;margin:0;border:1px solid var(--border)!important;border-radius:7px!important;background:var(--panel)!important;color:var(--muted)!important;box-shadow:none!important;transform:none!important}
 #mwsQuickDisplayToggle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 html body .app>.sidebar #mwsQuickDisplayToggle:is(:hover,[aria-expanded=true]){color:var(--text)!important;border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 14%,var(--panel))!important}
-#mwsQuickDisplayPanel{position:fixed;z-index:12000;box-sizing:border-box;width:min(282px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--border);border-radius:10px;padding:12px 13px;background:var(--panel);color:var(--text);box-shadow:0 12px 30px #0007;transform-origin:bottom left;transform:translateY(12px) scale(.97);opacity:0;visibility:hidden;pointer-events:none;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .17s,visibility .22s;font-size:12px;line-height:1.35}
-#mwsQuickDisplayPanel.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1)}
+#mwsQuickDisplayPanel{position:fixed;z-index:12000;box-sizing:border-box;width:min(282px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--border);border-radius:10px;padding:12px 13px;background:var(--panel);color:var(--text);box-shadow:0 12px 30px #0007;transform-origin:bottom left;transform:translateY(8px);opacity:0;visibility:hidden;pointer-events:none;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .17s,visibility .22s;font-size:12px;line-height:1.35}
+#mwsQuickDisplayPanel.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
 #mwsQuickDisplayPanel .qd-head{display:flex;align-items:center;justify-content:space-between;gap:7px;padding-bottom:9px;border-bottom:1px solid var(--border);margin-bottom:6px}
 #mwsQuickDisplayPanel .qd-head strong{font-size:14px;color:var(--text)}
 #mwsQuickDisplayPanel .qd-head button{padding:4px 7px!important;min-height:25px!important;border:1px solid var(--border)!important;border-radius:5px!important;background:var(--input)!important;color:var(--muted)!important;font-size:11px!important;box-shadow:none!important}
@@ -18,18 +18,36 @@ html body .app>.sidebar #mwsQuickDisplayToggle:is(:hover,[aria-expanded=true]){c
 #mwsQuickDisplayPanel button:focus-visible,#mwsQuickDisplayToggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#mwsQuickDisplayPanel,#mwsQuickDisplayPanel .qd-control{transition:none!important}}
 body[data-background-custom=true][data-mws-quick-display=true]{isolation:isolate;background-image:none!important}
-#mwsQuickWallpaperLayer{display:none;position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(0,0,0,var(--custom-bg-dim,.25)),rgba(0,0,0,var(--custom-bg-dim,.25))),var(--custom-bg-image);background-size:cover;background-position:center;filter:blur(var(--mws-wallpaper-blur,0px));transform:scale(1.035)}
+#mwsQuickWallpaperLayer{display:none;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;overflow:clip;contain:strict}
+#mwsQuickWallpaperLayer::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(0,0,0,var(--custom-bg-dim,.25)),rgba(0,0,0,var(--custom-bg-dim,.25))),var(--custom-bg-image);background-size:cover;background-position:center;filter:blur(var(--mws-wallpaper-blur,0px));transform:scale(1.035)}
 body[data-background-custom=true][data-mws-quick-display=true] #mwsQuickWallpaperLayer{display:block}
 
-/* Keep the calendar a solid, continuous canvas. Its own event colors, hover,
-   day borders and multi-day ribbon geometry remain owned by calendar CSS. */
+/* Paint the calendar once, on the main canvas; nested opaque layers must
+   not hide the wallpaper or multiply alpha. Zero transparency is solid. */
 html body[data-background-custom=true][data-mws-quick-display=true] .app{background:transparent!important}
+html body.mws-premium[data-background-custom=true][data-mws-quick-display=true]:has(#calendar.section.active) .app>.main,
 html body[data-background-custom=true][data-mws-quick-display=true]:has(#calendar.section.active) .app>.main{
- background:var(--cal-workspace-surface,var(--panel))!important;
+ background:color-mix(in srgb,var(--cal-workspace-surface,var(--panel)) var(--mws-quick-surface-opacity,65%),transparent)!important;
  background-image:none!important;
 }
-html body[data-background-custom=true][data-mws-quick-display=true]:has(#calendar.section.active) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1{
- background:var(--cal-workspace-surface,var(--panel))!important;
+html body.mws-premium[data-background-custom=true][data-mws-quick-display=true]:has(#calendar.section.active) #calendar.section.active,
+html body.mws-premium[data-background-custom=true][data-mws-quick-display=true]:has(#calendar.section.active) #calendar.section.active :is(.calendar-responsive-scroll-v1,.calendar-head,#calendarGrid.calendar.calendar-redesign-v1),
+html body.mws-premium[data-background-custom=true][data-mws-quick-display=true]:has(#calendar.section.active) #calendar.section.active[data-mobile-calendar-view=month] #calendarGrid.calendar,
+html body[data-background-custom=true][data-mws-quick-display=true] #calendar.section.active :is(.calendar-responsive-scroll-v1,.calendar-head,#calendarGrid.calendar.calendar-redesign-v1){
+ background:transparent!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html body.mws-premium[data-background-custom=true][data-mws-quick-display=true]:has(#calendar.section.active) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day:not(:is(.drag-over,.template-drag-over)),
+html body.mws-premium[data-background-custom=true][data-mws-quick-display=true]:has(#calendar.section.active) #calendar.section.active[data-mobile-calendar-view=month] #calendarGrid.calendar.calendar-redesign-v1 .day:not(:is(.drag-over,.template-drag-over)){
+ background:transparent!important;background-image:none!important;
+}
+html body.mws-premium[data-background-custom=true][data-mws-quick-display=true]:has(#calendar.section.active) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day.out:not(:is(.drag-over,.template-drag-over)),
+html body.mws-premium[data-background-custom=true][data-mws-quick-display=true]:has(#calendar.section.active) #calendar.section.active[data-mobile-calendar-view=month] #calendarGrid.calendar.calendar-redesign-v1 .day.out:not(:is(.drag-over,.template-drag-over)){
+ background:color-mix(in srgb,var(--bg) 12%,transparent)!important;
+}
+@media(hover:hover) and (pointer:fine){
+ html body.mws-premium[data-background-custom=true][data-mws-quick-display=true]:has(#calendar.section.active) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day:not(:is(.drag-over,.template-drag-over)):hover{
+ background:color-mix(in srgb,var(--text) 4%,transparent)!important;
+ }
 }
 html body[data-background-custom=true][data-mws-quick-display=true]:not(:has(#calendar.section.active)) .app>.main,
 html body[data-background-custom=true][data-mws-quick-display=true]:not(:has(#calendar.section.active)) .app>.main>.section.active,
@@ -111,16 +129,22 @@ html body[data-mws-spacing]:not([data-mws-spacing="100"]) #calendar.section.acti
  gap:calc(14px * var(--mws-display-spacing,1))!important;padding:calc(15px * var(--mws-display-spacing,1))!important;
  }
 }
-/* A single aligned footer row instead of an orphan icon above the version. */
-.mws-quick-display-footer{display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;gap:6px;min-width:0;padding:3px 4px}
-.mws-quick-display-footer #mwsBuildVersion{margin:0!important;text-align:left;letter-spacing:.035em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mws-quick-display-footer #mwsQuickDisplayToggle{margin-left:auto!important}
+/* The rail has a bounded inner width; keep the icon at its leading edge.
+   The version can shrink, never the action. No extra row or clipping. */
+html body .app>.sidebar>.mws-quick-display-footer{display:grid;grid-template-columns:36px minmax(0,1fr);flex:0 0 40px;align-items:center;gap:6px;box-sizing:border-box;width:100%!important;min-width:0!important;max-width:100%!important;padding:2px 0;margin:0;overflow:hidden}
+html body .app>.sidebar>.mws-quick-display-footer #mwsBuildVersion{width:auto!important;min-width:0!important;max-width:100%!important;margin:0!important;text-align:left;letter-spacing:.035em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-self:start}
+html body .app>.sidebar>.mws-quick-display-footer #mwsQuickDisplayToggle{grid-column:1;grid-row:1;margin:0!important;justify-self:start;box-sizing:border-box;max-width:36px!important;max-height:34px!important;flex:none!important}
 @media(min-width:761px){
- body:not(.sidebar-pinned):not([data-resolution=mobile]) .sidebar:not(.mws-sidebar-expanded-v2) .mws-quick-display-footer #mwsBuildVersion{display:none!important}
- body:not(.sidebar-pinned):not([data-resolution=mobile]) .sidebar:not(.mws-sidebar-expanded-v2) .mws-quick-display-footer{justify-content:center;padding-inline:0}
- body:not(.sidebar-pinned):not([data-resolution=mobile]) .sidebar:not(.mws-sidebar-expanded-v2) .mws-quick-display-footer #mwsQuickDisplayToggle{margin-inline:auto!important}
+ body:not(.sidebar-pinned):not([data-resolution=mobile]) .sidebar:not(.mws-sidebar-expanded-v2) .mws-quick-display-footer #mwsBuildVersion{visibility:hidden!important}
 }
-
+#mwsQuickDisplayPanel{box-sizing:border-box;max-width:calc(100vw - 16px);background:var(--panel);transform-origin:bottom left}
+#mwsQuickDisplayPanel :is([data-qd-reset-all],.qd-reset){cursor:pointer!important;border:1px solid transparent!important;outline-offset:2px;transition:background-color .15s,color .15s,border-color .15s,transform .15s!important}
+#mwsQuickDisplayPanel [data-qd-reset-all]{border-color:var(--border)!important}
+#mwsQuickDisplayPanel :is([data-qd-reset-all],.qd-reset):is(:hover,:focus-visible){
+ background:color-mix(in srgb,var(--accent) 23%,var(--panel))!important;color:var(--text)!important;border-color:var(--accent)!important;border-radius:5px!important;
+}
+#mwsQuickDisplayPanel :is([data-qd-reset-all],.qd-reset):active{transform:scale(.94)!important}
+@media(prefers-reduced-motion:reduce){#mwsQuickDisplayPanel :is([data-qd-reset-all],.qd-reset){transition:none!important}}
 /* The dashboard shell has its own two-ID important rule; match it explicitly. */
 html body.mws-premium[data-background-custom=true][data-mws-quick-display=true]:has(#dashboard.section.active #dashboardOverviewMode.active) .app>.main{
  background:transparent!important;
@@ -176,3 +200,5 @@ html body[data-background-custom=true][data-mws-quick-display=true] #bsandong.se
 html body[data-background-custom=true][data-mws-quick-display=true] #achievements.section.active .achievement-card-open{
  background:linear-gradient(145deg,color-mix(in srgb,#332a24 var(--mws-quick-surface-opacity,65%),transparent),color-mix(in srgb,#1e2025 var(--mws-quick-surface-opacity,65%),transparent) 24%,color-mix(in srgb,#13151b var(--mws-quick-surface-opacity,65%),transparent) 72%,color-mix(in srgb,#211b18 var(--mws-quick-surface-opacity,65%),transparent))!important;
 }
+
+@media(min-width:761px){html body .app>.sidebar[style*="--qd-rail-max-height"]{max-height:var(--qd-rail-max-height)!important}}
