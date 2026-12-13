@@ -5,7 +5,24 @@ import {inspectImage,handleDownloadLibrary} from '../src/download-library-v1.js'
 
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a2ioAAAAASUVORK5CYII=','base64');
 const gif=Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==','base64');
-const fakeEnv=()=>{let value=null;const objects=new Map();return {objects,DB:{prepare(sql){return {bind(...args){return {async first(){return value===null?null:{value}},async run(){if(sql.startsWith('INSERT')){if(value!==null)return {meta:{changes:0}};value=args[1]}else{if(value!==args[2])return {meta:{changes:0}};value=args[0]}return {meta:{changes:1}}}}}}},IMAGES:{async put(k,b,o){objects.set(k,{bytes:new Uint8Array(b),httpMetadata:o.httpMetadata})},async delete(k){objects.delete(k)},async get(k){const o=objects.get(k);return o?{body:o.bytes,size:o.bytes.length,httpMetadata:o.httpMetadata,httpEtag:'"test"'}:null}}}};
+function fakeEnv(){
+ let value=null;
+ const objects=new Map();
+ const DB={prepare(sql){return {bind(...args){return {
+   async first(){return value===null?null:{value}},
+   async run(){
+     if(sql.startsWith('INSERT')){if(value!==null)return {meta:{changes:0}};value=args[1]}
+     else{if(value!==args[2])return {meta:{changes:0}};value=args[0]}
+     return {meta:{changes:1}};
+   }
+ }}}}};
+ const IMAGES={
+  async put(k,b,o){objects.set(k,{bytes:new Uint8Array(b),httpMetadata:o.httpMetadata})},
+  async delete(k){objects.delete(k)},
+  async get(k){const o=objects.get(k);return o?{body:o.bytes,size:o.bytes.length,httpMetadata:o.httpMetadata,httpEtag:'"test"'}:null}
+ };
+ return {objects,DB,IMAGES};
+}
 const base='https://test.example',auth=async req=>req.headers.get('x-test-admin')==='yes';
 const send=(env,path,opts={})=>handleDownloadLibrary(new Request(base+path,opts),env,auth);
 const post=(env,meta,original,preview,admin=true,origin=base)=>{const body=new FormData();body.set('meta',JSON.stringify(meta));if(original)body.set('original',new Blob([original],{type:meta.category==='gif'?'image/gif':'image/png'}),'원본.png');if(preview)body.set('preview',new Blob([preview],{type:'image/png'}),'preview.png');return send(env,'/api/download-library',{method:'POST',body,headers:{origin,'x-test-admin':admin?'yes':'no'}})};
