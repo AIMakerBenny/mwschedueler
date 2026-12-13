@@ -11,7 +11,7 @@ const server=createServer((_req,res)=>{res.setHeader('Content-Type','text/html; 
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const dir=mkdtempSync(path.join(tmpdir(),'mws-dl-bulk-'));let browser;
 try{
- browser=await launchCalendarBrowser(dir);const url='http://127.0.0.1:'+server.address().port;
+ browser=await launchCalendarBrowser(dir);const url='http://127.0.0.1:'+server.address().port+'/';
  for(const width of [1366,390]){
   await browser.navigate(url,width,900,width===390);
   const result=await browser.evaluate("({drop:!!document.querySelector('[data-dl-bulk-pick]'),title:document.body.innerText.includes('UNWANTED_UUID_TITLE'),overflow:document.documentElement.scrollWidth>innerWidth+2,inputs:document.querySelectorAll('input[name=title]').length})");
