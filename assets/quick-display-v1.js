@@ -8,6 +8,14 @@ if(version&&version.parentNode===toggle.parentNode){
  toggle.before(footer);footer.append(toggle,version);
  version.title=version.textContent.trim();
 }
+const rail=toggle.closest('.sidebar');
+function fitRail(){
+ if(!rail||!rail.offsetHeight)return;
+ const scale=rail.getBoundingClientRect().height/rail.offsetHeight;
+ const mobile=document.body.dataset.deviceMode==='mobile'||document.body.dataset.resolution==='mobile'||innerWidth<=760;
+ const value=!mobile&&scale>1.01?Math.floor((document.documentElement.clientHeight-Math.max(0,rail.getBoundingClientRect().top))/scale)+'px':'';
+ if(rail.style.getPropertyValue('--qd-rail-max-height')!==value){if(value)rail.style.setProperty('--qd-rail-max-height',value);else rail.style.removeProperty('--qd-rail-max-height')}
+}
 const syncOpaque=()=>{document.body.dataset.mwsQuickOpaque=String(Number(prefs().neoTransparency??10)===0)};
 const layer=document.createElement('div');layer.id='mwsQuickWallpaperLayer';layer.setAttribute('aria-hidden','true');document.body.prepend(layer);
 const panel=document.createElement('section');panel.id='mwsQuickDisplayPanel';panel.setAttribute('aria-label','화면 조절');panel.inert=true;panel.innerHTML='<div class="qd-head"><strong>화면 조절</strong><button type="button" data-qd-reset-all>초기화</button></div>';document.body.append(panel);
@@ -70,11 +78,13 @@ toggle.addEventListener('click',()=>show(!opened));
 panel.querySelector('[data-qd-reset-all]').addEventListener('click',()=>{for(const s of specs)apply(s,defaultValue(s),false);save();sync()});
 document.addEventListener('pointerdown',e=>{if(opened&&!panel.contains(e.target)&&!toggle.contains(e.target))show(false)},true);
 document.addEventListener('keydown',e=>{if(opened&&e.key==='Escape'){e.preventDefault();e.stopPropagation();show(false,true)}},true);
-window.addEventListener('resize',()=>{if(opened)position()},{passive:true});
+window.addEventListener('resize',()=>{fitRail();if(opened)position()},{passive:true});
 window.visualViewport?.addEventListener('resize',()=>{if(opened)position()},{passive:true});
 window.visualViewport?.addEventListener('scroll',()=>{if(opened)position()},{passive:true});
 window.addEventListener('scroll',()=>{if(opened)position()},{passive:true,capture:true});
 new ResizeObserver(()=>{if(opened)position()}).observe(toggle);
+if(rail)new ResizeObserver(()=>{fitRail();if(opened)position()}).observe(rail);
+fitRail();
 window.addEventListener('mws:workspace-tab-v1',()=>{if(opened)show(false);sync()});
 window.addEventListener('mws:background-changed',sync);
 window.addEventListener('mws:app-ready',()=>{if(opened)show(false);sync()});
