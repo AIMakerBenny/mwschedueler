@@ -181,9 +181,13 @@
       const gridBox=grid.getBoundingClientRect(),dock=$('mwsAccessTools');
       const dockBox=dock?.getBoundingClientRect();
       const dockReserve=dockBox&&dockBox.height>0&&dockBox.left<gridBox.right&&dockBox.right>gridBox.left?Math.max(0,innerHeight-dockBox.top+5):0;
-      const height=Math.max(240,innerHeight-gridBox.top-scrollY-Math.max(24,bottomSpace,dockReserve))+'px';
+      const cssOwnsHeight=getComputedStyle(grid).getPropertyValue('--mws-month-css-fit').trim()==='1';
       if(grid.style.getPropertyValue('--calendar-week-count-v2')!==String(rows))grid.style.setProperty('--calendar-week-count-v2',rows);
-      if(grid.style.getPropertyValue('--calendar-month-height-v2')!==height)grid.style.setProperty('--calendar-month-height-v2',height);
+      if(cssOwnsHeight)grid.style.removeProperty('--calendar-month-height-v2');
+      else{
+        const height=Math.max(240,innerHeight-gridBox.top-scrollY-Math.max(24,bottomSpace,dockReserve))+'px';
+        if(grid.style.getPropertyValue('--calendar-month-height-v2')!==height)grid.style.setProperty('--calendar-month-height-v2',height);
+      }
       // Fit complete event rows into each week cell. The full list remains
       // scrollable and the existing day-details and hover expansion stay intact.
       // Batch layout reads before writing heights or count labels.
