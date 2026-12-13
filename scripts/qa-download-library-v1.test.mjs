@@ -101,3 +101,13 @@ test('one-time approved credit is persisted for all existing emotes, including h
  const edited=await post(env,{version:after.version,action:'save',id:'a',category:'emote',visible:true,author:'작가',description:'수정한 설명'});assert.equal(edited.status,200);
  await send(env,'/api/download-library');assert.equal(env.stored().items.find(x=>x.id==='a').description,'수정한 설명');assert.equal(env.stored().items.find(x=>x.id==='b').description,'기존 설명\n\n'+note);
 });
+
+test('reorder accepts a complete permutation atomically and rejects invalid or stale orders',async()=>{
+ const items=['a','b','c','d'].map((id,i)=>({id,category:i%2?'gif':'wallpaper',original:'o'+id,preview:'p'+id,description:'text'+id,visible:true}));
+ const env=fakeEnv({version:'start',items,emoteAiCreditMigration:1});
+ const good=await post(env,{action:'reorder',version:'start',order:['c','b','a','d']});assert.equal(good.status,200);const state=await good.json();assert.deepEqual(env.stored().items,[items[2],items[1],items[0],items[3]]);
+ for(const order of [['a','a','c','d'],['a','b','c','x'],['a','b']])assert.equal((await post(env,{action:'reorder',version:state.version,order})).status,400);
+ assert.equal((await post(env,{action:'reorder',version:'start',order:['a','b','c','d']})).status,409);
+ assert.equal((await post(env,{action:'reorder',version:state.version,order:['a','b','c','d']},null,null,false)).status,401);
+ assert.deepEqual(env.stored().items,[items[2],items[1],items[0],items[3]]);assert.equal(env.objects.size,0);
+});

@@ -73,7 +73,7 @@ export async function handleDownloadLibrary(request,env,currentAdmin){
   if(!await currentAdmin(request,env))return json({error:'관리자 로그인이 필요합니다.'},401);
   if(!request.headers.get('content-type')?.startsWith('multipart/form-data'))return json({error:'Multipart required'},415);
   if(Number(request.headers.get('content-length')||0)>MAX+PREVIEW_MAX+65536)return json({error:'파일이 너무 큽니다.'},413);
-  const form=await request.formData(),rawMeta=form.get('meta');if(typeof rawMeta!=='string'||rawMeta.length>10000)return json({error:'Invalid metadata'},400);const meta=JSON.parse(rawMeta);
+  const form=await request.formData(),rawMeta=form.get('meta');if(typeof rawMeta!=='string'||rawMeta.length>24000)return json({error:'Invalid metadata'},400);const meta=JSON.parse(rawMeta);
   const {raw,state}=await read(env);
   if(meta.action==='save'&&!meta.id&&idPattern.test(meta.uploadId||'')&&state.items.some(x=>x.id===meta.uploadId))return json(listing(state,true));
   if(meta.version!==state.version)return json({error:'다른 변경사항이 있습니다. 새로고침해 주세요.'},409);
@@ -81,6 +81,11 @@ export async function handleDownloadLibrary(request,env,currentAdmin){
   let committed=false;
   try{
    if(meta.action==='delete'){if(!old)return json({error:'파일을 찾을 수 없습니다.'},404);items.splice(idx,1);obsolete.push(old.original,old.preview)}
+   else if(meta.action==='reorder'){
+    const order=meta.order;if(!Array.isArray(order)||order.length!==items.length||new Set(order).size!==items.length)return json({error:'Invalid order'},400);
+    const byId=new Map(items.map(x=>[x.id,x]));if(order.some(id=>!byId.has(id)))return json({error:'Invalid order'},400);
+    items.splice(0,items.length,...order.map(id=>byId.get(id)));
+   }
    else if(meta.action==='move'){const to=idx+Number(meta.direction);if(!old||![1,-1].includes(Number(meta.direction))||to<0||to>=items.length)return json({error:'Invalid order'},400);[items[idx],items[to]]=[items[to],items[idx]]}
    else{
     if(meta.action!=='save'||(meta.id&&!old)||!categories.has(meta.category))return json({error:'분류를 확인해 주세요.'},400);
