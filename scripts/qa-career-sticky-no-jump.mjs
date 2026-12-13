@@ -41,7 +41,9 @@ const measure=()=> {
     dynamicWidth:bar.style.width,hostInlineHeight:host.style.height,
     forcedClass:bar.classList.contains('cv-pinned'),
     active:document.querySelector('#careerTimeline')?.classList.contains('active'),
-    total:document.querySelectorAll('.cv-entry').length,
+    total:panel.querySelectorAll('.cv-entry').length,
+    sourceKeys:[...document.querySelectorAll('#careerTimeline .career-tree li[data-career-key]')].map(n=>n.dataset.careerKey).sort(),
+    renderedKeys:[...panel.querySelectorAll('[data-career-view-key]')].map(n=>n.dataset.careerViewKey).filter(k=>!k.startsWith('group:')).sort(),
     overflow:document.documentElement.scrollWidth-innerWidth
   };
 };
@@ -77,7 +79,8 @@ try{
   await page.locator('.cv-panel').waitFor({state:'visible',timeout:20000});
   await delay(350);
   const start=await page.evaluate(measure);
-  assert(start.active&&start.total===107,'Checked-out public timeline not rendered: '+JSON.stringify({width,start}));
+  assert(start.active&&start.sourceKeys.length>100,'Checked-out timeline source not rendered');
+  assert.deepEqual(start.renderedKeys,start.sourceKeys,'All actual authored records must be rendered exactly once, including grouped records');
   assert.equal(start.sticky,'sticky',JSON.stringify(start));
   assert.equal(start.barPosition,'relative',JSON.stringify(start));
   assert(start.hostHeight>25&&start.barHeight>25&&start.overflow<2,JSON.stringify(start));
@@ -168,7 +171,8 @@ try{
   assert((await page.locator('.cv-result').count())>=2,'Timeline search was broken');
   await q.fill('');
   await delay(250);
-  assert.equal(await page.locator('.cv-entry').count(),107);
+  assert.equal(await page.locator('.cv-entry').count(),start.total);
+  assert.deepEqual((await page.evaluate(measure)).renderedKeys,start.sourceKeys,'Search reset lost or duplicated timeline records');
   console.log('TIMELINE_STICKY_NO_JUMP_OK',width,height,JSON.stringify({
     root:start.root,barHeight:start.barHeight,barWidth:start.barWidth,
     samples:samples.length,scrollEnd:jumped.scroll,firstHeadingY:start.yearDocY,errors:errors.length

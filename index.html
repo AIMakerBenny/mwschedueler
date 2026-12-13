@@ -112,7 +112,7 @@ body[data-mws-mode="admin"] .sidebar-build-version-v53{display:block}
 <link rel="stylesheet" href="assets/bsandong-v1.css?v=2&premium=58bb733fae19&stage20viz=1">
 <link rel="stylesheet" href="assets/wardogs-intro-v1.css?v=1.0.0-phase118">
 <link rel="stylesheet" href="assets/wardogs-manager-v1.css?v=1.0.0-phase127-mobile129-frame140-frame144-aperture152-medicaperture165-classapertures166-unassigned168&clean=b35c6ee2ecee">
-<link rel="stylesheet" href="assets/career-timeline.css?v=22&stage20viz=2&layout20261202=1">
+<link rel="stylesheet" href="assets/career-timeline.css?v=23&stage20viz=2&layout20261202=1&readiness=2">
 <link rel="stylesheet" href="assets/sidebar-stable-v1.css?v=2">
 <link rel="stylesheet" href="assets/calendar-historical-v1.css?v=1">
 <style id="mws-nav-first-paint">
@@ -1960,7 +1960,12 @@ html body.mws-app-loading[data-calendar-startup=pending][data-sidebar-boot-mode=
     </section>
 
     <section class="section" id="careerTimeline" aria-label="마왕0216 타임라인">
-      <div class="career-tree">
+      <div class="cv-bootstrap" id="careerBootstrapV1" role="status" aria-live="polite">
+        <div class="cv-bar"><div class="cv-toolbar"><div class="cv-summary"><span class="cv-summary-title">타임라인</span></div><div class="cv-overview" aria-hidden="true"></div><span class="cv-bootstrap-status">기록을 불러오는 중</span></div></div>
+        <div class="cv-bootstrap-axis" aria-hidden="true"><div class="cv-bootstrap-year"></div><div class="cv-bootstrap-pair"><div></div></div><div class="cv-bootstrap-pair"><div></div></div><div class="cv-bootstrap-pair"><div></div></div></div>
+        <button type="button" class="cv-bootstrap-retry secondary" hidden>다시 시도</button>
+      </div>
+      <div class="career-tree" hidden aria-hidden="true" inert>
         <details class="career-year" open><summary>2020년</summary>
           <div class="career-month"><h3>7월</h3><ul>
             <li data-achievement="유튜브 활동 시작"><div><strong>마왕 유튜브 채널</strong><p>VR 콘텐츠를 중심으로 유튜브 채널 활동을 시작했다.</p></div><div class="career-tags"><span>비게임</span><span>비VR</span><span>유튜브</span></div></li>
@@ -5503,8 +5508,8 @@ html body.mws-app-loading[data-calendar-startup=pending][data-sidebar-boot-mode=
 <script src="assets/announcement-carousel-v1.js?v=13"></script>
 <script defer src="assets/download-library-v1.js?v=5"></script>
 <link rel="stylesheet" href="assets/career-editor-v1.css?v=3">
-<script defer src="assets/career-editor-v1.js?v=4"></script>
-<script defer src="assets/career-visualizer.js?v=27&single-view=1&stage20viz=2&layout20261202=1&raid20261212=3"></script>
+<script defer src="assets/career-editor-v1.js?v=5"></script>
+<script defer src="assets/career-visualizer.js?v=28&single-view=1&stage20viz=2&layout20261202=1&raid20261212=3&readiness=2"></script>
 <script defer src="assets/posts-masonry-v3.js?v=1"></script>
 <script id="mws-post-title-editor-v5">
 /* Explicit post title editing. The hidden legacy field is only a compatibility bridge
