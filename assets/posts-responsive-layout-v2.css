@@ -157,3 +157,33 @@ body #posts.section #postApplicantGrid .post-applicant-card.new-applicant:hover{
 #posts.section #postApplicantGrid .post-applicant-menu .post-applicant-delete:hover{background:#6b3038!important;border-color:#f1a1a8!important}
 #posts.section #postApplicantGrid :is(.post-contact-direct-v3,.post-decision-btn,.post-applicant-delete):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){#posts.section #postApplicantGrid :is(.post-contact-direct-v3,.post-decision-btn){transition:none}}
+
+/* Post header v4: direct navigation, scheduling, and focused management. */
+#posts.section .post-detail-head{align-items:center;flex-wrap:wrap;gap:10px 16px;padding-bottom:10px}
+#posts.section .post-header-meta-v4{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-width:0}
+#posts.section .post-header-meta-v4 #postAutoSyncStatusV1{margin:0;min-height:0}
+#posts.section .post-header-meta-v4 #postDetailMeta{min-width:0}
+#posts.section .post-detail-head>.post-header-actions-v4{display:flex!important;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:7px;flex:0 1 auto;width:auto!important;max-width:100%}
+#posts.section .post-header-actions-v4 .post-header-btn-v4{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px!important;min-width:0!important;width:auto!important;max-width:100%;padding:8px 11px!important;font-size:12px!important;line-height:1.35;white-space:nowrap;border-radius:8px!important;font-weight:700;cursor:pointer;box-shadow:none!important;transition:background .14s,border-color .14s,color .14s;transform:none!important}
+#posts.section .post-header-actions-v4 svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#posts.section .post-header-actions-v4 summary svg circle{fill:var(--input)}
+#posts.section .post-header-source-v4{color:var(--text)!important;background:var(--input)!important;border:1px solid color-mix(in srgb,var(--text) 36%,var(--border))!important}
+#posts.section .post-header-source-v4:hover{border-color:#8abfff!important;color:#a9d5ff!important;background:color-mix(in srgb,#3776b0 18%,var(--input))!important}
+#posts.section .post-header-actions-v4 #postScheduleCreateBtn{background:#1b456a!important;border:1px solid #6399cb!important;color:#e5f3ff!important;align-self:auto;filter:none!important}
+#posts.section .post-header-actions-v4 #postScheduleCreateBtn:hover:not(:disabled){background:#285c89!important;border-color:#a5d0ff!important}
+#posts.section .post-header-actions-v4 #postScheduleCreateBtn:disabled{opacity:.45;cursor:not-allowed}
+#posts.section .post-header-actions-v4 .post-management-panel-v4{width:min(276px,calc(100vw - 30px));gap:5px}
+#posts.section .post-management-panel-v4 .post-management-action-v4{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:10px;min-height:54px!important;padding:8px 10px!important;background:var(--input)!important;border:1px solid var(--border)!important;color:var(--text)!important;border-radius:7px!important;white-space:normal;font-weight:700;cursor:pointer;transition:background .14s,border-color .14s}
+#posts.section .post-management-action-v4 span{display:grid;gap:3px;min-width:0;line-height:1.3}
+#posts.section .post-management-action-v4 small{font-size:10px;color:var(--muted);font-weight:400;line-height:1.35}
+#posts.section .post-management-panel-v4 #postSyncBtn:hover{border-color:#6399cb!important;background:color-mix(in srgb,#3776b0 16%,var(--input))!important}
+#posts.section .post-management-panel-v4 #postDeleteBtn{color:#ffadb5!important;background:color-mix(in srgb,#8b343d 24%,var(--input))!important;border-color:#98616a!important}
+#posts.section .post-management-panel-v4 #postDeleteBtn:hover{background:#603039!important;border-color:#e999a3!important}
+#posts.section .post-management-panel-v4 #postDeleteBtn small{color:#dba5aa}
+#posts.section .post-management-divider-v4{height:1px;background:var(--border);margin:3px 0}
+#posts.section .post-applicant-overview-v4{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;margin:0 0 11px;padding:7px 0;border-bottom:1px solid var(--border)}
+#posts.section .post-applicant-overview-v4 .post-applicant-summary{margin:0}
+#posts.section .post-applicant-overview-v4 .post-extra-stats{font-size:11px;line-height:1.45}
+@container mws-post-applicants (max-width:660px){#posts.section .post-detail-head>div:first-child{flex:1 1 100%}#posts.section .post-detail-head>.post-header-actions-v4{flex:1 1 100%;justify-content:flex-start}#posts.section .post-header-actions-v4 .post-header-btn-v4{min-height:40px!important}}
+@container mws-post-applicants (max-width:390px){#posts.section .post-detail-head>.post-header-actions-v4{gap:5px}#posts.section .post-header-actions-v4 .post-header-btn-v4{font-size:11px!important;padding:7px 8px!important;gap:4px}#posts.section .post-header-actions-v4 svg{width:14px;height:14px;flex-basis:14px}}
+@media(prefers-reduced-motion:reduce){#posts.section :is(.post-header-btn-v4,.post-management-action-v4){transition:none}}
