@@ -285,7 +285,7 @@ function mwsRenderThemeEditorV1(){
 }
 
 const MWS_DEVICE_PREFS_KEY='mws_device_preferences_v1';
-const MWS_DEVICE_PREF_KEYS=['theme','themeDefaultRevision','customTheme','customThemes','backgroundImage','backgroundLibraryId','backgroundDim','uiFrame','neoTransparency','textScale','resolutionMode','sidebarPinned','postViewMode','postCardColumns','dashboardUpcomingHidden'];
+const MWS_DEVICE_PREF_KEYS=['theme','themeDefaultRevision','customTheme','customThemes','backgroundImage','backgroundLibraryId','backgroundDim','backgroundBlur','uiSpacing','wallpaperDisplayInitialized','uiFrame','neoTransparency','textScale','resolutionMode','sidebarPinned','postViewMode','postCardColumns','dashboardUpcomingHidden'];
 function mwsExtractDevicePrefs(src=data){
   const x=src&&typeof src==='object'?src:{};
   return {
@@ -295,9 +295,12 @@ function mwsExtractDevicePrefs(src=data){
     backgroundImage:typeof x.backgroundImage==='string'?x.backgroundImage:'',
     backgroundLibraryId:typeof x.backgroundLibraryId==='string'?x.backgroundLibraryId:'',
     backgroundDim:Math.max(0,Math.min(85,Number(x.backgroundDim??45))),
+    backgroundBlur:Math.max(0,Math.min(20,Number(x.backgroundBlur)||0)),
+    uiSpacing:Math.max(70,Math.min(130,Number(x.uiSpacing)||100)),
+    wallpaperDisplayInitialized:x.wallpaperDisplayInitialized===true,
     uiFrame:normalizeUiFrameId(x.uiFrame),
-    neoTransparency:Math.max(0,Math.min(60,Number(x.neoTransparency??10))),
-    textScale:Math.max(85,Math.min(130,Number(x.textScale)||100)),
+    neoTransparency:Math.max(0,Math.min(100,Number(x.neoTransparency??10))),
+    textScale:Math.max(80,Math.min(200,Number(x.textScale)||100)),
     resolutionMode:['fhd','2k','4k','wide','mobile'].includes(String(x.resolutionMode||''))?String(x.resolutionMode):'fhd',
     sidebarPinned:x.sidebarPinned!==false,
     postViewMode:x.postViewMode==='list'?'list':'card',
@@ -519,8 +522,8 @@ document.body.classList.toggle('sidebar-pinned',Boolean(data.sidebarPinned));
 data.uiFrame=normalizeUiFrameId(data.uiFrame);
 document.body.classList.remove('mws-neo');
 document.body.dataset.uiFrame=data.uiFrame;
-document.body.style.setProperty('--neo-surface-opacity',`${100-Math.max(0,Math.min(60,Number(data.neoTransparency??10)))}%`);
-document.body.style.setProperty('--neo-input-opacity',`${Math.min(100,104-Math.max(0,Math.min(60,Number(data.neoTransparency??10))))}%`);
+document.body.style.setProperty('--neo-surface-opacity',`${100-Math.max(0,Math.min(100,Number(data.neoTransparency??10)))}%`);
+document.body.style.setProperty('--neo-input-opacity',`${Math.min(100,104-Math.max(0,Math.min(100,Number(data.neoTransparency??10))))}%`);
 
 let editingEventId=null,editingContactId=null,calDate=new Date(),contactView='cards';
 let selectedParticipantIds=[];
@@ -637,7 +640,7 @@ function normalizeDataShape(){
   data.postCardColumns=Math.max(2,Math.min(5,Number(data.postCardColumns)||4));
   data.textScale=Math.max(80,Math.min(200,Number(data.textScale)||100));
   data.uiFrame=normalizeUiFrameId(data.uiFrame);
-  data.neoTransparency=Math.max(0,Math.min(60,Number(data.neoTransparency??10)));
+  data.neoTransparency=Math.max(0,Math.min(100,Number(data.neoTransparency??10)));
   data.resolutionMode=['fhd','2k','4k','wide','mobile'].includes(String(data.resolutionMode||''))?String(data.resolutionMode):'fhd';
   data.selfContactId=String(data.selfContactId||'');
   if(data.sidebarPinned===undefined)data.sidebarPinned=true;
@@ -5839,10 +5842,10 @@ function applyUiFrame(notify=false){
   if(status)status.textContent=meta.name;
   if(desc)desc.textContent=meta.description;
   if(transCard){
-    transCard.classList.toggle('frame-option-disabled',!meta.transparency);
-    transCard.setAttribute('data-frame-enabled',meta.transparency?'true':'false');
+    transCard.classList.remove('frame-option-disabled');
+    transCard.setAttribute('data-frame-enabled','true');
   }
-  if(transSlider)transSlider.disabled=!meta.transparency;
+  if(transSlider)transSlider.disabled=false;
 
   applyNeoTransparency(false);
   if(notify)toast('UI 디자인',meta.name+' 디자인을 적용했습니다');
@@ -5855,9 +5858,11 @@ window.setUiFrame=frame=>{
 };
 
 function applyNeoTransparency(notify=false){
-  const transparency=Math.max(0,Math.min(60,Number(data.neoTransparency??10)));
+  const transparency=Math.max(0,Math.min(100,Number(data.neoTransparency??10)));
   const surfaceOpacity=100-transparency;
   const inputOpacity=Math.min(100,surfaceOpacity+4);
+  document.body.style.setProperty('--mws-quick-surface-opacity',surfaceOpacity+'%');
+  document.body.style.setProperty('--mws-quick-input-opacity',inputOpacity+'%');
   document.body.style.setProperty('--neo-surface-opacity',surfaceOpacity+'%');
   document.body.style.setProperty('--neo-input-opacity',inputOpacity+'%');
   const slider=document.getElementById('neoTransparency');
@@ -5870,6 +5875,15 @@ window.applyNeoTransparency=applyNeoTransparency;
 
 function applyBackground(){
   const img=data.backgroundImage||'';
+  if(img&&!data.wallpaperDisplayInitialized){
+    if(Number(data.neoTransparency??10)<=10)data.neoTransparency=35;
+    if(Number(data.backgroundDim??45)===45)data.backgroundDim=25;
+    data.wallpaperDisplayInitialized=true;mwsSaveDevicePrefs(data);
+  }
+  if(typeof applyNeoTransparency==='function')applyNeoTransparency(false);
+  document.body.style.setProperty('--mws-wallpaper-blur',Math.max(0,Math.min(20,Number(data.backgroundBlur)||0))+'px');
+  document.body.style.setProperty('--mws-display-spacing',String(Math.max(70,Math.min(130,Number(data.uiSpacing)||100))/100));
+  document.body.dataset.mwsSpacing=String(Number(data.uiSpacing)||100);
   document.body.dataset.backgroundCustom=img?'true':'false';
   const dim=Math.max(0,Math.min(85,Number(data.backgroundDim??45)));
   document.body.style.setProperty('--custom-bg-image',img?`url("${img}")`:'none');
@@ -5961,7 +5975,8 @@ document.getElementById('backgroundDim').onchange=()=>mwsSaveDevicePrefs(data);
 const neoTransparencySlider=document.getElementById('neoTransparency');
 if(neoTransparencySlider){
   neoTransparencySlider.oninput=e=>{
-    data.neoTransparency=Math.max(0,Math.min(60,Number(e.target.value)||0));
+    data.neoTransparency=Math.max(0,Math.min(100,Number(e.target.value)||0));
+    data.wallpaperDisplayInitialized=true;
     applyNeoTransparency(false);
     mwsSaveDevicePrefs(data);
   };

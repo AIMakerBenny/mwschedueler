@@ -1,0 +1,38 @@
+/* One non-modal, anchored display control; independent from sidebar clipping. */
+html body .app>.sidebar #pageTextScaleControlV54[hidden]{display:none!important}
+html body .app>.sidebar #mwsQuickDisplayToggle{display:grid!important;place-items:center;align-self:flex-start;flex:0 0 34px;width:36px!important;min-width:36px!important;height:34px!important;min-height:34px!important;padding:6px!important;margin:5px 0 0 3px;border:1px solid var(--border)!important;border-radius:7px!important;background:var(--panel)!important;color:var(--muted)!important;box-shadow:none!important;transform:none!important}
+#mwsQuickDisplayToggle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html body .app>.sidebar #mwsQuickDisplayToggle:is(:hover,[aria-expanded=true]){color:var(--text)!important;border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 14%,var(--panel))!important}
+#mwsQuickDisplayPanel{position:fixed;z-index:12000;box-sizing:border-box;width:min(282px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--border);border-radius:10px;padding:12px 13px;background:var(--panel);color:var(--text);box-shadow:0 12px 30px #0007;transform-origin:bottom left;transform:translateY(12px) scale(.97);opacity:0;visibility:hidden;pointer-events:none;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .17s,visibility .22s;font-size:12px;line-height:1.35}
+#mwsQuickDisplayPanel.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1)}
+#mwsQuickDisplayPanel .qd-head{display:flex;align-items:center;justify-content:space-between;gap:7px;padding-bottom:9px;border-bottom:1px solid var(--border);margin-bottom:6px}
+#mwsQuickDisplayPanel .qd-head strong{font-size:14px;color:var(--text)}
+#mwsQuickDisplayPanel .qd-head button{padding:4px 7px!important;min-height:25px!important;border:1px solid var(--border)!important;border-radius:5px!important;background:var(--input)!important;color:var(--muted)!important;font-size:11px!important;box-shadow:none!important}
+#mwsQuickDisplayPanel .qd-control{padding:6px 0;opacity:0;transform:translateY(7px);transition:transform .16s,opacity .16s}
+#mwsQuickDisplayPanel.is-open .qd-control{opacity:1;transform:none;transition-delay:calc(var(--qd-i)*16ms)}
+#mwsQuickDisplayPanel .qd-line{display:flex;align-items:center;gap:8px}
+#mwsQuickDisplayPanel label{flex:1;font-size:12px;color:var(--text);white-space:nowrap}
+#mwsQuickDisplayPanel output{color:var(--accent);font-variant-numeric:tabular-nums;font-size:12px;min-width:38px;text-align:right}
+#mwsQuickDisplayPanel .qd-reset{border:0!important;background:transparent!important;color:var(--muted)!important;min-width:24px!important;min-height:24px!important;padding:0!important;box-shadow:none!important;font-size:15px!important;line-height:1}
+#mwsQuickDisplayPanel input[type=range]{display:block;width:100%!important;min-width:0!important;height:18px!important;min-height:18px!important;margin:3px 0 0!important;padding:0!important;accent-color:var(--accent);background:transparent!important;border:0!important;box-shadow:none!important;cursor:pointer}
+#mwsQuickDisplayPanel button:focus-visible,#mwsQuickDisplayToggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#mwsQuickDisplayPanel,#mwsQuickDisplayPanel .qd-control{transition:none!important}}
+body[data-background-custom=true][data-mws-quick-display=true]{isolation:isolate;background-image:none!important}
+#mwsQuickWallpaperLayer{display:none;position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(0,0,0,var(--custom-bg-dim,.25)),rgba(0,0,0,var(--custom-bg-dim,.25))),var(--custom-bg-image);background-size:cover;background-position:center;filter:blur(var(--mws-wallpaper-blur,0px));transform:scale(1.035)}
+body[data-background-custom=true][data-mws-quick-display=true] #mwsQuickWallpaperLayer{display:block}
+html body[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) .app{background:transparent!important}
+html body[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) .app>.main,html body[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) .app>.main>.section.active,html body[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) .app>.main>.topbar{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) .app>.sidebar{background:color-mix(in srgb,var(--sidebar) var(--mws-quick-surface-opacity,65%),transparent)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) .app>.main :is(.card,.dl-card,.dl-admin-item,.dl-editor,.dl-bulk,.post-applicant-card,.contact-card,.event-card,.reminder-card,.mws-legacy-link-v1,.ma-detail,.ma-roster,.day,.calendar-toolbar,.posts-main-panel){background:color-mix(in srgb,var(--panel) var(--mws-quick-surface-opacity,65%),transparent)!important}
+html body[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1{background:transparent!important}
+html body[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) .app>.main :is(.card,.dl-card,.post-applicant-card,.contact-card) :is(input:not([type=range]),select,textarea,button:not(.dl-picture)):not(.primary):not(.active):not(.is-applied){background-color:color-mix(in srgb,var(--input) var(--mws-quick-input-opacity,69%),transparent)!important}
+html body[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) :is(.modalbox,.dl-modal){background:color-mix(in srgb,var(--panel) max(75%,var(--mws-quick-surface-opacity,65%)),transparent)!important}
+body[data-mws-spacing]:not([data-mws-spacing="100"]) :is(.dl-grid,.contact-grid,.dashboard-kpi-grid-local,.mws-legacy-grid-v1,.dl-admin-list,#postApplicantGrid,.grid){gap:calc(10px * var(--mws-display-spacing,1))!important}
+body[data-mws-spacing]:not([data-mws-spacing="100"]) #calendarGrid{gap:calc(5px * var(--mws-display-spacing,1))!important}
+body[data-device-mode=mobile] .app>.sidebar #mwsQuickDisplayToggle{position:relative;min-height:40px!important;height:40px!important;flex-basis:40px;width:40px!important;margin:5px 0}
+
+/* Preserve the selected theme and game artwork; only the background paint is blended. */
+html body[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) .app>.main :is(.event-card,.contact-card,.post-applicant-card){background-color:color-mix(in srgb,var(--panel) var(--mws-quick-surface-opacity,65%),transparent)!important}
+
+/* Sidebar finish presets use high-specificity selectors. Override only while a wallpaper is present. */
+html body.mws-premium[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) .app>.sidebar:has(#mwsQuickDisplayToggle){background:color-mix(in srgb,var(--sidebar) var(--mws-quick-surface-opacity,65%),transparent)!important;background-image:none!important;backdrop-filter:none!important}
