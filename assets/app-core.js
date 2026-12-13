@@ -996,7 +996,7 @@ function rgba(hex,a=.16){const h=(hex||'#64748b').replace('#','');if(h.length!==
 function deviceChip(e){return e.device?`<span class="chip device-chip">${esc(e.device)}</span>`:''}
 
 const legacyToolKindsV1={toolTier:'tier',toolMatrix:'matrix',toolRelations:'relations'};
-const legacyFeatureTabsV1=new Set(['gameRps','gamePachinko',...Object.keys(legacyToolKindsV1)]);
+const legacyFeatureTabsV1=new Set(['operationM','contentPlanner','memos','gameRps','gamePachinko',...Object.keys(legacyToolKindsV1)]);
 function setTab(tab){
   if(tab==='friendFinder'&&!document.getElementById('friendFinder')){
     window.mwsEnsureFriendFinderV5?.();
@@ -1015,7 +1015,7 @@ function setTab(tab){
   if(legacyBack)legacyBack.hidden=!legacyFeatureTabsV1.has(tab);
   document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===tab));
   const names={dashboard:'대시보드',calendar:'캘린더',contacts:'연락처',contentApplications:'신청한 콘텐츠',posts:'게시글',sniper:'최근 만난 사람',friendFinder:'친구 찾기',targets:'저격 리스트',memos:'수첩',worldtime:'세계 시간',careerTimeline:'타임라인',achievements:'업적',wardogs:'워독스 전쟁견들',contentPlanner:'그림판',toolTier:'티어 게임',toolMatrix:'2D Matrix Chart',toolRelations:'인물 관계도',gameMajoku:'채팅연동게임',gameLadder:'사다리타기',gameRps:'가위바위보',gameF1Racing:'F1 레이싱',gamePachinko:'경마',gameMultiDraw:'Gacha 뽑기',legacy:'레거시',export:'가져오기 / 내보내기',settings:'설정'};
-  names.mawangArchive='마왕 자료실';names.bsandong='브산동';
+  names.mawangArchive='마왕 자료실';names.bsandong='브산동';names.operationM='오퍼 M';
   const title=document.getElementById('pageTitle'),nextTitle=tab==='contactFrequency'?'연락처':names[tab]||tab;
   if(title.textContent!==nextTitle){title.textContent=nextTitle;window.mwsUiInteractionsV1?.nav(title)}
   // 탭 이동 시에도 같은 중앙 데이터에서 최신 상태를 다시 계산
@@ -1046,11 +1046,12 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>setTab(b.datas
 let legacyToolOpenSequenceV1=0;
 document.querySelectorAll('[data-legacy-link-v1]').forEach(b=>b.onclick=()=>{
   const token=++legacyToolOpenSequenceV1,tab=b.dataset.tab,kind=legacyToolKindsV1[tab];
-  if(!kind){setTab(tab);return}
+  if(!kind&&tab!=='contentPlanner'){setTab(tab);return}
   let tries=0;
   const open=()=>{
     if(token!==legacyToolOpenSequenceV1||!document.getElementById('legacy')?.classList.contains('active'))return;
-    if(typeof window.mwsCleanToolsActivate==='function'){void window.mwsCleanToolsActivate(kind);return}
+    if(tab==='contentPlanner'&&typeof window.mwsOpenDrawingBoardV1==='function'){window.mwsOpenDrawingBoardV1();return}
+    if(kind&&typeof window.mwsCleanToolsActivate==='function'){void window.mwsCleanToolsActivate(kind);return}
     if(++tries<100)setTimeout(open,100);
     else toast('도구 준비 실패','다시 시도해 주세요.');
   };
