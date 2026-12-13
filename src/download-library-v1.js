@@ -1,3 +1,4 @@
+import {migrateExistingEmoteCredit} from './download-emote-credit-20261214.js';
 /* Public download catalogue. Original bytes are kept separate from thumbnails. */
 const KEY='site_downloads_v1',MAX=32*1024*1024,PREVIEW_MAX=1024*1024,MAX_ITEMS=500;
 const categories=new Set(['wallpaper','gif','emote']);
@@ -31,7 +32,18 @@ export function inspectImage(b){
  if(!type||!width||!height||width>24000||height>24000||width*height>160000000)throw Error('지원하지 않는 이미지 형식 또는 해상도입니다.');
  return {type,width,height,frames,durationMs};
 }
-async function read(env){const row=await env.DB.prepare('SELECT value FROM app_meta WHERE key=?').bind(KEY).first();return {raw:row?.value??null,state:row?JSON.parse(row.value):{version:'initial',items:[]}}}
+async function read(env){
+ // On the first catalogue access after deployment, persist the approved
+ // notice before serving or accepting any further catalogue changes.
+ for(let attempt=0;attempt<5;attempt++){
+  const row=await env.DB.prepare('SELECT value FROM app_meta WHERE key=?').bind(KEY).first();
+  if(!row)return {raw:null,state:{version:'initial',items:[],emoteAiCreditMigration:1}};
+  const state=JSON.parse(row.value),next=migrateExistingEmoteCredit(state);
+  if(next===state)return {raw:row.value,state};
+  if(await commit(env,row.value,next))return {raw:JSON.stringify(next),state:next};
+ }
+ throw Error('자료실 정보 갱신 충돌. 다시 시도해 주세요.');
+}
 const publicItem=x=>{const {original,preview,title,...rest}=x;return {...rest,previewUrl:'/media/download-library/'+x.id+'/'+preview+'/preview',originalUrl:'/media/download-library/'+x.id+'/'+original+'/original'}};
 const listing=(state,admin)=>({version:state.version,items:state.items.filter(x=>admin||x.visible).map(publicItem)});
 async function commit(env,raw,state){
@@ -75,13 +87,13 @@ export async function handleDownloadLibrary(request,env,currentAdmin){
     if(!old&&items.length>=MAX_ITEMS)return json({error:'등록 한도 500개에 도달했습니다.'},400);
     const original=form.get('original'),preview=form.get('preview');
     if(!old&&(!original||!preview))return json({error:'원본 및 미리보기가 필요합니다.'},400);
-    const item={...old,id:old?.id||(idPattern.test(meta.uploadId||'')?meta.uploadId:crypto.randomUUID()),category:meta.category,author:clean(meta.author,100),description:clean(meta.description,500),visible:meta.visible===true,createdAt:old?.createdAt||new Date().toISOString()};
+    const item={...old,id:old?.id||(idPattern.test(meta.uploadId||'')?meta.uploadId:crypto.randomUUID()),category:meta.category,author:clean(meta.author,100),description:clean(meta.description,600),visible:meta.visible===true,createdAt:old?.createdAt||new Date().toISOString()};
     if(original!==null){if(typeof original==='string'||original.size<1||original.size>MAX)throw Error('원본 이미지는 32MiB 이하로 등록해 주세요.');const bytes=new Uint8Array(await original.arrayBuffer()),info=inspectImage(bytes);if(meta.category==='gif'&&info.type!=='image/gif')throw Error('GIF 카테고리는 GIF 파일을 등록해 주세요.');const key=crypto.randomUUID();await env.IMAGES.put(objectKey(key),bytes,{httpMetadata:{contentType:info.type}});uploaded.push(key);if(old)obsolete.push(old.original);Object.assign(item,info,{original:key,filename:fileName(original.name,info.type),size:original.size})}
     if(item.category==='gif'&&item.type!=='image/gif')throw Error('GIF 파일이 필요합니다.');
     if(preview!==null){if(typeof preview==='string'||preview.size<1||preview.size>PREVIEW_MAX)throw Error('미리보기는 1MiB 이하로 등록해 주세요.');const bytes=new Uint8Array(await preview.arrayBuffer()),info=inspectImage(bytes);if(info.type==='image/gif')throw Error('미리보기는 정지 이미지여야 합니다.');const key=crypto.randomUUID();await env.IMAGES.put(objectKey(key),bytes,{httpMetadata:{contentType:info.type}});uploaded.push(key);if(old)obsolete.push(old.preview);item.preview=key;item.previewSize=preview.size}
     if(old)items[idx]=item;else items.unshift(item);
    }
-   const next={version:crypto.randomUUID(),items};
+   const next={...state,version:crypto.randomUUID(),items};
    if(!await commit(env,raw,next))return json({error:'저장 충돌. 새로고침 후 다시 시도해 주세요.'},409);
    committed=true;await Promise.allSettled(obsolete.map(k=>env.IMAGES.delete(objectKey(k))));return json(listing(next,true));
   }finally{if(!committed)await Promise.allSettled(uploaded.map(k=>env.IMAGES.delete(objectKey(k))))}
