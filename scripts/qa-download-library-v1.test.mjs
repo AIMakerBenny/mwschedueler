@@ -5,8 +5,8 @@ import {inspectImage,handleDownloadLibrary} from '../src/download-library-v1.js'
 
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a2ioAAAAASUVORK5CYII=','base64');
 const gif=Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==','base64');
-function fakeEnv(){
- let value=null;
+function fakeEnv(initial=null){
+ let value=initial===null?null:JSON.stringify(initial);
  const objects=new Map();
  const DB={prepare(sql){return {bind(...args){return {
    async first(){return value===null?null:{value}},
@@ -21,7 +21,7 @@ function fakeEnv(){
   async delete(k){objects.delete(k)},
   async get(k){const o=objects.get(k);return o?{body:o.bytes,size:o.bytes.length,httpMetadata:o.httpMetadata,httpEtag:'"test"'}:null}
  };
- return {objects,DB,IMAGES};
+ return {objects,DB,IMAGES,stored:()=>JSON.parse(value)};
 }
 const base='https://test.example',auth=async req=>req.headers.get('x-test-admin')==='yes';
 const send=(env,path,opts={})=>handleDownloadLibrary(new Request(base+path,opts),env,auth);
@@ -77,4 +77,27 @@ test('batch selection registers immediately and titles never appear in UI',()=>{
  assert.match(js,/retryBatch=fail/);
  assert.match(js,/data-dl-bulk-author/);
  assert.match(js,/data-dl-bulk-description/);
+});
+
+test('one-time approved credit is persisted for all existing emotes, including hidden; future files and edits are untouched',async()=>{
+ const note='본 이미지는 날림인생 작가님의 원본 작품을 바탕으로 AI 기술을 활용해 제작한 움짤입니다.';
+ const initial={version:'before',items:[
+ {id:'a',category:'emote',description:'',visible:true,original:'oa',preview:'pa',author:'작가'},
+ {id:'b',category:'emote',description:'기존 설명',visible:false,original:'ob',preview:'pb'},
+ {id:'c',category:'wallpaper',description:'배경 설명',visible:true,original:'oc',preview:'pc'},
+ {id:'d',category:'emote',description:note,visible:true,original:'od',preview:'pd'},
+ {id:'e',category:'gif',description:'GIF 설명',visible:true,original:'oe',preview:'pe'},
+ {id:'f',category:'emote',description:'가'.repeat(500),visible:false,original:'of',preview:'pf'}
+ ]};
+ const env=fakeEnv(initial);
+ const first=await send(env,'/api/download-library');assert.equal(first.status,200);
+ const pub=await first.json();assert.equal(pub.items.filter(x=>x.category==='emote').length,2);
+ const saved=env.stored();assert.equal(saved.emoteAiCreditMigration,1);assert.notEqual(saved.version,'before');
+ assert.deepEqual(saved.items.map(x=>x.description),[note,'기존 설명\n\n'+note,'배경 설명',note,'GIF 설명','가'.repeat(500)+'\n\n'+note]);
+ for(let i=0;i<initial.items.length;i++){const {description,...old}=initial.items[i],{description:updated,...rest}=saved.items[i];assert.deepEqual(rest,old)}
+ assert.equal(env.objects.size,0);
+ await send(env,'/api/download-library');assert.deepEqual(env.stored(),saved);
+ const added=await post(env,{version:saved.version,action:'save',category:'emote',visible:true},png,png);assert.equal(added.status,200);const after=env.stored();assert.equal(after.items[0].description,'');assert.equal(after.emoteAiCreditMigration,1);
+ const edited=await post(env,{version:after.version,action:'save',id:'a',category:'emote',visible:true,author:'작가',description:'수정한 설명'});assert.equal(edited.status,200);
+ await send(env,'/api/download-library');assert.equal(env.stored().items.find(x=>x.id==='a').description,'수정한 설명');assert.equal(env.stored().items.find(x=>x.id==='b').description,'기존 설명\n\n'+note);
 });
