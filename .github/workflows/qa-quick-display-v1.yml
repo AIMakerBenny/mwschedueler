@@ -1,0 +1,22 @@
+name: Quick display controls QA
+on:
+  pull_request:
+    branches: [cloudflare-production]
+    paths: ['index.html','assets/app-core.js','assets/quick-display-v1.js','assets/quick-display-v1.css','assets/sidebar-hover-v2.js','scripts/qa-quick-display-v1-browser.mjs','.github/workflows/qa-quick-display-v1.yml']
+  push:
+    branches: [cloudflare-production]
+    paths: ['assets/quick-display-v1.js','assets/quick-display-v1.css','scripts/qa-quick-display-v1-browser.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --check assets/quick-display-v1.js
+      - run: node scripts/qa-quick-display-v1-browser.mjs
