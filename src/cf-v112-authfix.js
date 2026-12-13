@@ -1,4 +1,5 @@
 import authWorker from './cf-v111-auth.js';
+import {handleDownloadLibrary} from './download-library-v1.js';
 
 const SESSION_COOKIE='mws_admin_session';
 const SESSION_DAYS=30;
@@ -101,6 +102,7 @@ async function handleAdminCreate(request,env){
 export default {
   async fetch(request,env,ctx){
     const url=new URL(request.url);
+    if(url.pathname==='/api/download-library'||url.pathname.startsWith('/media/download-library/'))return handleDownloadLibrary(request,env,currentAdmin);
     if(url.pathname==='/api/auth/login'&&request.method==='POST')return handleLogin(request,env);
     if(url.pathname==='/api/auth/admins'&&request.method==='POST')return handleAdminCreate(request,env);
     return authWorker.fetch(request,env,ctx);
