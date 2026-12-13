@@ -1284,11 +1284,12 @@ html body.mws-app-loading[data-calendar-startup=pending][data-sidebar-boot-mode=
         </div>
         <div class="calendar-responsive-scroll-v1" role="region" tabindex="0" aria-label="월별 캘린더 - 날짜가 좁을 경우 가로 스크롤 가능">
           <div class="calendar-head"><div style="color:#ef8b9c">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div style="color:#7da8f7">토</div></div>
-          <div id="calendarGrid" class="calendar calendar-redesign-v1" aria-busy="true"></div>
+          <div id="calendarGrid" class="calendar"></div>
           <script id="mws-calendar-grid-first-paint-v1">
 (()=>{
  const grid=document.getElementById('calendarGrid'),section=document.getElementById('calendar');
  if(!grid||!section||grid.childElementCount)return;
+ grid.classList.add("calendar-redesign-v1");grid.setAttribute("aria-busy","true");
  // Structural date cells only. Never render cached or unverified event data here.
  // The existing authenticated hydration still owns all real events and actions.
  const now=new Date(),year=now.getFullYear(),month=now.getMonth(),offset=new Date(year,month,1).getDay();
