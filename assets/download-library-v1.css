@@ -75,3 +75,5 @@
 .dl-animation-playing .dl-play-mark{opacity:0}
 .dl-picture.dl-animation-loading::after,.dl-modal-art.dl-animation-loading::after{content:'GIF 불러오는 중';position:absolute;right:8px;bottom:8px;z-index:2;padding:5px 8px;border-radius:5px;color:#fff;background:#131820df;font-size:11px;pointer-events:none}
 .dl-picture.dl-animation-failed::after,.dl-modal-art.dl-animation-failed::after{content:'재생 실패';position:absolute;right:8px;bottom:8px;z-index:2;padding:5px 8px;border-radius:5px;color:#fff;background:#653333df;font-size:11px;pointer-events:none}
+
+#downloads .dl-picture.dl-animation-playing>img:not(.dl-animation-layer),.dl-modal-art.dl-animation-playing>img:not(.dl-animation-layer){visibility:hidden}
