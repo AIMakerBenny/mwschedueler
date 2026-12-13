@@ -38,7 +38,7 @@ function isMobile(){
 }
 function move(){
   if(isMobile()){
-    if(tools.parentElement!==sidebar)sidebar.insertBefore(tools,version);
+    if(tools.parentElement!==sidebar)sidebar.insertBefore(tools,version.closest('.mws-quick-display-footer')||version);
     tools.classList.add('mws-mobile-sidebar-tools-v130');
   }else{
     tools.classList.remove('mws-mobile-sidebar-tools-v130');

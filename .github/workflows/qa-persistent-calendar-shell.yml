@@ -1,0 +1,32 @@
+name: Persistent calendar shell full runtime QA
+on:
+  pull_request:
+    branches: [cloudflare-production]
+    paths:
+      - 'index.html'
+      - 'assets/calendar-details-v1.*'
+      - 'assets/sidebar-stable-v1.css'
+      - 'assets/app-core.js'
+      - 'scripts/qa-request-budget-full-app-v2-browser.mjs'
+      - '.github/workflows/qa-persistent-calendar-shell.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  actual-startup:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        wide: ['0', '1']
+    env:
+      MWS_QA_FIRST_PAINT: '1'
+      MWS_QA_FIRST_PAINT_WIDE: ${{ matrix.wide }}
+      MWS_QA_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Real Worker and Chromium cold, warm and remembered admin startup
+        run: bash scripts/mws-v3-network-only.sh node scripts/qa-request-budget-full-app-v2-browser.mjs

@@ -64,7 +64,7 @@ const frameObserver=String.raw`
    if(side&&main&&cal&&tray&&tool&&y&&m&&q('#calendarGrid')){
     const css=getComputedStyle(tool),sr=side.getBoundingClientRect(),mr=main.getBoundingClientRect(),date=new Date();
     const appVisible=main.getBoundingClientRect().width>0&&getComputedStyle(main).visibility==='visible'&&getComputedStyle(main).display!=='none'&&getComputedStyle(main).opacity!=='0';
-    if(appVisible&&window.qaPaintFrames.length<900)window.qaPaintFrames.push({t:performance.now(),ready:document.body.dataset.calendarStartup==='ready',loading:document.body.classList.contains('mws-app-loading'),tray:getComputedStyle(tray).display,toolFont:css.fontSize,toolIcon:getComputedStyle(tool,'::before').maskImage!=='none',year:y.value,month:m.value,correctDate:y.value===String(date.getFullYear())&&m.value===String(date.getMonth()),sideLeft:sr.left,sideWidth:sr.width,mainLeft:mr.left,mainBorder:getComputedStyle(main).borderColor,mainBg:getComputedStyle(main).backgroundColor});
+    if(appVisible&&window.qaPaintFrames.length<900)window.qaPaintFrames.push({t:performance.now(),ready:document.body.dataset.calendarStartup==='ready',loading:document.body.classList.contains('mws-app-loading'),tray:getComputedStyle(tray).display,toolFont:css.fontSize,toolIcon:getComputedStyle(tool,'::before').maskImage!=='none',year:y.value,month:m.value,correctDate:y.value===String(date.getFullYear())&&m.value===String(date.getMonth()),sideLeft:sr.left,sideWidth:sr.width,mainLeft:mr.left,mainBorder:getComputedStyle(main).borderColor,mainBg:getComputedStyle(main).backgroundColor,geometry:Object.fromEntries(['.app','.app>.main','.topbar','.calendar-topbar-v4','.calendar-head','#calendarGrid','#calendarGrid .day','#mwsQuickDisplayToggle'].map(k=>{const n=q(k),r=n?.getBoundingClientRect();return [k,r?[r.x,r.y,r.width,r.height].map(v=>Math.round(v*100)/100):null]})),visibleCards:[...document.querySelectorAll("#calendarGrid .mini-event[data-evid]")].filter(n=>{const r=n.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight+1}).length,rootScroll:document.documentElement.scrollHeight>document.documentElement.clientHeight+1,rootWidth:document.documentElement.clientWidth,mainPadding:getComputedStyle(main).padding,appPadding:getComputedStyle(q('.app')).padding,gridRows:getComputedStyle(main).gridTemplateRows,pin:q('#sidebarPinBtn .sidebar-pin-label')?.textContent,version:getComputedStyle(q('#mwsBuildVersion')).visibility,device:document.body.dataset.deviceMode,resolution:document.body.dataset.resolution,frame:document.body.dataset.uiFrame,quick:document.body.dataset.mwsQuickDisplay});
    }
    if(window.qaPaintFrames.length<900)requestAnimationFrame(take);
   };requestAnimationFrame(take);
@@ -798,6 +798,15 @@ try{
    const settled=ready.at(-1);
    const geometry=frames.filter(f=>Math.abs(f.sideLeft-settled.sideLeft)>2||Math.abs(f.sideWidth-settled.sideWidth)>2||Math.abs(f.mainLeft-settled.mainLeft)>2||f.mainBorder!==settled.mainBorder||f.mainBg!==settled.mainBg);
    assert.equal(geometry.length,0,'Visible layout changed: '+JSON.stringify({first:geometry.slice(0,3),settled}));
+   const transitions=frames.filter((f,i)=>!i||JSON.stringify([f.geometry,f.rootScroll,f.mainPadding,f.appPadding,f.gridRows,f.pin,f.version,f.device,f.resolution,f.frame,f.quick])!==JSON.stringify([frames[i-1].geometry,frames[i-1].rootScroll,frames[i-1].mainPadding,frames[i-1].appPadding,frames[i-1].gridRows,frames[i-1].pin,frames[i-1].version,frames[i-1].device,frames[i-1].resolution,frames[i-1].frame,frames[i-1].quick]));
+   console.log('MWS_STARTUP_GEOMETRY_TRACE '+JSON.stringify({phase,viewport,changes:transitions.slice(0,12),settled}));
+   if(viewport[0]>=1050&&viewport[1]>=600){
+     const shifts=frames.flatMap(f=>Object.entries(settled.geometry).filter(([key,rect])=>rect&&f.geometry[key]&&rect.some((v,i)=>Math.abs(v-f.geometry[key][i])>1)).map(([key,rect])=>({key,t:f.t,before:f.geometry[key],after:rect})));
+     assert(frames.every(f=>f.geometry['#calendarGrid']?.[3]>=240&&f.geometry['#calendarGrid .day']?.[3]>=32),'Calendar grid collapsed: '+JSON.stringify(frames.filter(f=>!(f.geometry['#calendarGrid']?.[3]>=240&&f.geometry['#calendarGrid .day']?.[3]>=32)).slice(0,2)));
+     assert(settled.visibleCards>0,'Ready calendar must show actual fixture events: '+JSON.stringify(settled));
+     assert.equal(shifts.length,0,'Startup geometry changed: '+JSON.stringify(shifts.slice(0,8)));
+     assert(!frames.some(f=>f.rootScroll),'Transient document scrollbar during month startup');
+   }
    console.log('FIRST_PAINT_STAGE1_OK '+JSON.stringify({phase,viewport,frames:frames.length,pending:pending.length,ready:ready.length,first:frames[0],last:settled}));
   };
   await verify('cold');
@@ -809,6 +818,14 @@ try{
   await browser.reload(false);
   await until(async()=>{try{return await browser.evaluate("performance.timeOrigin!=="+previousOrigin+"&&!!window.__mwsAppReadyV130&&!document.body.classList.contains('mws-app-loading')&&document.body.dataset.calendarStartup==='ready'&&window.qaPaintFrames?.filter(f=>f.ready).length>=5")}catch{return false}},'Reload ready');
   await pause(350);await verify('warm');
+  // Restore an actual fixture admin session, then measure a fresh document.
+  await browser.evaluate("document.querySelector('#mwsChangeModeBtn').click()");
+  await until(()=>browser.evaluate("document.querySelector('#mwsLoginForm').dataset.mode==='admin'"),'Admin login form');
+  await browser.evaluate("document.querySelector('#mwsLoginId').value='Majoku0216';document.querySelector('#mwsLoginPw').value='local-fixture-only';document.querySelector('#mwsRemember').checked=true;document.querySelector('#mwsLoginForm').requestSubmit()");
+  await until(()=>browser.evaluate("document.body.dataset.mwsMode==='admin'&&!document.body.classList.contains('mws-app-loading')&&!!window.__mwsAppReadyV130"),'Admin fixture ready');
+  const adminOrigin=await browser.evaluate('performance.timeOrigin');await browser.reload(false);
+  await until(async()=>{try{return await browser.evaluate("performance.timeOrigin!=="+adminOrigin+"&&document.body.dataset.mwsMode==='admin'&&!!window.__mwsAppReadyV130&&!document.body.classList.contains('mws-app-loading')&&window.qaPaintFrames?.filter(f=>f.ready).length>=5")}catch{return false}},'Remembered admin reload ready');
+  await pause(350);await verify('remembered-admin');
  }else if(process.env.MWS_QA_SIDEBAR_HOVER==='1'){
   const state=()=>browser.evaluate("(()=>{const s=document.querySelector('.app>.sidebar'),r=s.getBoundingClientRect(),m=document.querySelector('.main').getBoundingClientRect(),l=s.querySelector('[data-tab=calendar] .nav-label');return {expanded:s.classList.contains('mws-sidebar-expanded-v2'),left:r.left,right:r.right,width:r.width,top:r.top,mainLeft:m.left,label:getComputedStyle(l).visibility,pinned:document.body.classList.contains('sidebar-pinned')}})()");
   await browser.movePoint(500,300);
