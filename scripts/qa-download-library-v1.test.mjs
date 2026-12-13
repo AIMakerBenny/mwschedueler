@@ -1,0 +1,59 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {inspectImage,handleDownloadLibrary} from '../src/download-library-v1.js';
+
+const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a2ioAAAAASUVORK5CYII=','base64');
+const gif=Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==','base64');
+function fakeEnv(){
+ let value=null;
+ const objects=new Map();
+ const DB={prepare(sql){return {bind(...args){return {
+   async first(){return value===null?null:{value}},
+   async run(){
+     if(sql.startsWith('INSERT')){if(value!==null)return {meta:{changes:0}};value=args[1]}
+     else{if(value!==args[2])return {meta:{changes:0}};value=args[0]}
+     return {meta:{changes:1}};
+   }
+ }}}}};
+ const IMAGES={
+  async put(k,b,o){objects.set(k,{bytes:new Uint8Array(b),httpMetadata:o.httpMetadata})},
+  async delete(k){objects.delete(k)},
+  async get(k){const o=objects.get(k);return o?{body:o.bytes,size:o.bytes.length,httpMetadata:o.httpMetadata,httpEtag:'"test"'}:null}
+ };
+ return {objects,DB,IMAGES};
+}
+const base='https://test.example',auth=async req=>req.headers.get('x-test-admin')==='yes';
+const send=(env,path,opts={})=>handleDownloadLibrary(new Request(base+path,opts),env,auth);
+const post=(env,meta,original,preview,admin=true,origin=base)=>{const body=new FormData();body.set('meta',JSON.stringify(meta));if(original)body.set('original',new Blob([original],{type:meta.category==='gif'?'image/gif':'image/png'}),'원본.png');if(preview)body.set('preview',new Blob([preview],{type:'image/png'}),'preview.png');return send(env,'/api/download-library',{method:'POST',body,headers:{origin,'x-test-admin':admin?'yes':'no'}})};
+test('parse real PNG and GIF bytes, reject unknown format',()=>{assert.deepEqual(inspectImage(png),{type:'image/png',width:1,height:1,frames:null,durationMs:null});const i=inspectImage(gif);assert.equal(i.type,'image/gif');assert.equal(i.width,1);assert.equal(i.height,1);assert.equal(i.frames,1);assert.equal(i.durationMs,100);assert.throws(()=>inspectImage(new Uint8Array([1,2,3])));});
+test('authorized upload, visibility, exact original bytes, preview replacement, ordering and delete',async()=>{
+ const env=fakeEnv(),meta={version:'initial',action:'save',title:'배경',category:'wallpaper',author:'작가',visible:true};
+ assert.equal((await post(env,meta,png,png,false)).status,401);
+ assert.equal((await post(env,meta,png,png,true,'https://evil.example')).status,403);
+ assert.equal((await send(env,'/api/download-library?admin=1')).status,401);
+ const created=await post(env,meta,png,png);assert.equal(created.status,200,await created.clone().text());
+ let state=await created.json();let item=state.items[0];assert.equal(item.size,png.length);assert.equal(item.width,1);assert.equal(item.author,'작가');assert.equal(env.objects.size,2);
+ const downloaded=await send(env,item.originalUrl+'?download=1');assert.equal(downloaded.status,200);assert.match(downloaded.headers.get('content-disposition'),/^attachment/);assert.deepEqual(Buffer.from(await downloaded.arrayBuffer()),png);
+ assert.equal((await send(env,item.previewUrl)).status,200);
+ const stale=await post(env,meta,png,png);assert.equal(stale.status,409);assert.equal(env.objects.size,2);
+ const second=await post(env,{...meta,version:state.version,category:'gif',title:'GIF'},gif,png);assert.equal(second.status,200,await second.clone().text());state=await second.json();assert.equal(state.items.length,2);
+ const move=await post(env,{version:state.version,action:'move',id:item.id,direction:-1});assert.equal(move.status,200);state=await move.json();assert.equal(state.items[0].id,item.id);
+ const update=await post(env,{...meta,version:state.version,id:item.id,category:'emote',visible:false},null,png);assert.equal(update.status,200);state=await update.json();const changed=state.items[0];assert.notEqual(changed.previewUrl,item.previewUrl);assert.equal(changed.originalUrl,item.originalUrl);assert.equal(env.objects.size,4);
+ assert.equal((await send(env,item.originalUrl)).status,404);assert.equal((await send(env,changed.previewUrl)).status,404);
+ assert.equal((await send(env,changed.previewUrl,{headers:{'x-test-admin':'yes'}})).status,200);
+ const pub=await (await send(env,'/api/download-library')).json();assert.equal(pub.items.length,1);assert.equal(pub.items[0].category,'gif');
+ const deleted=await post(env,{version:state.version,action:'delete',id:item.id});assert.equal(deleted.status,200);assert.equal(env.objects.size,2);
+});
+test('archive header has no category chips; downloads are standalone and admin gated',()=>{
+ const html=fs.readFileSync('index.html','utf8'),archive=fs.readFileSync('assets/mawang-archive-v1.js','utf8'),settings=fs.readFileSync('assets/announcement-carousel-v1.js','utf8'),js=fs.readFileSync('assets/download-library-v1.js','utf8');
+ assert.match(html,/<button data-tab="downloads" title="다운로드"/);
+ assert.match(html,/<section id="downloads" class="section"/);
+ assert.match(html,/<div class="clock"><a id="mwsArchiveWikiLink"/);
+ assert.doesNotMatch(archive,/headerFilters|data-ma-filter|class="ma-filters"/);
+ assert.match(settings,/register\('downloads','다운로드 관리',downloads\)/);
+ assert.match(settings,/\['notices','downloads'\]\.includes\(key\)/);
+ assert.match(js,/wallpaper:'배경화면',gif:'GIF',emote:'이모티콘'/);
+ assert.match(js,/원작자: /);
+ new Function(js);new Function(archive);
+});
