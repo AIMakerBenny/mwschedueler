@@ -298,3 +298,18 @@ html[data-mws-motion=reduced] .cv-step,html[data-mws-motion=reduced] .cv-junctio
 #careerTimeline .cv-entry[data-tone=server] .cv-card{border-color:color-mix(in srgb,var(--cv-tone) 38%,var(--border))}
 #careerTimeline .cv-entry[data-tone=server] .cv-card:hover,#careerTimeline .cv-entry[data-tone=server] .cv-card[open]{border-color:var(--cv-tone)}
 #careerTimeline .cv-entry[data-tone=server] .cv-card::before{width:3px;opacity:.9}
+
+/* Nested records retain their original card/media/detail; only the parent joins the axis. */
+#careerTimeline .cv-content-group .cv-group-children{display:grid;gap:10px;margin-top:14px;padding-left:12px;border-left:2px solid color-mix(in srgb,var(--cv-tone,#56c990) 55%,transparent);min-width:0}
+#careerTimeline .cv-child-entry{min-width:0;--cv-tone:var(--cv-muted)}
+#careerTimeline .cv-child-entry[data-tone=gold]{--cv-tone:#dfb65f}
+#careerTimeline .cv-child-entry[data-tone=silver]{--cv-tone:#a7b7cf}
+#careerTimeline .cv-child-entry[data-tone=bronze]{--cv-tone:#c98d67}
+#careerTimeline .cv-child-entry[data-tone=role]{--cv-tone:#a899ed}
+#careerTimeline .cv-child-entry[data-tone=creative]{--cv-tone:#63b8d0}
+#careerTimeline .cv-child-entry[data-tone=server]{--cv-tone:#56c990}
+#careerTimeline .cv-child-entry .cv-card{transform:none!important;opacity:1!important;min-width:0}
+#careerTimeline .cv-child-entry .cv-record{min-width:0}
+#careerTimeline .cv-child-entry .cv-group-outcomes{position:static;display:grid;opacity:1;transform:none;width:auto;max-width:none;margin-top:8px;--cv-outcome-p:1}
+#careerTimeline .cv-content-group>.cv-card>.cv-record .cv-kind{letter-spacing:.02em}
+@media(max-width:700px){#careerTimeline .cv-content-group .cv-group-children{padding-left:7px;gap:8px}#careerTimeline .cv-child-entry .cv-record.cv-with-media{grid-template-columns:minmax(0,1fr) minmax(68px,32%)}}

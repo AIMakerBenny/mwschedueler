@@ -68,6 +68,18 @@ try{
  await page.locator('.cte-open').click();
  assert.deepEqual(await titles(),['새 기록','동일 날짜 기록','와우 포에버 -완- 편집','이른 기록','오퍼레이션 M']);
  await page.evaluate(()=>document.body.dataset.mwsMode='public');assert.equal(await page.locator('.cte-open').isVisible(),false);await page.reload();await page.addStyleTag({path:'assets/career-timeline.css'});await page.addStyleTag({path:'assets/career-editor-v1.css'});await page.addScriptTag({path:'assets/career-editor-v1.js'});await page.addScriptTag({path:'assets/career-visualizer.js'});await page.locator('.cv-headline').first().waitFor();assert.deepEqual(await publicTitles(),['오퍼레이션 M','동일 날짜 기록','이른 기록','와우 포에버 -완- 편집','새 기록']);assert.equal(reads,2);assert.equal(errors.length,0,errors.join('\n'));console.log('Career editor browser flow passed');
+ // Group two existing records, search a nested record, reload, then ungroup.
+ await page.evaluate(()=>document.body.dataset.mwsMode='admin');await page.locator('.cte-open').click();await page.getByRole('button',{name:'콘텐츠 그룹 관리'}).click();
+ const groupDialog=page.locator('.cte-group-dialog');await groupDialog.getByRole('textbox',{name:'그룹 이름'}).fill('QA 그룹');
+ await groupDialog.locator('.cte-group-member').filter({hasText:'이른 기록'}).locator('input').check();await groupDialog.locator('.cte-group-member').filter({hasText:'동일 날짜 기록'}).locator('input').check();
+ await groupDialog.getByRole('button',{name:'그룹 저장'}).click();await groupDialog.getByText('그룹 저장 완료',{exact:true}).waitFor();assert.equal(writes,5);
+ await groupDialog.getByRole('button',{name:'닫기',exact:true}).click();await page.getByRole('button',{name:'닫기',exact:true}).click();
+ assert.equal(await page.locator('.cv-content-group').count(),1);assert.equal(await page.locator('.cv-content-group .cv-child-entry').count(),2);
+ await page.locator('.cv-search').fill('이른 기록');await page.locator('.cv-result-toggle').click();await page.locator('.cv-result').filter({hasText:'이른 기록'}).click();await page.locator('.cv-child-entry details[open] .cv-detail p').filter({hasText:'이른 설명'}).waitFor();
+ assert.equal(await page.locator('.cv-content-group .cv-child-entry').count(),2);await page.locator('.cv-clear').click();
+ await page.reload();await page.addStyleTag({path:'assets/career-timeline.css'});await page.addStyleTag({path:'assets/career-editor-v1.css'});await page.addScriptTag({path:'assets/career-editor-v1.js'});await page.addScriptTag({path:'assets/career-visualizer.js'});await page.locator('.cv-content-group').waitFor();
+ await page.evaluate(()=>document.body.dataset.mwsMode='admin');await page.locator('.cte-open').click();await page.getByRole('button',{name:'콘텐츠 그룹 관리'}).click();
+ const before=JSON.stringify(JSON.parse(stored).edits);page.once('dialog',d=>d.accept());await page.locator('.cte-group-dialog').getByRole('button',{name:'그룹 해제'}).click();await page.locator('.cte-group-dialog').getByText('그룹 해제 완료 · 원본 기록 유지',{exact:true}).waitFor();assert.equal(JSON.stringify(JSON.parse(stored).edits),before);assert.equal(await page.locator('.cv-content-group').count(),0);assert.equal(errors.length,0,errors.join('\n'));console.log('Career group browser flow passed');
 
 }catch(e){
  console.error('diagnostic',JSON.stringify({reads,writes,stored,status:await page?.locator('.cte-status').textContent({timeout:1000}).catch(()=>null),headlines:await page?.locator('.cv-headline').allTextContents(),errors}));

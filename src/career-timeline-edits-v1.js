@@ -19,6 +19,18 @@ function cleanRecord(r){
  if(!r||!validDate(r.date)||typeof r.title!=='string'||!r.title.trim()||r.title.length>180||typeof r.description!=='string'||r.description.length>12000||typeof r.headline!=='string'||r.headline.length>180||typeof r.context!=='string'||r.context.length>300||!Array.isArray(r.tags)||r.tags.length>16||r.tags.some(t=>typeof t!=='string'||!t.trim()||t.length>80)||!Number.isSafeInteger(r.order)||Math.abs(r.order)>1000000)return null;
  return {date:r.date,title:r.title.trim(),description:r.description.trim(),headline:r.headline.trim(),context:r.context.trim(),tags:[...new Set(r.tags.map(t=>t.trim()))],order:r.order};
 }
+// Group membership is presentation metadata, not a record or media mutation.
+function cleanGroups(value){
+ if(!Array.isArray(value)||value.length>100)return null;
+ const groups=[],ids=new Set(),members=new Set();
+ for(const g of value){
+  if(!g||typeof g.id!=='string'||!/^g-(?:[a-f0-9-]{36}|wowforever)$/.test(g.id)||ids.has(g.id)||typeof g.title!=='string'||!g.title.trim()||g.title.length>180||!Array.isArray(g.members)||g.members.length<2||g.members.length>500||!g.members.includes(g.cover))return null;
+  ids.add(g.id);
+  for(const id of g.members){if(typeof id!=='string'||!ID.test(id)||members.has(id))return null;members.add(id)}
+  groups.push({id:g.id,title:g.title.trim(),members:[...g.members],cover:g.cover});
+ }
+ return groups;
+}
 async function read(env){
  const row=await env.DB.prepare('SELECT value FROM app_meta WHERE key=?').bind(KEY).first();
  if(!row)return {raw:null,state:{version:'initial',edits:{}}};
@@ -48,7 +60,9 @@ export async function handleCareerTimeline(request,env,currentAdmin,ensureSchema
  try{form=await request.formData();const raw=form.get('manifest');if(typeof raw!=='string'||raw.length>200000)throw Error();manifest=JSON.parse(raw)}catch{return json({error:'잘못된 저장 요청'},400)}
  const {raw,state}=await read(env);
  if(manifest?.version!==state.version)return json({error:'다른 관리자가 변경했습니다. 편집창을 닫고 새로고침 후 다시 시도하세요.'},409);
- if(!Array.isArray(manifest.changes)||manifest.changes.length<1||manifest.changes.length>2)return json({error:'잘못된 변경 목록'},400);
+ const hasGroups=Object.hasOwn(manifest,'groups'),groups=hasGroups?cleanGroups(manifest.groups):state.groups;
+ if(hasGroups&&!groups)return json({error:'잘못된 그룹 구성'},400);
+ if(!Array.isArray(manifest.changes)||manifest.changes.length>2||(!hasGroups&&!manifest.changes.length)||(hasGroups&&manifest.changes.length))return json({error:'잘못된 변경 목록'},400);
  const edits={...state.edits},seen=new Set(),uploads=[];
  let total=0;
  for(const change of manifest.changes){
@@ -75,7 +89,7 @@ export async function handleCareerTimeline(request,env,currentAdmin,ensureSchema
   edits[id]={record:{...record,image}};
  }
  if(Object.keys(edits).length>500)return json({error:'편집 기록 한도에 도달했습니다.'},400);
- const next={version:crypto.randomUUID(),edits},value=JSON.stringify(next);
+ const next={version:crypto.randomUUID(),edits,...(groups!==undefined?{groups}: {})},value=JSON.stringify(next);
  if(new TextEncoder().encode(value).length>1500000)return json({error:'저장 용량 한도에 도달했습니다.'},413);
  const uploaded=[];let committed=false;
  try{

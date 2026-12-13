@@ -19,7 +19,12 @@
    }
   }
  }
- let state={version:'initial',edits:{}},ready=false,loading=null,dialog=null,footer=null;
+ let state={version:'initial',edits:{}},ready=false,loading=null,dialog=null,groupDialog=null,footer=null;
+ const wowNames=new Set(['와우 포에버','와우 포에버 천골마','와우 포에버 만렙 분노 전사','와우 포에버 성검 원정대','40인 던전 오닉시아 클리어','10인 던전 지하 심굴 클리어','와우 포에버 -완-']);
+ const wowIds=[...base.values()].filter(r=>r.date.startsWith('2026-')&&wowNames.has(r.title)).map(r=>r.id);
+ const defaultGroups=wowIds.length===7?[{id:'g-wowforever',title:'와우 포에버',members:wowIds,cover:wowIds[0]}]:[];
+ // Only stable record keys are stored; all content and image references stay in their original records.
+ const groups=()=>{const alive=new Set(records().map(r=>r.id));return (Array.isArray(state.groups)?state.groups:defaultGroups).map(g=>{const members=g.members.filter(id=>alive.has(id));return {...g,members,cover:members.includes(g.cover)?g.cover:members[0]}}).filter(g=>g.members.length>=2)};
  const records=()=>{const result=new Map(base);for(const [id,patch] of Object.entries(state.edits)){if(patch.deleted)result.delete(id);else if(patch.record)result.set(id,{id,...patch.record});else if(Number.isSafeInteger(patch.order)&&result.has(id))result.set(id,{...result.get(id),order:patch.order})}return [...result.values()]};
  // Month-only dates stay after exact dates within their month, and unknown dates stay last.
  const compareRecords=(a,b,direction=1)=>{
@@ -61,7 +66,7 @@
  function attach(panel,rows){
   capture(rows,panel);footer?.remove();footer=el('div','cte-footer');const open=btn('타임라인 편집',()=>openEditor(),'secondary cte-open');footer.append(open);panel.append(footer);sync();
  }
- function sync(){if(footer)footer.hidden=!isAdmin();if(!isAdmin()&&dialog?.open)dialog.close()}
+ function sync(){if(footer)footer.hidden=!isAdmin();if(!isAdmin()){if(groupDialog?.open)groupDialog.close();if(dialog?.open)dialog.close()}}
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-mws-mode']});
  function current(id){const r=records().find(x=>x.id===id);if(!r)return null;const v=rendered.get(id);return {...r,description:v?.description??r.description,headline:v?.headline??r.headline,context:v?.context??r.context}}
  const download=(data)=>{const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=el('a');a.href=url;a.download='마왕_타임라인_백업_'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};
@@ -70,8 +75,40 @@
   status('이미지 백업 중...');
   const sources=[...new Set(items.map(r=>r.sourceImage).filter(Boolean))];
   for(const src of sources){try{if(src.startsWith('data:image/')){images[src]=src;continue}const response=await fetch(src,{signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error();const blob=await response.blob();if(!blob.type.startsWith('image/'))throw Error();images[src]=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob)})}catch{missing.push(src)}}
-  download({schemaVersion:1,exportedAt:new Date().toISOString(),state,records:items,images,unavailableImages:missing});
+  download({schemaVersion:2,exportedAt:new Date().toISOString(),state,groups:groups(),records:items,images,unavailableImages:missing});
   status(missing.length?'백업 완료 · 일부 외부 이미지 '+missing.length+'개는 주소만 포함되었습니다.':'데이터 및 이미지 백업 완료');
+ }
+ function openGroupManager(){
+  if(!isAdmin()||!ready||groupDialog?.open)return;
+  const modal=el('dialog','cte-dialog cte-group-dialog');groupDialog=modal;modal.setAttribute('aria-label','콘텐츠 그룹 관리');
+  const header=el('header','cte-header'),close=btn('닫기',()=>{if(!busy)modal.close()});header.append(el('h2','','콘텐츠 그룹 관리'),close);
+  const body=el('div','cte-group-body'),status=el('div','cte-status');status.setAttribute('role','status');
+  const chooser=el('select','cte-sort');chooser.setAttribute('aria-label','편집할 그룹');
+  const name=el('input');name.placeholder='그룹 이름';name.maxLength=180;name.setAttribute('aria-label','그룹 이름');
+  const search=el('input');search.type='search';search.placeholder='기록 검색';search.setAttribute('aria-label','그룹 기록 검색');
+  const list=el('div','cte-group-members'),cover=el('select','cte-sort');cover.setAttribute('aria-label','대표 이미지 기록');
+  const label=(title,input)=>{const l=el('label','cte-field',title);l.append(input);return l};
+  let all=groups(),picked=new Set(),active='',busy=false;
+  const option=(value,title)=>{const n=el('option','',title);n.value=value;return n};
+  function choices(){chooser.replaceChildren(option('','새 그룹 만들기'),...all.map(g=>option(g.id,g.title+' · '+g.members.length+'개')));chooser.value=active}
+  function coverOptions(preferred=cover.value){const rows=sorted(1).filter(r=>picked.has(r.id));cover.replaceChildren(...rows.map(r=>option(r.id,r.title)));cover.value=rows.some(r=>r.id===preferred)?preferred:(rows[0]?.id||'');}
+  function render(){const q=search.value.normalize('NFKC').toLowerCase().trim();list.replaceChildren();for(const r of sorted(1)){const other=all.find(g=>g.id!==active&&g.members.includes(r.id));if(q&&!([r.title,r.date,r.description,...r.tags,other?.title||''].join(' ').normalize('NFKC').toLowerCase().includes(q)))continue;const l=el('label','cte-group-member'),check=el('input');check.type='checkbox';check.checked=picked.has(r.id);check.value=r.id;check.addEventListener('change',()=>{if(check.checked)picked.add(r.id);else picked.delete(r.id);coverOptions();update()});const copy=el('span','cte-group-member-copy');copy.append(el('strong','',r.title),el('small','',r.date+(other?' · 현재 그룹: '+other.title:'')));l.append(check,copy);list.append(l)}}
+  const counter=el('small','cte-group-count');const save=btn('그룹 저장',()=>commit(false),'cte-save'),ungroup=btn('그룹 해제',()=>{if(confirm('그룹만 해제합니다. 내부 기록과 사진은 모두 유지됩니다. 계속할까요?'))void commit(true)});
+  function update(){counter.textContent=picked.size+'개 기록 선택';save.disabled=busy||picked.size<2||!name.value.trim();ungroup.disabled=busy||!active}
+  function select(id){active=id;const g=all.find(x=>x.id===id);name.value=g?.title||'';picked=new Set(g?.members||[]);search.value='';coverOptions(g?.cover);render();update()}
+  async function commit(remove){
+   if(busy||!isAdmin()||!ready)return;if(!remove&&(picked.size<2||!name.value.trim()))return;
+   const id=active||'g-'+crypto.randomUUID(),members=sorted(1).filter(r=>picked.has(r.id)).map(r=>r.id);
+   const next=all.filter(g=>g.id!==id).map(g=>{const m=remove?g.members:g.members.filter(x=>!picked.has(x));return {...g,members:m,cover:m.includes(g.cover)?g.cover:m[0]}}).filter(g=>g.members.length>=2);
+   if(!remove)next.push({id,title:name.value.trim(),members,cover:cover.value});
+   busy=true;for(const el of modal.querySelectorAll('input,select,button'))el.disabled=true;status.textContent='그룹 저장 중...';
+   try{const form=new FormData();form.append('manifest',JSON.stringify({version:state.version,changes:[],groups:next}));const response=await fetch(api,{method:'POST',credentials:'same-origin',body:form}),data=await response.json();if(!response.ok)throw Error(data.error||'그룹 저장 실패');state=data;all=groups();active=remove?'':id;choices();select(active);section.dispatchEvent(new CustomEvent('career-timeline-updated'));status.textContent=remove?'그룹 해제 완료 · 원본 기록 유지':'그룹 저장 완료';}
+   catch(e){status.textContent=e.message||'그룹 저장 실패'}finally{busy=false;for(const el of modal.querySelectorAll('input,select,button'))el.disabled=false;update()}
+  }
+  chooser.addEventListener('change',()=>select(chooser.value));name.addEventListener('input',update);search.addEventListener('input',render);
+  const actions=el('div','cte-actions');actions.append(ungroup,save);
+  body.append(label('그룹 선택',chooser),label('그룹 제목',name),label('대표 사진으로 사용할 기존 기록',cover),search,counter,list,el('small','cte-move-hint','다른 그룹의 기록을 선택하면 이 그룹으로 이동합니다. 그룹 해제는 원본을 삭제하지 않습니다.'),actions);
+  modal.append(header,body,status);modal.addEventListener('cancel',e=>{if(busy)e.preventDefault()});modal.addEventListener('close',()=>{modal.remove();if(groupDialog===modal)groupDialog=null},{once:true});document.body.append(modal);active=all[0]?.id||'';choices();select(active);modal.showModal();
  }
  function openEditor(){
   if(!isAdmin())return;if(dialog?.open)return;
@@ -96,7 +133,7 @@
   const actions=el('div','cte-actions cte-save-actions'),up=btn('위로 이동',()=>move(-1)),down=btn('아래로 이동',()=>move(1)),del=btn('기록 삭제',()=>erase(),'secondary cte-delete'),save=el('button','cte-save','변경사항 저장');save.type='submit';
   actions.append(del,save);form.append(actions);
   const add=btn('새 기록 추가',()=>select('new')),exportBtn=btn('타임라인 백업',()=>{if(busy)return;setBusy(true);backup(message).catch(()=>message('백업 실패')).finally(()=>setBusy(false))});
-  const sortLabel=el('label','cte-sort-label','정렬');const sort=el('select','cte-sort');sort.setAttribute('aria-label','날짜 정렬');for(const [value,label] of [['desc','최신순'],['asc','오래된순']]){const option=el('option','',label);option.value=value;sort.append(option)}sortLabel.append(sort);const moveControls=el('div','cte-move-controls');moveControls.append(up,down);const moveHint=el('small','cte-move-hint','같은 날짜의 기록만 순서를 변경할 수 있습니다.');sidebar.append(add,filter,sortLabel,moveControls,moveHint,list,exportBtn);main.append(sidebar,form);dialog.append(header,main,status);
+  const sortLabel=el('label','cte-sort-label','정렬');const sort=el('select','cte-sort');sort.setAttribute('aria-label','날짜 정렬');for(const [value,label] of [['desc','최신순'],['asc','오래된순']]){const option=el('option','',label);option.value=value;sort.append(option)}sortLabel.append(sort);const moveControls=el('div','cte-move-controls');moveControls.append(up,down);const moveHint=el('small','cte-move-hint','같은 날짜의 기록만 순서를 변경할 수 있습니다.');const manage=btn('콘텐츠 그룹 관리',()=>{if(busy||dirty&&!confirm('기록 편집을 먼저 저장하거나 취소해 주세요. 편집을 취소할까요?'))return;if(dirty){dirty=false;dialog.close()}openGroupManager()},'secondary cte-manage-groups');sidebar.append(add,manage,filter,sortLabel,moveControls,moveHint,list,exportBtn);main.append(sidebar,form);dialog.append(header,main,status);
   let selected=null,file=null,imageMode='keep',objectUrl='',dirty=false,busy=false;const displayed=()=>sorted(sort.value==='asc'?1:-1);
   const message=s=>status.textContent=s;
   function setBusy(v){busy=v;if(!dialog)return;for(const x of dialog.querySelectorAll('button,input,textarea,select'))x.disabled=v;close.disabled=v;if(!v)updateButtons()}
@@ -105,7 +142,7 @@
   fileInput.addEventListener('change',()=>{chooseFile(fileInput.files[0]);fileInput.value=''});
   imageBox.addEventListener('dragover',e=>{e.preventDefault();imageBox.classList.add('cte-drag')});imageBox.addEventListener('dragleave',()=>imageBox.classList.remove('cte-drag'));imageBox.addEventListener('drop',e=>{e.preventDefault();imageBox.classList.remove('cte-drag');if(!busy)chooseFile(e.dataTransfer.files[0])});
   dialog.addEventListener('paste',e=>{if(busy)return;const f=[...e.clipboardData.items].find(i=>i.kind==='file'&&i.type.startsWith('image/'))?.getAsFile();if(f){e.preventDefault();chooseFile(f)}});
-  function refreshList(){const q=filter.value.trim().normalize('NFKC').toLowerCase();const scroll=list.scrollTop;list.replaceChildren();for(const r of displayed()){if(q&&!([r.title,r.date,r.description,...r.tags].join(' ').normalize('NFKC').toLowerCase().includes(q)))continue;const b=btn('',()=>select(r.id),'cte-record');b.append(el('strong','',r.title),el('small','',r.date));b.classList.toggle('selected',r.id===selected?.id);list.append(b)}list.scrollTop=scroll}
+  function refreshList(){const q=filter.value.trim().normalize('NFKC').toLowerCase();const scroll=list.scrollTop;list.replaceChildren();for(const r of displayed()){if(q&&!([r.title,r.date,r.description,...r.tags].join(' ').normalize('NFKC').toLowerCase().includes(q)))continue;const b=btn('',()=>select(r.id),'cte-record');b.append(el('strong','',r.title),el('small','',r.date+(groups().find(g=>g.members.includes(r.id))?' · '+groups().find(g=>g.members.includes(r.id)).title:'')));b.classList.toggle('selected',r.id===selected?.id);list.append(b)}list.scrollTop=scroll}
   function neighbors(){const same=displayed().filter(x=>x.date===selected?.date),i=same.findIndex(x=>x.id===selected?.id);return {before:i>0?same[i-1]:null,after:i>=0?same[i+1]:null}}
   function updateButtons(){if(busy)return;save.disabled=!ready;del.disabled=!ready||!selected||selected.id.startsWith('new');const {before,after}=neighbors();up.disabled=!ready||dirty||!!filter.value.trim()||!before;down.disabled=!ready||dirty||!!filter.value.trim()||!after;moveHint.textContent=filter.value.trim()?'검색을 지우면 순서를 변경할 수 있습니다.':dirty?'편집 내용을 먼저 저장해 주세요.':'같은 날짜의 기록만 순서를 변경할 수 있습니다.';}
   function previewText(){cardPreview.replaceChildren(el('small','','카드 텍스트 미리보기'),el('strong','',t.value),el('span','',context.value||date.value),el('p','',desc.value));}
@@ -124,5 +161,5 @@
   dialog.addEventListener('cancel',e=>{if(busy||dirty&&!confirm('저장하지 않은 변경사항을 취소할까요?'))e.preventDefault()});dialog.addEventListener('close',()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl='';activeDialog.remove();if(dialog===activeDialog)dialog=null},{once:true});
   select(displayed()[0]?.id||'new');dialog.showModal();
  }
- window.mwsCareerEditor={prepare,attach};
+ window.mwsCareerEditor={prepare,attach,groups};
 })();

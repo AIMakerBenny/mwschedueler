@@ -32,7 +32,7 @@ function setup(){
  const env={DB,IMAGES};
  const auth=async req=>req.headers.get('x-test-admin')==='1',schema=async()=>{};
  const run=(path,opts)=>handleCareerTimeline(new Request(origin+path,opts),env,auth,schema);
- const save=(version,changes,{admin=true,from=origin,file}={})=>{const form=new FormData();form.append('manifest',JSON.stringify({version,changes}));if(file)form.append('image-'+id,file,'test.png');return run('/api/career-timeline',{method:'POST',headers:{origin:from,'x-test-admin':admin?'1':'0'},body:form})};
+ const save=(version,changes,{admin=true,from=origin,file,groups}={})=>{const form=new FormData();form.append('manifest',JSON.stringify({version,changes,...(groups!==undefined?{groups}:{})}));if(file)form.append('image-'+id,file,'test.png');return run('/api/career-timeline',{method:'POST',headers:{origin:from,'x-test-admin':admin?'1':'0'},body:form})};
  return {run,save,objects};
 }
 test('date precision and real calendar dates',()=>{assert(validDate('2026-12'));assert(validDate('기타'));assert(validDate('2024-02-29'));assert(!validDate('2026-02-29'));assert(!validDate('2026-13'));assert(!validDate('2026-12-00'))});
@@ -53,3 +53,4 @@ test('public reads, authenticated writes, version conflict, image and delete',as
  response=await save(state.version,[{id,op:'delete'}]);state=await response.json();assert.deepEqual(state.edits[id],{deleted:true});assert.equal(objects.size,1);
  const shared=await (await run('/api/career-timeline')).json();assert.deepEqual(shared,state);
 });
+test('group metadata round trip, conflict and ungroup preserve every record',async()=>{const {save,run}=setup();let state=await (await save('initial',[{id,op:'save',record:row,imageMode:'keep'}])).json();const before=JSON.stringify(state.edits),g={id:'g-wowforever',title:'와우 포에버',members:[id,'b-01234567-1'],cover:id};assert.equal((await save(state.version,[],{groups:[g,g]})).status,400);assert.equal((await save(state.version,[],{groups:[g],admin:false})).status,401);state=await (await save(state.version,[],{groups:[g]})).json();assert.deepEqual(state.groups,[g]);assert.equal(JSON.stringify(state.edits),before);assert.equal((await save('initial',[],{groups:[]})).status,409);state=await (await save(state.version,[{id,op:'save',record:{...row,title:'수정'},imageMode:'keep'}])).json();assert.deepEqual(state.groups,[g]);const edits=JSON.stringify(state.edits);state=await (await save(state.version,[],{groups:[]})).json();assert.deepEqual(state.groups,[]);assert.equal(JSON.stringify(state.edits),edits);assert.deepEqual(await (await run('/api/career-timeline')).json(),state)});

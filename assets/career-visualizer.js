@@ -325,9 +325,22 @@
         }
       }
     }
-    const years = [...new Set(rows.map(r=>r.year))];
-    const dated = rows.filter(r=>Number.isFinite(r.month));
-    const byYear = y=>rows.filter(r=>r.year===y);
+    // Group cards are transient view models. Every source record remains separately rendered/editable.
+    const sourceByKey=new Map(rows.filter(r=>r.recordKey).map(r=>[r.recordKey,r])),parentByChild=new Map(),groupRows=[];
+    for(const g of window.mwsCareerEditor?.groups?.()||[]){
+      const members=g.members.map(k=>sourceByKey.get(k)).filter(Boolean).sort((a,b)=>a.year.localeCompare(b.year)||a.month-b.month||a.id-b.id);
+      if(members.length<2)continue;
+      const first=members[0],last=members.at(-1),cover=sourceByKey.get(g.cover)||first;
+      const range=first.year+'년 '+first.date+' ~ '+(first.year===last.year?'':last.year+'년 ')+last.date;
+      const tags=[...new Set(members.flatMap(r=>r.tags))];
+      const parent={...cover,id:g.id,recordKey:null,year:first.year,month:first.month,date:first.date,name:g.title,headline:members.length+'개 활동 및 성과',caption:g.title,context:range,displayDate:range,displayInfo:'개별 기록을 선택하면 기존 사진과 상세 설명을 확인할 수 있습니다.',extra:'',results:[],tags,groupMembers:members,oldName:'',terms:norm(g.title+' '+members.map(r=>r.terms).join(' '))};
+      groupRows.push(parent);for(const r of members){parentByChild.set(r.id,parent);r.terms+=' '+norm(g.title)}
+    }
+    const displayRows=[];for(const r of rows){const parent=parentByChild.get(r.id);if(!parent)displayRows.push(r);else if(parent.groupMembers[0]===r)displayRows.push(parent)}
+    const years = [...new Set(displayRows.map(r=>r.year))];
+    const searchYears=[...new Set(rows.map(r=>r.year))];
+    const dated = displayRows.filter(r=>Number.isFinite(r.month));
+    const byYear = y=>displayRows.filter(r=>r.year===y);
     const reduced = ()=>window.mwsMotionReduced?.()??false;
     const node = (tag, cls, value) => {
       const el=document.createElement(tag);
@@ -381,7 +394,7 @@
     panel.id='careerAchievementsPanelV1';panel.setAttribute('role','region');panel.setAttribute('aria-label','업적 타임라인');
     panel.append(barHost,empty,axis,legacy);section.append(panel);source.hidden=true;
 
-    const entries=new Map(), markers=new Map(), yearButtons=new Map(), anim=[], months=[];
+    const entries=new Map(), childEntries=new Map(), markers=new Map(), yearButtons=new Map(), anim=[], months=[];
     let raf=0, attached=false, searchOrigin=null, pendingOrigin=null, selected=null, scrollRoot=null;
     let dirty=true, snapNext=true, lastFrame=0, lastBrowsePosition=0, restoreFrame=0;
     const motion=new Map();
@@ -420,19 +433,19 @@
         return matches.length===1?matches[0].src:'';
       }catch{return ''}
     }
-    function makeCard(r){
-      const entry=node('div','cv-entry'); entry.dataset.record=String(r.id);entry.dataset.tone=tone(r);
+    function makeCard(r,child=false){
+      const entry=node('div',child?'cv-child-entry':'cv-entry'); entry.dataset.record=String(r.id);entry.dataset.tone=tone(r);
       const card=node('details','cv-card');
       const summary=node('summary','cv-record');
       const copy=node('span','cv-copy');
-      const kind={gold:'수상 · 성과',silver:'입상',bronze:'입상',role:'지도 · 연출',creative:'제작 · 운영',neutral:'활동 · 기록',server:r.tags.includes('대규모 서버')?'대규모 서버':'서버 · 기록'}[entry.dataset.tone];
+      const kind=r.groupMembers?'콘텐츠 그룹':{gold:'수상 · 성과',silver:'입상',bronze:'입상',role:'지도 · 연출',creative:'제작 · 운영',neutral:'활동 · 기록',server:r.tags.includes('대규모 서버')?'대규모 서버':'서버 · 기록'}[entry.dataset.tone];
       copy.append(node('span','cv-kind',kind));
       copy.append(node('span','cv-headline',r.name));
       if(r.headline!==r.name)copy.append(node('span','cv-achievement',r.headline));
       if(r.context)copy.append(node('span','cv-context',r.context));
       if(r.extra&&!r.results.length&&!/미확인/.test(r.extra)&&r.extra!==r.info)copy.append(node('span','cv-extra',r.extra));
       summary.append(copy);
-      const key=artFor(r),media=art[key],reference=recordReferences[r.oldName||r.name];
+      const key=artFor(r),media=art[key],reference=r.groupMembers?null:recordReferences[r.oldName||r.name];
       if(r.customImage){
         const cover=node('span','cv-media');cover.dataset.art='custom';
         const image=node('img','cv-image');image.alt=r.name;image.loading='lazy';image.decoding='async';image.src=r.customImage;
@@ -468,8 +481,10 @@
         }
         detail.append(links);
       }
-      card.append(summary,detail);entry.append(card);entries.set(r.id,entry);
-      if(r.year!=='레거시')anim.push(entry);
+      card.append(summary,detail);entry.append(card);(child?childEntries:entries).set(r.id,entry);
+      if(!child&&r.year!=='레거시')anim.push(entry);
+      if(child&&r.results.length){const outcomes=makeOutcomeBranch(r);outcomes.classList.add('cv-group-outcomes');detail.append(outcomes)}
+      if(r.groupMembers){entry.classList.add('cv-content-group');const stack=node('div','cv-group-children');stack.setAttribute('aria-label',r.name+' 하위 기록');for(const member of r.groupMembers)stack.append(makeCard(member,true));detail.append(stack);summary.setAttribute('aria-label',r.name+' 그룹 '+r.groupMembers.length+'개 기록 펼치기');}
       summary.addEventListener('click',()=>markSelected(r));
       card.addEventListener('toggle',()=>{invalidateLayout();detail.getAnimations?.().forEach(animation=>animation.cancel());if(card.open&&!reduced()&&!entry.hidden&&detail.animate){detail.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'translateY(0)'}],{duration:260,easing:'ease-out'});}});
       return entry;
@@ -637,7 +652,7 @@
       const tokens=query.value.trim().normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean);
       return rows.filter(r=>tokens.every(token=>{
         const t=norm(token.replace(/^[（(]+|[）)]+$/g,'')), index={vr:1,'비vr':1,'게임':0,'비게임':0}[t];
-        if(typeof index==='number')return norm(r.tags[index])===t;
+        if(typeof index==='number')return norm(r.tags[index]||'')===t;
         if(t==='서버')return r.tags.includes('서버')||r.tags.includes('대규모 서버');
         if(t==='우승')return r.terms.replaceAll('준우승','').includes(t);
         if(t==='코치')return /코치|코칭|교관|조교|교육|지도/.test(r.terms);
@@ -645,16 +660,17 @@
       }));
     }
     function markSelected(r){
+      if(r&&parentByChild.has(r.id))r=parentByChild.get(r.id);
       if(selected){const old=entries.get(selected.id);old?.removeAttribute('data-selected');old?.parentElement.querySelector('.cv-junction')?.setAttribute('aria-pressed','false');}
       selected=r;
       if(r){const entry=entries.get(r.id);entry.dataset.selected='true';if(entry.parentElement.classList.contains('cv-pair'))entry.parentElement.querySelector('.cv-junction')?.setAttribute('aria-pressed','true');}
       count.title=r?.name||'';
     }
     function choose(r){
-      results.hidden=true;toggle.setAttribute('aria-expanded','false');markSelected(r);jump(entries.get(r.id),true);
+      results.hidden=true;toggle.setAttribute('aria-expanded','false');const parent=parentByChild.get(r.id),target=entries.get(parent?.id||r.id);markSelected(r);if(parent){target.querySelector('details').open=true;const child=childEntries.get(r.id);child.querySelector('details').open=true;invalidateLayout();jump(child,true)}else jump(target,true);
     }
     function filterTimeline(list){
-      const ids=list&&new Set(list.map(r=>r.id));
+      const ids=list&&new Set(list.map(r=>parentByChild.get(r.id)?.id||r.id));
       let visibleOrdinal=0;
       for(const [id,entry] of entries){
         entry.hidden=!!ids&&!ids.has(id);
@@ -676,7 +692,7 @@
       legacy.hidden=!legacy.querySelector('.cv-entry:not([hidden])');legacyButton.disabled=legacy.hidden;
       axis.hidden=!axis.querySelector('.cv-entry:not([hidden])');empty.hidden=!ids||ids.size>0;
       exportButton.disabled=ids?.size===0;
-      count.textContent=(ids?ids.size:rows.length)+'개 기록';
+      count.textContent=(list?list.length:rows.length)+'개 기록';
       snapNext=true;invalidateLayout();
     }
     function renderSearch(){
@@ -686,7 +702,7 @@
       filterTimeline(list);
       toggle.hidden=false;clear.hidden=false;toggle.textContent='목록';toggle.setAttribute('aria-expanded','false');
       results.replaceChildren(node('div','cv-result-count','검색 결과 '+list.length+'건'));
-      for(const y of years){
+      for(const y of searchYears){
         const found=list.filter(r=>r.year===y);if(!found.length)continue;
         const group=node('div','cv-result-group');group.append(node('h3','',y==='레거시'?'기타':y+'년'));
         for(const r of found){
@@ -697,7 +713,7 @@
       }
       if(!list.length)results.append(node('p','','일치하는 기록이 없습니다.'));
       results.hidden=true;
-      if(list.length)jump(list[0].year==='레거시'?legacyHead:markers.get(list[0].year));
+      if(list.length){const y=parentByChild.get(list[0].id)?.year||list[0].year;jump(y==='레거시'?legacyHead:markers.get(y))}
       else{scrollRoot=getRoot();setScroll(0);}
     }
     function clearSearch(restore){
