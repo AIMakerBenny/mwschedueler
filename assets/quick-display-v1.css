@@ -1,6 +1,6 @@
 /* One non-modal, anchored display control; independent from sidebar clipping. */
 html body .app>.sidebar #pageTextScaleControlV54[hidden]{display:none!important}
-html body .app>.sidebar #mwsQuickDisplayToggle{display:grid!important;place-items:center;align-self:flex-start;flex:0 0 34px;width:36px!important;min-width:36px!important;height:34px!important;min-height:34px!important;padding:6px!important;margin:5px 0 0 3px;border:1px solid var(--border)!important;border-radius:7px!important;background:var(--panel)!important;color:var(--muted)!important;box-shadow:none!important;transform:none!important}
+html body .app>.sidebar #mwsQuickDisplayToggle{display:grid!important;place-items:center;align-self:center;flex:0 0 34px;width:36px!important;min-width:36px!important;height:34px!important;min-height:34px!important;padding:6px!important;margin:0;border:1px solid var(--border)!important;border-radius:7px!important;background:var(--panel)!important;color:var(--muted)!important;box-shadow:none!important;transform:none!important}
 #mwsQuickDisplayToggle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 html body .app>.sidebar #mwsQuickDisplayToggle:is(:hover,[aria-expanded=true]){color:var(--text)!important;border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 14%,var(--panel))!important}
 #mwsQuickDisplayPanel{position:fixed;z-index:12000;box-sizing:border-box;width:min(282px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--border);border-radius:10px;padding:12px 13px;background:var(--panel);color:var(--text);box-shadow:0 12px 30px #0007;transform-origin:bottom left;transform:translateY(12px) scale(.97);opacity:0;visibility:hidden;pointer-events:none;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .17s,visibility .22s;font-size:12px;line-height:1.35}
@@ -20,19 +20,159 @@ html body .app>.sidebar #mwsQuickDisplayToggle:is(:hover,[aria-expanded=true]){c
 body[data-background-custom=true][data-mws-quick-display=true]{isolation:isolate;background-image:none!important}
 #mwsQuickWallpaperLayer{display:none;position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(0,0,0,var(--custom-bg-dim,.25)),rgba(0,0,0,var(--custom-bg-dim,.25))),var(--custom-bg-image);background-size:cover;background-position:center;filter:blur(var(--mws-wallpaper-blur,0px));transform:scale(1.035)}
 body[data-background-custom=true][data-mws-quick-display=true] #mwsQuickWallpaperLayer{display:block}
-html body[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) .app{background:transparent!important}
-html body[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) .app>.main,html body[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) .app>.main>.section.active,html body[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) .app>.main>.topbar{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html body[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) .app>.sidebar{background:color-mix(in srgb,var(--sidebar) var(--mws-quick-surface-opacity,65%),transparent)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html body[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) .app>.main :is(.card,.dl-card,.dl-admin-item,.dl-editor,.dl-bulk,.post-applicant-card,.contact-card,.event-card,.reminder-card,.mws-legacy-link-v1,.ma-detail,.ma-roster,.day,.calendar-toolbar,.posts-main-panel){background:color-mix(in srgb,var(--panel) var(--mws-quick-surface-opacity,65%),transparent)!important}
-html body[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1{background:transparent!important}
-html body[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) .app>.main :is(.card,.dl-card,.post-applicant-card,.contact-card) :is(input:not([type=range]),select,textarea,button:not(.dl-picture)):not(.primary):not(.active):not(.is-applied){background-color:color-mix(in srgb,var(--input) var(--mws-quick-input-opacity,69%),transparent)!important}
-html body[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) :is(.modalbox,.dl-modal){background:color-mix(in srgb,var(--panel) max(75%,var(--mws-quick-surface-opacity,65%)),transparent)!important}
-body[data-mws-spacing]:not([data-mws-spacing="100"]) :is(.dl-grid,.contact-grid,.dashboard-kpi-grid-local,.mws-legacy-grid-v1,.dl-admin-list,#postApplicantGrid,.grid){gap:calc(10px * var(--mws-display-spacing,1))!important}
-body[data-mws-spacing]:not([data-mws-spacing="100"]) #calendarGrid{gap:calc(5px * var(--mws-display-spacing,1))!important}
-body[data-device-mode=mobile] .app>.sidebar #mwsQuickDisplayToggle{position:relative;min-height:40px!important;height:40px!important;flex-basis:40px;width:40px!important;margin:5px 0}
 
-/* Preserve the selected theme and game artwork; only the background paint is blended. */
-html body[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) .app>.main :is(.event-card,.contact-card,.post-applicant-card){background-color:color-mix(in srgb,var(--panel) var(--mws-quick-surface-opacity,65%),transparent)!important}
+/* Keep the calendar a solid, continuous canvas. Its own event colors, hover,
+   day borders and multi-day ribbon geometry remain owned by calendar CSS. */
+html body[data-background-custom=true][data-mws-quick-display=true] .app{background:transparent!important}
+html body[data-background-custom=true][data-mws-quick-display=true]:has(#calendar.section.active) .app>.main{
+ background:var(--cal-workspace-surface,var(--panel))!important;
+ background-image:none!important;
+}
+html body[data-background-custom=true][data-mws-quick-display=true]:has(#calendar.section.active) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1{
+ background:var(--cal-workspace-surface,var(--panel))!important;
+}
+html body[data-background-custom=true][data-mws-quick-display=true]:not(:has(#calendar.section.active)) .app>.main,
+html body[data-background-custom=true][data-mws-quick-display=true]:not(:has(#calendar.section.active)) .app>.main>.section.active,
+html body[data-background-custom=true][data-mws-quick-display=true]:not(:has(#calendar.section.active)) .app>.main>.topbar{
+ background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html body[data-background-custom=true][data-mws-quick-display=true][data-mws-quick-opaque=true]:not(:has(#calendar.section.active)) .app>.main{
+ background:var(--bg)!important;
+}
+/* Target actual paint surfaces, not whole elements. No opacity/filter on text,
+   icons, artwork, charts, status chips, game canvases or action buttons. */
+html body[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) .app>.sidebar,
+html body.mws-premium[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) .app>.sidebar:has(#mwsQuickDisplayToggle){
+ background:color-mix(in srgb,var(--sidebar) var(--mws-quick-surface-opacity,65%),transparent)!important;
+ background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html body[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) .app>.main>.section.active:not(#calendar):not(.mini-game-section):not(:is(#operationM,#wardogs)) :is(.card,.dl-card,.dl-admin-item,.dl-editor,.dl-bulk,.post-applicant-card,.contact-card,.event-card,.reminder-card,.mws-legacy-link-v1,.ma-detail,.ma-roster,.friend-finder-card-v5,.target-person-card,.memo-list-item,.favorite-folder-tile):not([style*="background"]){
+ background-color:color-mix(in srgb,var(--finish-face,var(--panel)) var(--mws-quick-surface-opacity,65%),transparent)!important;
+ background-image:var(--finish-panel-lighting,none)!important;
+}
+html body.mws-premium[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) #dashboard.section.active #dashboardOverviewMode.active .dashboard-kpi-grid-local>.card{
+ background:color-mix(in srgb,color-mix(in srgb,var(--panel) 96%,var(--metric-accent,var(--accent))) var(--mws-quick-surface-opacity,65%),transparent)!important;
+}
+html body.mws-premium[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) #dashboard.section.active #dashboardOverviewMode.active .dashboard-kpi-grid-local>.card:hover{
+ background:color-mix(in srgb,color-mix(in srgb,var(--panel) 89%,var(--metric-accent,var(--accent))) var(--mws-quick-surface-opacity,65%),transparent)!important;
+}
+html body.mws-premium[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) #dashboard.section.active #dashboardOverviewMode.active :is(.dashboard-detail-card,.dashboard-upcoming-panel,.dashboard-insight-card-v55,.dashboard-statistics-v1){
+ background:color-mix(in srgb,var(--panel) var(--mws-quick-surface-opacity,65%),transparent)!important;
+}
+html body[data-background-custom=true][data-mws-quick-display=true] #contentApplications.section.active{
+ --ca-surface:color-mix(in srgb,var(--panel) var(--mws-quick-surface-opacity,65%),transparent);
+}
+html body.mws-premium[data-background-custom=true][data-mws-quick-display=true] #contentApplications.section.active :is(.ca-list-intro,.ca-campaign,.ca-hero,.ca-editor,.ca-person,.ca-empty,.ca-empty-row,.ca-support,.ca-countdown-panel,.ca-stat-card){
+ background:color-mix(in srgb,var(--panel) var(--mws-quick-surface-opacity,65%),transparent)!important;
+}
+html body.mws-premium[data-background-custom=true][data-mws-quick-display=true] #contentApplications.section.active :is(.ca-list-intro,.ca-hero,.ca-person.is-mawang){
+ background:radial-gradient(ellipse at 85% 0%,color-mix(in srgb,var(--ca-pink) 12%,transparent),transparent 70%),color-mix(in srgb,var(--panel) var(--mws-quick-surface-opacity,65%),transparent)!important;
+}
+html body[data-background-custom=true][data-mws-quick-display=true] #contentApplications.section.active .ca-campaign.is-closed{
+ background:color-mix(in srgb,color-mix(in srgb,var(--panel) 92%,var(--muted)) var(--mws-quick-surface-opacity,65%),transparent)!important;
+}
+html body[data-background-custom=true][data-mws-quick-display=true] #contentApplications.section.active :is(.ca-card-person,.ca-stats>div){
+ background:color-mix(in srgb,var(--input) calc(var(--mws-quick-input-opacity,69%) * .7),transparent)!important;
+}
+html body[data-background-custom=true][data-mws-quick-display=true] :is(.modalbox,.dl-modal){
+ background:color-mix(in srgb,var(--panel) max(75%,var(--mws-quick-surface-opacity,65%)),transparent)!important;
+}
+/* Actual layout properties, preserving the original layout exactly at 100%.
+   Calendar columns stay joined; only internal event spacing changes. */
+html body[data-mws-spacing]:not([data-mws-spacing="100"]) .app>.main>.section.active .grid:not(#postApplicantGrid){
+ gap:calc(14px * var(--mws-display-spacing,1))!important;
+}
+html body[data-mws-spacing]:not([data-mws-spacing="100"]) #dashboard.section.active #dashboardOverviewMode :is(.dashboard-kpi-grid-local,.dashboard-upcoming-list,.dashboard-stats-totals-v1,.today-people-cards-local){
+ gap:calc(10px * var(--mws-display-spacing,1))!important;
+}
+html body[data-mws-spacing]:not([data-mws-spacing="100"]) #dashboard.section.active #dashboardOverviewMode :is(#dashboardMainGrid,.dashboard-insights-v55){
+ gap:calc(12px * var(--mws-display-spacing,1))!important;
+}
+html body[data-mws-spacing]:not([data-mws-spacing="100"]) #dashboard.section.active #dashboardOverviewMode :is(.dashboard-detail-card,.dashboard-upcoming-panel,.dashboard-insight-card-v55){
+ padding:calc(16px * var(--mws-display-spacing,1))!important;
+}
+html body[data-mws-spacing]:not([data-mws-spacing="100"]) #contentApplications.section.active .ca-list-grid{
+ gap:calc(18px * var(--mws-display-spacing,1))!important;
+}
+html body[data-mws-spacing]:not([data-mws-spacing="100"]) #contentApplications.section.active :is(.ca-ranking,.ca-stats,.ca-hero-data,.ca-form-fields){
+ gap:calc(10px * var(--mws-display-spacing,1))!important;
+}
+html body[data-mws-spacing]:not([data-mws-spacing="100"]) #contentApplications.section.active .ca-campaign{
+ gap:calc(18px * var(--mws-display-spacing,1))!important;padding:calc(24px * var(--mws-display-spacing,1))!important;
+}
+html body[data-mws-spacing]:not([data-mws-spacing="100"]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .calendar-day-events-v2{
+ gap:calc(3px * var(--mws-display-spacing,1))!important;
+}
+html body[data-mws-spacing]:not([data-mws-spacing="100"]) #calendar.section.active #calendarGrid.calendar.calendar-redesign-v1 .day{
+ padding:calc(3px * var(--mws-display-spacing,1))!important;
+}
+@media(max-width:760px){
+ html body[data-mws-spacing]:not([data-mws-spacing="100"]) #contentApplications.section.active .ca-campaign{
+ gap:calc(14px * var(--mws-display-spacing,1))!important;padding:calc(15px * var(--mws-display-spacing,1))!important;
+ }
+}
+/* A single aligned footer row instead of an orphan icon above the version. */
+.mws-quick-display-footer{display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;gap:6px;min-width:0;padding:3px 4px}
+.mws-quick-display-footer #mwsBuildVersion{margin:0!important;text-align:left;letter-spacing:.035em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mws-quick-display-footer #mwsQuickDisplayToggle{margin-left:auto!important}
+@media(min-width:761px){
+ body:not(.sidebar-pinned):not([data-resolution=mobile]) .sidebar:not(.mws-sidebar-expanded-v2) .mws-quick-display-footer #mwsBuildVersion{display:none!important}
+ body:not(.sidebar-pinned):not([data-resolution=mobile]) .sidebar:not(.mws-sidebar-expanded-v2) .mws-quick-display-footer{justify-content:center;padding-inline:0}
+ body:not(.sidebar-pinned):not([data-resolution=mobile]) .sidebar:not(.mws-sidebar-expanded-v2) .mws-quick-display-footer #mwsQuickDisplayToggle{margin-inline:auto!important}
+}
 
-/* Sidebar finish presets use high-specificity selectors. Override only while a wallpaper is present. */
-html body.mws-premium[data-background-custom=true][data-mws-quick-display=true]:has(#mwsQuickWallpaperLayer) .app>.sidebar:has(#mwsQuickDisplayToggle){background:color-mix(in srgb,var(--sidebar) var(--mws-quick-surface-opacity,65%),transparent)!important;background-image:none!important;backdrop-filter:none!important}
+/* The dashboard shell has its own two-ID important rule; match it explicitly. */
+html body.mws-premium[data-background-custom=true][data-mws-quick-display=true]:has(#dashboard.section.active #dashboardOverviewMode.active) .app>.main{
+ background:transparent!important;
+}
+html body.mws-premium[data-background-custom=true][data-mws-quick-display=true][data-mws-quick-opaque=true]:has(#dashboard.section.active #dashboardOverviewMode.active) .app>.main{
+ background:var(--bg)!important;
+}
+html body[data-mws-spacing]:not([data-mws-spacing="100"]) .app>.main>.section.active .list{
+ gap:calc(10px * var(--mws-display-spacing,1))!important;
+}
+
+/* Responsive base gaps from the owning layouts. Masonry rows must stay zero. */
+html body[data-mws-spacing]:not([data-mws-spacing="100"]) #downloads.section.active .dl-grid,
+html body[data-mws-spacing]:not([data-mws-spacing="100"]) #contacts.section.active .contact-grid{
+ gap:calc(12px * var(--mws-display-spacing,1))!important;
+}
+html body[data-mws-spacing]:not([data-mws-spacing="100"]) #downloads.section.active .dl-admin-list{
+ gap:calc(7px * var(--mws-display-spacing,1))!important;
+}
+html body[data-mws-spacing]:not([data-mws-spacing="100"]) #legacy.section.active .mws-legacy-grid-v1,
+html body[data-mws-spacing]:not([data-mws-spacing="100"]) #mawangArchive.section.active .ma-roster-grid{
+ gap:calc(8px * var(--mws-display-spacing,1))!important;
+}
+html body[data-mws-spacing]:not([data-mws-spacing="100"]) #posts.section.active #postApplicantGrid.view-card.mws-post-masonry-v3{
+ column-gap:calc(12px * var(--mws-display-spacing,1))!important;row-gap:0!important;
+}
+html body[data-mws-spacing]:not([data-mws-spacing="100"]) #posts.section.active #postApplicantGrid.view-card .post-applicant-card{
+ gap:calc(12px * var(--mws-display-spacing,1))!important;
+}
+@media(max-width:760px){
+ html body[data-mws-spacing]:not([data-mws-spacing="100"]) #contacts.section.active .contact-grid{gap:calc(10px * var(--mws-display-spacing,1))!important}
+}
+@media(max-width:700px){
+ html body[data-mws-spacing]:not([data-mws-spacing="100"]) #downloads.section.active .dl-grid{gap:calc(8px * var(--mws-display-spacing,1))!important}
+}
+@media(max-width:680px){
+ html body[data-mws-spacing]:not([data-mws-spacing="100"]) #mawangArchive.section.active .ma-roster-grid{gap:calc(6px * var(--mws-display-spacing,1))!important}
+}
+/* Specialized cards preserve their original category materials and accent rims. */
+html body.mws-premium[data-background-custom=true][data-mws-quick-display=true] #contacts.section.active .contact-grid>.contact-card{
+ background:linear-gradient(155deg,color-mix(in srgb,var(--contact-depth-top-v178,var(--panel2)) var(--mws-quick-surface-opacity,65%),transparent),color-mix(in srgb,var(--panel) var(--mws-quick-surface-opacity,65%),transparent) 48%,color-mix(in srgb,var(--contact-depth-bottom-v178,var(--panel)) var(--mws-quick-surface-opacity,65%),transparent))!important;
+}
+html body[data-background-custom=true][data-mws-quick-display=true] #careerTimeline.section.active .cv-card{
+ --cv-card-bg:color-mix(in srgb,var(--panel) var(--mws-quick-surface-opacity,65%),transparent);
+ background:linear-gradient(135deg,color-mix(in srgb,var(--cv-tone,var(--cv-accent)) 5%,var(--cv-card-bg)),var(--cv-card-bg) 56%,var(--cv-card-bg))!important;
+}
+html body[data-background-custom=true][data-mws-quick-display=true] #mawangArchive.section.active :is(.ma-roster,.ma-stage-info){
+ background:color-mix(in srgb,var(--panel) var(--mws-quick-surface-opacity,65%),transparent)!important;
+}
+html body[data-background-custom=true][data-mws-quick-display=true] #bsandong.section.active :is(.bs-summary>div,.bs-member,.bs-chart-card,.bs-session,.bs-rank){
+ background:color-mix(in srgb,var(--panel) var(--mws-quick-surface-opacity,65%),transparent)!important;
+}
+html body[data-background-custom=true][data-mws-quick-display=true] #achievements.section.active .achievement-card-open{
+ background:linear-gradient(145deg,color-mix(in srgb,#332a24 var(--mws-quick-surface-opacity,65%),transparent),color-mix(in srgb,#1e2025 var(--mws-quick-surface-opacity,65%),transparent) 24%,color-mix(in srgb,#13151b var(--mws-quick-surface-opacity,65%),transparent) 72%,color-mix(in srgb,#211b18 var(--mws-quick-surface-opacity,65%),transparent))!important;
+}
