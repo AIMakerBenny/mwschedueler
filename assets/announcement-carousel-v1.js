@@ -113,12 +113,28 @@
   function organizeSettings(){
     const settings=document.getElementById('settings');
     const old=settings?.querySelector(':scope > .grid.cols-2');
-    if(!old||settings.dataset.settingsLayout==='v2')return;
+    if(!old||settings.dataset.settingsLayout==='v3')return;
     const cards=[...old.children];
     const by=s=>cards.find(card=>card.matches(s)||card.querySelector(s));
     const root=document.createElement('div');root.className='mws-settings-layout-v2';
-    const admin=document.createElement('section');admin.className='mws-settings-admin-v2';admin.id='mwsSettingsAdminV2';root.append(admin);
-    function group(title,left,right){
+    const tabs=document.createElement('div');tabs.className='mws-settings-tabs-v3';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','설정 분류');root.append(tabs);
+    const panels=new Map(),buttons=new Map();let current='environment';
+    function select(key,focus=false){
+      if(!panels.has(key)||(key==='notices'&&document.body.dataset.mwsMode!=='admin'))key='environment';
+      current=key;
+      for(const [id,panel] of panels){const selected=id===key;panel.hidden=!selected;const b=buttons.get(id);b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;}
+      if(key==='notices'){const manager=document.getElementById('mwsAnnouncementManager');if(manager)manager.open=true;}
+      if(focus)buttons.get(key)?.focus();
+    }
+    function register(key,title,panel){
+      panel.id=panel.id||'mws-settings-panel-'+key;panel.setAttribute('role','tabpanel');panel.dataset.settingsPanel=key;
+      const button=document.createElement('button');button.type='button';button.id='mws-settings-tab-'+key;button.textContent=title;button.setAttribute('role','tab');button.setAttribute('aria-controls',panel.id);panel.setAttribute('aria-labelledby',button.id);
+      if(key==='notices')button.dataset.adminTab='1';
+      button.onclick=()=>select(key);button.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const keys=[...buttons.keys()].filter(k=>k!=='notices'||document.body.dataset.mwsMode==='admin');const i=keys.indexOf(current);select(e.key==='Home'?keys[0]:e.key==='End'?keys.at(-1):keys[(i+(e.key==='ArrowRight'?1:-1)+keys.length)%keys.length],true)};
+      panels.set(key,panel);buttons.set(key,button);tabs.append(button);root.append(panel);
+    }
+    const admin=document.createElement('section');admin.className='mws-settings-admin-v2';admin.id='mwsSettingsAdminV2';
+    function group(key,title,left,right){
       const section=document.createElement('section');section.className='mws-settings-group-v2';
       const heading=document.createElement('h2');heading.textContent=title;section.append(heading);
       const grid=document.createElement('div');grid.className='mws-settings-columns-v2';
@@ -127,15 +143,20 @@
         for(const card of items){if(card)column.append(card)}
         grid.append(column);
       }
-      section.append(grid);root.append(section);
+      section.append(grid);register(key,title,section);
     }
-    group('화면 환경',[settings.querySelector(':scope > .mws-device-card'),by('.resolution-settings-card'),by('.text-scale-settings-card')],[by('#mwsMotionSettings'),by('#mwsCursorSettings')]);
-    group('화면 디자인',[by('#themeSelect'),by('#backgroundPreview')],[by('.ui-frame-settings-card'),by('.neo-transparency-settings-card')]);
-    group('콘텐츠 및 데이터',[by('.user-identity-settings-card')],[by('#categoryList'),by('#resetDataBtn')]);
-    const diagnostic=by('#mwsRequestBudgetSettings');if(diagnostic)admin.append(diagnostic);
+    group('environment','화면 환경',[settings.querySelector(':scope > .mws-device-card'),by('.resolution-settings-card'),by('.text-scale-settings-card')],[by('#mwsMotionSettings'),by('#mwsCursorSettings')]);
+    group('design','화면 디자인',[by('#themeSelect'),by('#backgroundPreview')],[by('.ui-frame-settings-card'),by('.neo-transparency-settings-card')]);
+    group('content','콘텐츠 관리',[by('.user-identity-settings-card')],[by('#categoryList')]);
+    const diagnostic=by('#mwsRequestBudgetSettings');
+    const dataAdmin=document.createElement('div');dataAdmin.className='mws-settings-admin-v2';if(diagnostic)dataAdmin.append(diagnostic);
+    group('data','데이터 관리',[by('#resetDataBtn')],diagnostic?[dataAdmin]:[]);
+    register('notices','공지 관리',admin);
     // Preserve any future controls rather than silently dropping them.
-    const remaining=[...old.children];if(remaining.length)group('기타 설정',remaining,[]);
-    settings.insertBefore(root,old);old.remove();settings.dataset.settingsLayout='v2';
+    const remaining=[...old.children];if(remaining.length)group('other','기타 설정',remaining,[]);
+    settings.insertBefore(root,old);old.remove();settings.dataset.settingsLayout='v3';
+    select('environment');
+    new MutationObserver(()=>{if(current==='notices'&&document.body.dataset.mwsMode!=='admin')select('environment')}).observe(document.body,{attributes:true,attributeFilter:['data-mws-mode']});
   }
   organizeSettings();
 
@@ -214,7 +235,7 @@
     if(document.body.dataset.mwsMode!=='admin')return;
     mountAnnouncementManager();
     const panel=document.getElementById('mwsAnnouncementManager');if(!panel)return;
-    archiveSection.querySelector('[data-archive-editor]').append(panel);panel.open=true;
+    archiveSection.querySelector('[data-archive-editor]').append(panel);panel.open=true;panel.mwsSelectNotice?.(id);
     const row=id?[...panel.querySelectorAll('[data-notice-id]')].find(x=>x.dataset.noticeId===id):null;
     panel.querySelectorAll('[data-notice-id]').forEach(x=>x.classList.toggle('mws-archive-selected',x===row));
     (row||panel).scrollIntoView({block:'start',behavior:'instant'});row?.querySelector('input')?.focus({preventScroll:true});
@@ -242,10 +263,15 @@
     if(document.getElementById('mwsAnnouncementManager'))return;
     const panel=document.createElement('details');
     panel.id='mwsAnnouncementManager';panel.className='card mws-admin-only';
-    panel.innerHTML='<summary><span>공지 관리 <small>사이트 공지 편집 및 게시</small></span><span class="chip" data-count></span></summary><div class="mws-notice-manager-body"><div class="space"><span class="muted small">드래그 또는 화살표로 표시 순서를 변경하세요.</span><span class="chip" data-dirty>게시됨</span></div><div data-list></div><div class="row mws-notice-manager-actions"><button type="button" class="secondary" data-add>공지 추가</button><button type="button" class="primary" data-publish>변경사항 게시</button><button type="button" class="secondary" data-reset>변경 취소</button></div><p class="muted small" role="status" data-status></p></div>';
+    panel.innerHTML='<summary><span>공지 관리 <small>사이트 공지 편집 및 게시</small></span><span class="chip" data-count></span></summary><div class="mws-notice-manager-body"><div class="mws-notice-filter-v3" role="group" aria-label="공지 표시 상태"><button type="button" data-notice-filter="active" aria-pressed="true">표시 중</button><button type="button" data-notice-filter="hidden" aria-pressed="false">숨긴 공지</button></div><div class="space"><span class="muted small" data-notice-hint>드래그 또는 화살표로 표시 순서를 변경하세요.</span><span class="chip" data-dirty>게시됨</span></div><div data-list></div><div class="row mws-notice-manager-actions"><button type="button" class="secondary" data-add>공지 추가</button><button type="button" class="primary" data-publish>변경사항 게시</button><button type="button" class="secondary" data-reset>변경 취소</button></div><p class="muted small" role="status" data-status></p></div>';
     (document.getElementById('mwsSettingsAdminV2')||settings).prepend(panel);
     const $=s=>panel.querySelector(s),list=$('[data-list]'),status=$('[data-status]');
-    let draft=[],busy=false,dirty=false,decoding=0,dragId=null;
+    let draft=[],busy=false,dirty=false,decoding=0,dragId=null,noticeFilter='active';
+    const isActive=item=>item.enabled!==false&&!item.archived;
+    const visible=()=>draft.filter(item=>isActive(item)===(noticeFilter==='active'));
+    const setNoticeFilter=key=>{noticeFilter=key==='hidden'?'hidden':'active';dragId=null;render()};
+    panel.querySelectorAll('[data-notice-filter]').forEach(b=>b.onclick=()=>setNoticeFilter(b.dataset.noticeFilter));
+    panel.mwsSelectNotice=id=>{const item=draft.find(x=>x.id===id);if(item)setNoticeFilter(isActive(item)?'active':'hidden');};
     const pending=new Map();
     const release=id=>{const p=pending.get(id);if(p){URL.revokeObjectURL(p.preview);pending.delete(id)}};
     const reset=()=>{for(const id of [...pending.keys()])release(id);draft=archiveItems().map(x=>({...x}));dirty=false;render()};
@@ -263,21 +289,29 @@
       if(busy)return;
       const from=draft.findIndex(x=>x.id===id);
       if(from<0||to<0||to>=draft.length||from===to)return;
-      const [item]=draft.splice(from,1);draft.splice(to,0,item);markDirty();render();
+      if(isActive(draft[from])!==isActive(draft[to]))return;
+      // Reorder within this status only, preserving every other status slot.
+      const slots=draft.map((x,i)=>isActive(x)===isActive(draft[from])?i:-1).filter(i=>i>=0);
+      const items=slots.map(i=>draft[i]),start=slots.indexOf(from),end=slots.indexOf(to);
+      const [item]=items.splice(start,1);items.splice(end,0,item);slots.forEach((slot,i)=>{draft[slot]=items[i]});markDirty();render();
     }
     function preview(item){showArchiveImage(item)}
     function render(){
       list.replaceChildren();
-      $('[data-count]').textContent=draft.filter(x=>x.enabled!==false).length+'개 표시 · 총 '+draft.length+'개';
+      const activeCount=draft.filter(isActive).length,shown=visible();
+      $('[data-count]').textContent=activeCount+'개 표시 · 총 '+draft.length+'개';
+      for(const b of panel.querySelectorAll('[data-notice-filter]')){const active=b.dataset.noticeFilter==='active';b.textContent=(active?'표시 중':'숨긴 공지')+' '+(active?activeCount:draft.length-activeCount);b.setAttribute('aria-pressed',String(b.dataset.noticeFilter===noticeFilter));}
+      $('[data-notice-hint]').textContent=noticeFilter==='active'?'드래그 또는 화살표로 팝업 순서를 변경하세요.':'팝업에 표시되지 않는 공지입니다. 다시 표시할 수 있습니다.';
       $('[data-dirty]').textContent=dirty?'게시 전 변경사항':'게시됨';
       $('[data-add]').disabled=busy||draft.length>=300||siteState.version==='unavailable';
       $('[data-publish]').disabled=busy||decoding>0||!dirty||siteState.version==='unavailable';
       $('[data-reset]').disabled=busy||!dirty;
-      if(!draft.length){const empty=document.createElement('p');empty.className='muted small';empty.textContent='등록된 공지가 없습니다.';list.append(empty)}
-      draft.forEach((item,i)=>{
+      if(!shown.length){const empty=document.createElement('p');empty.className='mws-notice-empty-v3 muted small';empty.textContent=noticeFilter==='active'?'표시 중인 공지가 없습니다.':'숨긴 공지가 없습니다.';list.append(empty)}
+      shown.forEach((item,position)=>{
+        const i=draft.indexOf(item);
         const row=document.createElement('div');row.className='mws-notice-editor-row';row.dataset.noticeId=item.id;
-        row.dataset.enabled=String(item.enabled!==false);
-        const handle=document.createElement('span');handle.className='mws-notice-reorder-handle';handle.textContent='⋮⋮ '+String(i+1).padStart(2,'0');handle.title='드래그하여 순서 변경';handle.draggable=!busy;
+        row.dataset.enabled=String(isActive(item));
+        const handle=document.createElement('span');handle.className='mws-notice-reorder-handle';handle.textContent='⋮⋮ '+String(position+1).padStart(2,'0');handle.title='드래그하여 순서 변경';handle.draggable=!busy;
         handle.addEventListener('dragstart',e=>{dragId=item.id;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',item.id);row.classList.add('is-dragging')});
         handle.addEventListener('dragend',()=>{dragId=null;list.querySelectorAll('.is-dragging,.is-drop-target').forEach(el=>el.classList.remove('is-dragging','is-drop-target'))});
         row.addEventListener('dragover',e=>{if(!dragId||busy)return;e.preventDefault();e.dataTransfer.dropEffect='move';row.classList.add('is-drop-target')});
@@ -298,16 +332,15 @@
             release(item.id);pending.set(item.id,{file:selected,preview});item.src=preview;item.width=probe.naturalWidth;item.height=probe.naturalHeight;dirty=true;render();message('이미지 선택 완료. 게시하면 모든 이용자에게 적용됩니다.');
           }catch{URL.revokeObjectURL(preview);message('이미지를 읽을 수 없습니다.')}finally{decoding--;render()}
         });
-        const up=action('위로',()=>move(item.id,i-1),i===0);up.dataset.noticeMove='up';up.setAttribute('aria-label',(i+1)+'번 공지 위로 이동');
-        const down=action('아래로',()=>move(item.id,i+1),i===draft.length-1);down.dataset.noticeMove='down';down.setAttribute('aria-label',(i+1)+'번 공지 아래로 이동');
-        const toggle=action(item.enabled===false||item.archived?'팝업 표시':'팝업 숨기기',()=>{item.enabled=item.enabled===false||item.archived===true;item.archived=!item.enabled;markDirty();render()});toggle.dataset.noticeToggle='1';
-        const remove=action('보관',()=>{if(!archiveItems().some(x=>x.id===item.id)){release(item.id);draft.splice(i,1)}else{item.enabled=false;item.archived=true}markDirty();render()},item.archived===true);
-        remove.className='danger';
-        controls.append(action(item.src?'이미지 교체':'이미지 선택',()=>file.click()),file,action('미리보기',()=>preview(item),!item.src),up,down,toggle,remove);
+        const up=action('위로',()=>move(item.id,draft.indexOf(shown[position-1])),position===0);up.dataset.noticeMove='up';up.setAttribute('aria-label',(i+1)+'번 공지 위로 이동');
+        const down=action('아래로',()=>move(item.id,draft.indexOf(shown[position+1])),position===shown.length-1);down.dataset.noticeMove='down';down.setAttribute('aria-label',(i+1)+'번 공지 아래로 이동');
+        const toggle=action(isActive(item)?'팝업 숨기기':'다시 표시',()=>{item.enabled=!isActive(item);item.archived=!item.enabled;markDirty();render()});toggle.dataset.noticeToggle='1';
+        controls.append(action(item.src?'이미지 교체':'이미지 선택',()=>file.click()),file,action('미리보기',()=>preview(item),!item.src),up,down,toggle);
+        if(!archiveItems().some(x=>x.id===item.id)){const remove=action('추가 취소',()=>{release(item.id);draft.splice(i,1);markDirty();render()});remove.className='danger';controls.append(remove);}
         body.append(title,date,controls);row.append(handle,img,body);list.append(row);
       });
     }
-    $('[data-add]').addEventListener('click',()=>{draft.push({id:crypto.randomUUID(),title:'',src:'',width:0,height:0,enabled:true,date:dayKST(),archived:false});markDirty();render();list.lastElementChild?.querySelector('input')?.focus()});
+    $('[data-add]').addEventListener('click',()=>{draft.push({id:crypto.randomUUID(),title:'',src:'',width:0,height:0,enabled:true,date:dayKST(),archived:false});markDirty();setNoticeFilter('active');list.lastElementChild?.querySelector('input')?.focus()});
     $('[data-reset]').addEventListener('click',()=>{reset();message('게시하지 않은 변경사항을 취소했습니다.')});
     $('[data-publish]').addEventListener('click',async()=>{
       if(busy||decoding>0||!dirty||document.body.dataset.mwsMode!=='admin')return;
@@ -325,6 +358,7 @@
     const modeObserver=new MutationObserver(()=>{if(document.body.dataset.mwsMode!=='admin'){modeObserver.disconnect();for(const id of [...pending.keys()])release(id);panel.remove()}});
     modeObserver.observe(document.body,{attributes:true,attributeFilter:['data-mws-mode']});
     reset();
+    if(!document.getElementById('mwsSettingsAdminV2')?.hidden)panel.open=true;
     if(siteState.version==='unavailable')message('공지 데이터를 불러오지 못했습니다. 새로고침 후 다시 시도하세요.');
   }
   const managerObserver=new MutationObserver(mountAnnouncementManager);
