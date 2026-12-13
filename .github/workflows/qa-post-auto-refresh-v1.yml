@@ -2,17 +2,22 @@ name: Posts demand refresh QA
 on:
   push:
     branches: [cloudflare-production]
-    paths: ['index.html','assets/posts-responsive-layout-v2.css','scripts/qa-post-auto-refresh-v1.test.mjs','.github/workflows/qa-post-auto-refresh-v1.yml']
+    paths: ['index.html','assets/posts-responsive-layout-v2.css','scripts/qa-post-auto-refresh-v1.test.mjs','scripts/qa-post-header-layout-v5-browser.mjs','.github/workflows/qa-post-auto-refresh-v1.yml']
+  pull_request:
+    branches: [cloudflare-production]
+    paths: ['index.html','assets/posts-responsive-layout-v2.css','scripts/qa-post-auto-refresh-v1.test.mjs','scripts/qa-post-header-layout-v5-browser.mjs','.github/workflows/qa-post-auto-refresh-v1.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
       - run: node --test scripts/qa-post-auto-refresh-v1.test.mjs
+
+      - run: node scripts/qa-post-header-layout-v5-browser.mjs
