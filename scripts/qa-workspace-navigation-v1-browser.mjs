@@ -8,7 +8,8 @@ import path from 'node:path';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const index=read('index.html');
 const aside=index.slice(index.indexOf('<aside class="sidebar">'),index.indexOf('</aside>')+8);
-assert(aside.includes('mwsToolsDivider'),'Tools divider missing in source');
+assert(!aside.includes('mwsToolsDivider'),'Obsolete tools divider in source');
+const hub=index.match(/<section id="legacy" class="section">[\s\S]*?<\/section>/)[0];
 const header=index.slice(index.indexOf('    <div class="topbar">'),index.indexOf('<section id="dashboard"'));
 const styles=['assets/app-core.css','assets/workspace-ui-v176.css','assets/workspace-clean-v1.css','assets/calendar-details-v1.css'].map(read).join('\n');
 const runtime=['assets/content-planner-host.js','assets/tools.js','assets/workspace-ui-v176.js'].map(read);
@@ -24,7 +25,7 @@ const setup=()=>{
   };
   document.querySelectorAll('.nav button[data-tab]').forEach(b=>b.onclick=()=>window.setTab(b.dataset.tab));
   // Simulate legacy notebook ordering; runtime must repair it.
-  const memo=document.querySelector('[data-tab="memos"]');
+  const memo=document.createElement('button');memo.dataset.tab='memos';
   const mini=document.querySelector('[data-mws-nav-group="games"]');
   document.querySelector('[data-tab="posts"]').after(memo);
   mini.before(document.querySelector('[data-tab="gameMajoku"]'));
@@ -38,29 +39,28 @@ const test=()=>{
   const visible=e=>getComputedStyle(e).display!=='none';
   try{
     const mini=q('[data-mws-nav-group="games"]'),tools=q('#mwsToolsDivider'),content=q('[data-mws-nav-group="mawangContent"]');
-    check(mini.getAttribute('aria-expanded')==='false'&&tools.getAttribute('aria-expanded')==='false','New sidebar groups must start collapsed');
-    check(!visible(tab('gameMajoku'))&&!visible(tab('contentPlanner')),'Collapsed groups still show items');
+    check(mini.getAttribute('aria-expanded')==='false'&&!tools,'Minigames must start collapsed; tools divider must be absent');
+    check(!visible(tab('gameMajoku'))&&!tab('contentPlanner'),'Collapsed groups still show items');
     check(content.getAttribute('aria-expanded')==='false'&&!visible(tab('bsandong'))&&!visible(tab('wardogs')),'Content group default collapse');
-    content.click();check(visible(tab('bsandong'))&&visible(tab('wardogs'))&&!visible(tab('gameMajoku'))&&!visible(tab('contentPlanner')),'Content group affects other groups');
+    content.click();check(visible(tab('bsandong'))&&visible(tab('wardogs'))&&!visible(tab('gameMajoku'))&&!tab('contentPlanner'),'Content group affects other groups');
     content.click();check(!visible(tab('bsandong'))&&!visible(tab('wardogs')),'Content group collapse');
     const precedes=(a,b)=>Boolean(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING);
     check(tab('careerTimeline').nextElementSibling===tab('achievements')&&tab('achievements').nextElementSibling===tab('mawangArchive')&&precedes(tab('mawangArchive'),mini),'Timeline, achievements and archive must remain outside mini-games');
     check(tab('gameMultiDraw').nextElementSibling===tab('gameMajoku'),'Chat game must follow Gacha');
     check(tab('gameMajoku').title==='채팅연동게임'&&tab('gameMajoku').querySelector('.nav-label').textContent==='채팅연동게임','Chat game label incorrect');
     for(const id of ['gameMajoku','gameLadder','gameF1Racing','gameMultiDraw']){
-      check(precedes(mini,tab(id))&&precedes(tab(id),tools),id+' not in mini-game group');
+      check(precedes(mini,tab(id))&&precedes(tab(id),q('.nav-settings-divider')),id+' not in mini-game group');
     }
-    for(const id of ['contentPlanner','toolTier','toolMatrix','toolRelations','memos']){
-      check(precedes(tools,tab(id))&&precedes(tab(id),q('.nav-settings-divider')),id+' not in tools group');
+    const moved=['operationM','contentPlanner','memos','toolTier','toolMatrix','toolRelations','gameRps','gamePachinko'];
+    for(const id of moved){
+      check(!tab(id),id+' must not appear in sidebar');
+      check(!!q('#legacy [data-tab="'+id+'"][data-legacy-link-v1]'),id+' missing from legacy hub');
     }
-    if(tools.getAttribute('aria-expanded')==='false')tools.click();
-    if(mini.getAttribute('aria-expanded')==='false')mini.click();
-    tools.click();
-    check(!visible(tab('contentPlanner'))&&!visible(tab('toolTier'))&&!visible(tab('memos'))&&visible(tab('gameMajoku')),'Tools collapse hides wrong buttons');
-    tools.click();
-    check(visible(tab('contentPlanner')),'Drawing did not reopen');
+    check(q('#legacy').querySelectorAll('[data-legacy-group]').length===3,'Legacy category grouping missing');
     mini.click();
-    check(!visible(tab('gameMajoku'))&&!visible(tab('gameF1Racing'))&&visible(tab('contentPlanner'))&&visible(tab('achievements')),'Games collapse hides wrong buttons');
+    check(visible(tab('gameMajoku'))&&visible(tab('gameF1Racing')),'Games expansion failed');
+    mini.click();
+    check(!visible(tab('gameMajoku'))&&!visible(tab('gameF1Racing'))&&visible(tab('achievements')),'Games collapse affects records');
     mini.click();
     check(!visible(tab('sniper'))&&!visible(tab('friendFinder')),'Old sidebar items are visible');
     tab('contacts').click();
@@ -93,7 +93,7 @@ const test=()=>{
   }catch(e){document.getElementById('qa-result').textContent='FAIL: '+e.message}
 };
 try{
-    const body='<!doctype html><meta charset="utf-8"><style>'+styles+'</style><body class="sidebar-pinned" style="background:#101216"><div class="app">'+aside+'<main class="main">'+header+'<section id="calendar" class="section active"></section><section id="contacts" class="section"></section><section id="contactFrequency" class="section"></section><section id="sniper" class="section"></section><section id="friendFinder" class="section"></section><section id="targets" class="section"></section><section id="gameMajoku" class="section"></section></main></div><pre id="qa-result">pending</pre><script id="mwsToolsCleanV110Script"></script><script>('+setup.toString()+')();</script>'+runtime.map(s=>'<script>'+s+'</script>').join('')+'<script>setTimeout('+test.toString()+',500)</script></body>';
+    const body='<!doctype html><meta charset="utf-8"><style>'+styles+'</style><body class="sidebar-pinned" style="background:#101216"><div class="app">'+aside+'<main class="main">'+header+hub+'<section id="calendar" class="section active"></section><section id="contacts" class="section"></section><section id="contactFrequency" class="section"></section><section id="sniper" class="section"></section><section id="friendFinder" class="section"></section><section id="targets" class="section"></section><section id="gameMajoku" class="section"></section></main></div><pre id="qa-result">pending</pre><script id="mwsToolsCleanV110Script"></script><script>('+setup.toString()+')();</script>'+runtime.map(s=>'<script>'+s+'</script>').join('')+'<script>setTimeout('+test.toString()+',500)</script></body>';
   const file=path.join(fixture,'fixture.html');
   writeFileSync(file,body);
   const run=spawnSync(chrome,['--headless','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--user-data-dir='+path.join(fixture,'profile'),'--window-size=1366,768','--virtual-time-budget=1500','--dump-dom','file://'+file],{encoding:'utf8',timeout:60000,maxBuffer:12*1024*1024});

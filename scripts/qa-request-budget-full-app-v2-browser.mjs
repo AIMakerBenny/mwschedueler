@@ -616,7 +616,8 @@ try{
    try{
     if(id==='contentPlanner'||Object.hasOwn(toolReady,id)){
      await until(()=>browser.evaluate(id==='contentPlanner'?"typeof window.mwsOpenDrawingBoardV1==='function'":"typeof window.mwsCleanToolsActivate==='function'"),'Tool action installed '+id);
-     await browser.evaluate("document.querySelector('.nav button[data-tab='+ "+JSON.stringify(JSON.stringify(id))+" +']').click()");
+     await nav(['legacy']);
+     await browser.evaluate("document.querySelector('#legacy [data-legacy-link-v1][data-tab='+JSON.stringify(id)+']').click()");
      if(id==='contentPlanner'){
       await until(()=>browser.evaluate("(()=>{const f=document.getElementById('mwsContentPlannerFrame');return document.getElementById('contentPlanner')?.classList.contains('active')&&f?.dataset.mwsLoaded==='1'&&f.contentDocument?.readyState==='complete'&&f.contentDocument.URL.includes('content-planner.html')&&!!f.contentDocument.querySelector('canvas')})()"),'Drawing board document and canvas ready');
      }else{
