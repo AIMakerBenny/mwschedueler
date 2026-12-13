@@ -2,6 +2,12 @@
 'use strict';
 const toggle=document.getElementById('mwsQuickDisplayToggle');if(!toggle)return;
 document.body.dataset.mwsQuickDisplay='true';
+const version=document.getElementById('mwsBuildVersion');
+if(version&&version.parentNode===toggle.parentNode){
+ const footer=document.createElement('div');footer.className='mws-quick-display-footer';
+ toggle.before(footer);footer.append(version,toggle);
+}
+const syncOpaque=()=>{document.body.dataset.mwsQuickOpaque=String(Number(prefs().neoTransparency??10)===0)};
 const layer=document.createElement('div');layer.id='mwsQuickWallpaperLayer';layer.setAttribute('aria-hidden','true');document.body.prepend(layer);
 const panel=document.createElement('section');panel.id='mwsQuickDisplayPanel';panel.setAttribute('aria-label','화면 조절');panel.inert=true;panel.innerHTML='<div class="qd-head"><strong>화면 조절</strong><button type="button" data-qd-reset-all>초기화</button></div>';document.body.append(panel);
 const clamp=(v,min,max,fallback)=>Math.max(min,Math.min(max,Number.isFinite(Number(v))?Number(v):fallback));
@@ -36,10 +42,10 @@ for(const [i,s] of specs.entries()){
  const row=document.createElement('div');row.className='qd-control';row.style.setProperty('--qd-i',i);row.innerHTML='<div class="qd-line"><label for="qd-'+s[0]+'">'+s[1]+'</label><output for="qd-'+s[0]+'"></output><button type="button" class="qd-reset" aria-label="'+s[1]+' 기본값 복원" title="기본값 복원">↺</button></div><input id="qd-'+s[0]+'" type="range" min="'+s[2]+'" max="'+s[3]+'" step="'+s[4]+'">';
  const slider=row.querySelector('input');slider.addEventListener('input',()=>apply(s,Number(slider.value)));slider.addEventListener('change',save);row.querySelector('button').addEventListener('click',()=>{apply(s,defaultValue(s));save()});panel.append(row);
 }
-function sync(){for(const s of specs){const input=panel.querySelector('#qd-'+s[0]),v=clamp(s[6](),s[2],s[3],defaultValue(s));input.value=String(v);input.closest('.qd-control').querySelector('output').textContent=v+s[5]}}
+function sync(){syncOpaque();for(const s of specs){const input=panel.querySelector('#qd-'+s[0]),v=clamp(s[6](),s[2],s[3],defaultValue(s));input.value=String(v);input.closest('.qd-control').querySelector('output').textContent=v+s[5]}}
 function position(){
  const a=toggle.getBoundingClientRect();if(!a.width||!a.height)return;
- const width=panel.offsetWidth,left=Math.max(8,Math.min(innerWidth-width-8,a.left));
+ const width=panel.offsetWidth,left=Math.max(8,Math.min(innerWidth-width-8,a.right-width));
  panel.style.left=left+'px';panel.style.bottom=Math.max(8,innerHeight-a.top+8)+'px';panel.style.maxHeight=Math.max(100,a.top-16)+'px';
 }
 function show(v,focus=false){
