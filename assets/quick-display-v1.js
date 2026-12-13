@@ -3,7 +3,7 @@
 const toggle=document.getElementById('mwsQuickDisplayToggle');if(!toggle)return;
 document.body.dataset.mwsQuickDisplay='true';
 const version=document.getElementById('mwsBuildVersion');
-if(version&&version.parentNode===toggle.parentNode){
+if(version&&version.parentNode===toggle.parentNode&&!toggle.parentElement.classList.contains('mws-quick-display-footer')){
  const footer=document.createElement('div');footer.className='mws-quick-display-footer';
  toggle.before(footer);footer.append(toggle,version);
  version.title=version.textContent.trim();
