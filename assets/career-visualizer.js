@@ -2,19 +2,58 @@
   const section = document.getElementById('careerTimeline');
   const source = section?.querySelector('.career-tree');
   if (!source) return;
-  let controller, preparing=false, prepared=false;
-  const activation = () => {
-    if (section.classList.contains('active')) {
-      if (controller) controller.resize();
-      else if (prepared||!window.mwsCareerEditor) controller=mount();
-      else if(!preparing){preparing=true;window.mwsCareerEditor.prepare().finally(()=>{prepared=true;preparing=false;activation()})}
-    } else controller?.suspend();
+  const bootstrap=section.querySelector('#careerBootstrapV1');
+  const bootstrapText=bootstrap?.querySelector('.cv-bootstrap-status'),bootstrapRetry=bootstrap?.querySelector('.cv-bootstrap-retry');
+  source.hidden=true;source.setAttribute('aria-hidden','true');source.inert=true;
+  let controller, preparing=false, prepared=false, online=false, needsRefresh=false;
+  const active=()=>section.classList.contains('active');
+  function showBootstrap(message,failed=false){
+    if(!bootstrap)return;
+    bootstrap.hidden=false;bootstrapText.textContent=message;bootstrapRetry.hidden=!failed;
+  }
+  function rebuild(){
+    if(!active())return;
+    const previous=controller,view=previous?.captureView();
+    try{
+      const next=mount(previous,view);
+      controller=next;needsRefresh=false;
+      previous?.destroy();
+      if(bootstrap)bootstrap.hidden=true;
+      next.setSyncStatus(online?'':'최신 기록을 확인하지 못했습니다. 기본 기록을 표시합니다.');
+    }catch(error){
+      console.error('Career timeline rendering failed',error);
+      needsRefresh=true;
+      if(previous){previous.resize();previous.setSyncStatus('타임라인 화면 갱신에 실패했습니다.')}
+      else showBootstrap('타임라인 화면을 준비하지 못했습니다.',true);
+    }
+  }
+  async function prepare(){
+    if(preparing)return;
+    preparing=true;
+    if(controller)controller.setSyncStatus('최신 기록 확인 중',true);
+    else showBootstrap('기록을 불러오는 중');
+    try{online=window.mwsCareerEditor?await window.mwsCareerEditor.prepare():false}
+    catch(error){online=false;console.warn('Career timeline preparation failed',error)}
+    finally{prepared=true;preparing=false;needsRefresh=true;if(active())rebuild()}
+  }
+  function retry(){
+    if(preparing)return;
+    if(!online)void prepare();
+    else rebuild();
+  }
+  bootstrapRetry?.addEventListener('click',retry);
+  const activation=()=>{
+    if(!active()){controller?.suspend();return}
+    if(preparing){controller?.resize();return}
+    if(!prepared){void prepare();return}
+    if(!controller||needsRefresh)rebuild();
+    else controller.resize();
   };
-  section.addEventListener('career-timeline-updated',()=>{controller?.destroy();controller=undefined;activation()});
+  section.addEventListener('career-timeline-updated',()=>{needsRefresh=true;if(active())rebuild()});
   new MutationObserver(activation).observe(section,{attributes:true,attributeFilter:['class']});
   activation();
 
-  function mount() {
+  function mount(previous,view) {
     const aliases = [
       [/릴동파/, '릴파 버츄얼 동계 스포츠 대회'],
       [/WBD/, '왁야대 VR챗 왁타버스 야구 대회 왁타버스야구 50텍사스 50택사스 타격코치'],
@@ -392,7 +431,8 @@
     const legacy=node('section','cv-legacy'); legacy.setAttribute('aria-label','기타 기록');
     const empty=node('div','cv-empty','검색 결과가 없습니다.');empty.hidden=true;
     panel.id='careerAchievementsPanelV1';panel.setAttribute('role','region');panel.setAttribute('aria-label','업적 타임라인');
-    panel.append(barHost,empty,axis,legacy);section.append(panel);source.hidden=true;
+    const syncStatus=node('div','cv-sync-status');syncStatus.hidden=true;syncStatus.setAttribute('role','status');const syncText=node('span','');const retryButton=button('secondary','다시 시도',retry);syncStatus.append(syncText,retryButton);
+    panel.append(barHost,syncStatus,empty,axis,legacy);
 
     const entries=new Map(), childEntries=new Map(), markers=new Map(), yearButtons=new Map(), anim=[], months=[];
     let raf=0, attached=false, searchOrigin=null, pendingOrigin=null, selected=null, scrollRoot=null;
@@ -434,7 +474,7 @@
       }catch{return ''}
     }
     function makeCard(r,child=false){
-      const entry=node('div',child?'cv-child-entry':'cv-entry'); entry.dataset.record=String(r.id);entry.dataset.tone=tone(r);
+      const entry=node('div',child?'cv-child-entry':'cv-entry'); entry.dataset.record=String(r.id);entry.dataset.tone=tone(r);entry.dataset.careerViewKey=r.recordKey||'group:'+r.id;
       const card=node('details','cv-card');
       const summary=node('summary','cv-record');
       const copy=node('span','cv-copy');
@@ -695,7 +735,7 @@
       count.textContent=(list?list.length:rows.length)+'개 기록';
       snapNext=true;invalidateLayout();
     }
-    function renderSearch(){
+    function renderSearch(navigate=true){
       const list=matches();
       panel.classList.add('cv-searching');
       markSelected(null);
@@ -713,8 +753,8 @@
       }
       if(!list.length)results.append(node('p','','일치하는 기록이 없습니다.'));
       results.hidden=true;
-      if(list.length){const y=parentByChild.get(list[0].id)?.year||list[0].year;jump(y==='레거시'?legacyHead:markers.get(y))}
-      else{scrollRoot=getRoot();setScroll(0);}
+      if(navigate){if(list.length){const y=parentByChild.get(list[0].id)?.year||list[0].year;jump(y==='레거시'?legacyHead:markers.get(y))}
+      else{scrollRoot=getRoot();setScroll(0);}}
     }
     function clearSearch(restore){
       if(restoreFrame)cancelAnimationFrame(restoreFrame);restoreFrame=0;
@@ -763,9 +803,29 @@
       // Sticky layout has no scroll-linked inline geometry to reset.
     };
     const visibility=()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;lastFrame=0;if(restoreFrame)cancelAnimationFrame(restoreFrame);restoreFrame=0;for(const entry of anim)entry.querySelector('.cv-detail').getAnimations?.().forEach(animation=>animation.cancel());}else{snapNext=true;invalidateLayout();}};
-    document.addEventListener('visibilitychange',visibility);
+    function captureView(){
+      const root=getRoot(),top=root?.scrollTop||0;
+      return {top,query:query.value,searchOrigin,resultsOpen:!results.hidden,expanded:[...panel.querySelectorAll('[data-career-view-key]')].filter(e=>e.firstElementChild?.open).map(e=>e.dataset.careerViewKey),selected:selected?(selected.recordKey||'group:'+selected.id):null};
+    }
+    function setSyncStatus(message,busy=false){
+      syncStatus.hidden=!message;syncText.textContent=message;retryButton.hidden=busy;retryButton.disabled=busy;
+    }
+    // Complete the DOM before exposing it; never replace the source with an
+    // unfinished card tree. Preserve the old working view if construction fails.
     window.mwsCareerEditor?.attach(panel,rows);
+    if(previous?.panel?.isConnected)previous.panel.replaceWith(panel);else section.append(panel);
+    source.hidden=true;
+    document.addEventListener('visibilitychange',visibility);
     resize();
-    return {resize,suspend,destroy(){suspend();document.removeEventListener('visibilitychange',visibility);panel.remove();source.hidden=false}};
+    if(view){
+      query.value=view.query;searchOrigin=view.searchOrigin;
+      if(query.value.trim()){renderSearch(false);results.hidden=!view.resultsOpen;toggle.setAttribute('aria-expanded',String(view.resultsOpen))}
+      const expanded=new Set(view.expanded);
+      for(const entry of panel.querySelectorAll('[data-career-view-key]'))if(expanded.has(entry.dataset.careerViewKey))entry.firstElementChild.open=true;
+      const selectedRow=displayRows.find(r=>(r.recordKey||'group:'+r.id)===view.selected);
+      if(selectedRow)markSelected(selectedRow);
+      scrollRoot=getRoot();setScroll(view.top);lastBrowsePosition=view.top;snapNext=true;invalidateLayout();
+    }
+    return {panel,resize,suspend,captureView,setSyncStatus,destroy(){suspend();document.removeEventListener('visibilitychange',visibility);panel.remove();source.hidden=true}};
   }
 })();

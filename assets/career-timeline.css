@@ -313,3 +313,25 @@ html[data-mws-motion=reduced] .cv-step,html[data-mws-motion=reduced] .cv-junctio
 #careerTimeline .cv-child-entry .cv-group-outcomes{position:static;display:grid;opacity:1;transform:none;width:auto;max-width:none;margin-top:8px;--cv-outcome-p:1}
 #careerTimeline .cv-content-group>.cv-card>.cv-record .cv-kind{letter-spacing:.02em}
 @media(max-width:700px){#careerTimeline .cv-content-group .cv-group-children{padding-left:7px;gap:8px}#careerTimeline .cv-child-entry .cv-record.cv-with-media{grid-template-columns:minmax(0,1fr) minmax(68px,32%)}}
+
+/* The canonical source is data, never a user-facing fallback. The hidden HTML
+   attribute also protects the first frame before this stylesheet arrives. */
+#careerTimeline>.career-tree{display:none!important}
+#careerTimeline>.cv-bootstrap{max-width:1240px;margin:0 auto;min-width:0;color:var(--cv-ink)}
+#careerTimeline .cv-bootstrap-status{font-size:12px;color:var(--cv-muted);justify-self:end;white-space:nowrap}
+#careerTimeline .cv-bootstrap-axis{min-height:clamp(280px,65vh,650px);position:relative;padding:28px clamp(14px,6vw,90px) 24px;box-sizing:border-box}
+#careerTimeline .cv-bootstrap-axis::before{content:'';position:absolute;inset:28px auto 24px 50%;width:1px;background:var(--cv-line)}
+#careerTimeline .cv-bootstrap-year{position:relative;width:108px;height:48px;margin:0 auto 24px;border:1px solid var(--border);background:var(--panel);border-radius:10px}
+#careerTimeline .cv-bootstrap-pair{display:grid;grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);margin:0 0 16px;min-height:76px}
+#careerTimeline .cv-bootstrap-pair>div{border:1px solid var(--border);border-radius:9px;background:var(--panel);opacity:.65}
+#careerTimeline .cv-bootstrap-pair:nth-of-type(odd)>div{grid-column:3}
+#careerTimeline .cv-bootstrap-retry{display:block;margin:12px auto}
+#careerTimeline .cv-sync-status{display:flex;gap:10px;align-items:center;justify-content:space-between;position:relative;margin:8px 0;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--cv-muted);font-size:12px}
+#careerTimeline .cv-sync-status button{white-space:nowrap}
+@media(max-width:700px){
+ #careerTimeline .cv-bootstrap-axis{padding-inline:12px}
+ #careerTimeline .cv-bootstrap-axis::before{left:24px}
+ #careerTimeline .cv-bootstrap-year{margin-left:0}
+ #careerTimeline .cv-bootstrap-pair{display:block;padding-left:24px}
+ #careerTimeline .cv-bootstrap-pair>div{height:76px}
+}

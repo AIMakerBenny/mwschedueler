@@ -56,15 +56,16 @@
   source.replaceChildren(fragment);
  }
  async function prepare(){
+  if(ready)return true;
   if(loading)return loading;
-  loading=(async()=>{try{const response=await fetch(api,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(7000)});if(!response.ok)throw Error('타임라인 조회 실패');const data=await response.json();if(typeof data.version!=='string'||!data.edits||Array.isArray(data.edits))throw Error('잘못된 응답');state=data;ready=true;apply()}catch(e){console.warn('Career timeline online edits unavailable',e)}})();
-  return loading;
+  loading=(async()=>{const previous=state;try{const response=await fetch(api,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(7000)});if(!response.ok)throw Error('타임라인 조회 실패');const data=await response.json();if(typeof data.version!=='string'||!data.edits||typeof data.edits!=='object'||Array.isArray(data.edits))throw Error('잘못된 응답');state=data;apply();ready=true;return true}catch(e){state=previous;ready=false;console.warn('Career timeline online edits unavailable',e);return false}})();
+  try{return await loading}finally{loading=null}
  }
  function capture(rows,panel){
   rendered.clear();for(const r of rows){if(!r.recordKey)continue;const card=panel.querySelector('[data-record="'+r.id+'"]');rendered.set(r.recordKey,{description:r.displayInfo,headline:r.headline,context:r.context,image:card?.querySelector('img.cv-image')?.getAttribute('src')||''})}
  }
  function attach(panel,rows){
-  capture(rows,panel);footer?.remove();footer=el('div','cte-footer');const open=btn('타임라인 편집',()=>openEditor(),'secondary cte-open');footer.append(open);panel.append(footer);sync();
+  capture(rows,panel);footer?.remove();footer=el('div','cte-footer');const open=btn('타임라인 편집',()=>openEditor(),'secondary cte-open');open.disabled=!ready;if(!ready)open.title='온라인 기록을 확인한 후 편집할 수 있습니다.';footer.append(open);panel.append(footer);sync();
  }
  function sync(){if(footer)footer.hidden=!isAdmin();if(!isAdmin()){if(groupDialog?.open)groupDialog.close();if(dialog?.open)dialog.close()}}
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-mws-mode']});
@@ -111,7 +112,7 @@
   modal.append(header,body,status);modal.addEventListener('cancel',e=>{if(busy)e.preventDefault()});modal.addEventListener('close',()=>{modal.remove();if(groupDialog===modal)groupDialog=null},{once:true});document.body.append(modal);active=all[0]?.id||'';choices();select(active);modal.showModal();
  }
  function openEditor(){
-  if(!isAdmin())return;if(dialog?.open)return;
+  if(!isAdmin()||!ready)return;if(dialog?.open)return;
   dialog?.remove();dialog=el('dialog','cte-dialog');const activeDialog=dialog;dialog.setAttribute('aria-label','타임라인 관리');document.body.append(dialog);
   const header=el('header','cte-header'),title=el('h2','','타임라인 관리'),close=btn('닫기',()=>{if(!busy&&(!dirty||confirm('저장하지 않은 변경사항을 취소할까요?')))dialog.close()});
   header.append(title,close);
